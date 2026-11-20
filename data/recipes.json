@@ -18,5 +18,231 @@
             "source_url": null,
             "page_number": []
         }
+    },
+    {
+        "id": "R001",
+        "name": "Vegetable Pulao",
+        "cuisine": "Indian",
+        "servings": 2,
+        "prep_time_mins": 10,
+        "cook_time_mins": 20,
+        "difficulty": "beginner",
+        "dietary_classification": "vegetarian",
+        "ingredients": [
+            {
+                "name": "basmati rice",
+                "quantity": 200.0,
+                "unit": "g",
+                "optional": false,
+                "preparation": "rinsed",
+                "size": null
+            },
+            {
+                "name": "onion",
+                "quantity": 1.0,
+                "unit": "count",
+                "optional": false,
+                "preparation": "sliced",
+                "size": "medium"
+            },
+            {
+                "name": "peas",
+                "quantity": 100.0,
+                "unit": "g",
+                "optional": false,
+                "preparation": null,
+                "size": null
+            },
+            {
+                "name": "water",
+                "quantity": 400.0,
+                "unit": "ml",
+                "optional": false,
+                "preparation": null,
+                "size": null
+            },
+            {
+                "name": "oil",
+                "quantity": 1.0,
+                "unit": "tbsp",
+                "optional": false,
+                "preparation": null,
+                "size": null
+            },
+            {
+                "name": "cumin seeds",
+                "quantity": 1.0,
+                "unit": "tsp",
+                "optional": false,
+                "preparation": null,
+                "size": null
+            },
+            {
+                "name": "salt",
+                "quantity": 0.5,
+                "unit": "tsp",
+                "optional": false,
+                "preparation": null,
+                "size": null
+            },
+            {
+                "name": "cilantro",
+                "quantity": 1.0,
+                "unit": "tbsp",
+                "optional": true,
+                "preparation": "chopped",
+                "size": null
+            }
+        ],
+        "steps": [
+            {
+                "step_number": 1,
+                "instruction": "Heat oil and cumin in saucepan for 2 min.",
+                "duration_mins": 2
+            },
+            {
+                "step_number": 2,
+                "instruction": "Add onion and peas and saute for 4 min.",
+                "duration_mins": 4
+            },
+            {
+                "step_number": 3,
+                "instruction": "Add rice, water and salt, cover and simmer for 14 min until tender.",
+                "duration_mins": 14
+            }
+        ],
+        "equipment": [
+            {
+                "name": "Saucepan",
+                "size_relative": "medium",
+                "size_abs": "2 L",
+                "material": "stainless steel"
+            },
+            {
+                "name": "Cutting board",
+                "size_relative": "medium",
+                "size_abs": null,
+                "material": "wood"
+            }
+        ],
+        "allergens": [],
+        "source": {
+            "source_name": "Sample Cookbook.pdf",
+            "source_type": "pdf",
+            "source_url": null,
+            "page_number": [
+                1
+            ]
+        }
+    },
+    {
+        "id": "R002",
+        "name": "Dal Tadka",
+        "cuisine": "Indian",
+        "servings": 2,
+        "prep_time_mins": 10,
+        "cook_time_mins": 25,
+        "difficulty": "beginner",
+        "dietary_classification": "vegetarian",
+        "ingredients": [
+            {
+                "name": "red lentils",
+                "quantity": 150.0,
+                "unit": "g",
+                "optional": false,
+                "preparation": "rinsed",
+                "size": null
+            },
+            {
+                "name": "water",
+                "quantity": 500.0,
+                "unit": "ml",
+                "optional": false,
+                "preparation": null,
+                "size": null
+            },
+            {
+                "name": "tomato",
+                "quantity": 1.0,
+                "unit": "count",
+                "optional": false,
+                "preparation": "chopped",
+                "size": "medium"
+            },
+            {
+                "name": "turmeric",
+                "quantity": 1.0,
+                "unit": "tsp",
+                "optional": false,
+                "preparation": null,
+                "size": null
+            },
+            {
+                "name": "ghee",
+                "quantity": 1.0,
+                "unit": "tbsp",
+                "optional": false,
+                "preparation": null,
+                "size": null
+            },
+            {
+                "name": "cumin seeds",
+                "quantity": 1.0,
+                "unit": "tsp",
+                "optional": false,
+                "preparation": null,
+                "size": null
+            },
+            {
+                "name": "salt",
+                "quantity": 0.5,
+                "unit": "tsp",
+                "optional": false,
+                "preparation": null,
+                "size": null
+            }
+        ],
+        "steps": [
+            {
+                "step_number": 1,
+                "instruction": "Simmer lentils, water, tomato and turmeric for 20 min until soft.",
+                "duration_mins": 20
+            },
+            {
+                "step_number": 2,
+                "instruction": "Heat ghee and cumin in frying pan for 2 min.",
+                "duration_mins": 2
+            },
+            {
+                "step_number": 3,
+                "instruction": "Stir tempering and salt into dal and simmer for 3 min.",
+                "duration_mins": 3
+            }
+        ],
+        "equipment": [
+            {
+                "name": "Saucepan",
+                "size_relative": "medium",
+                "size_abs": "2 L",
+                "material": "stainless steel"
+            },
+            {
+                "name": "Frying pan",
+                "size_relative": "small",
+                "size_abs": "20 cm",
+                "material": "stainless steel"
+            }
+        ],
+        "allergens": [
+            "Milk"
+        ],
+        "source": {
+            "source_name": "Sample Cookbook.pdf",
+            "source_type": "pdf",
+            "source_url": null,
+            "page_number": [
+                2
+            ]
+        }
     }
 ]

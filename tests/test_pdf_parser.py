@@ -85,14 +85,23 @@ def test_empty_pdf_page(tmp_path):
 
 #Test on sample cookbook
 def test_sample_cookbook():
-    pages = extract_pdf_text("data/cookbooks/Sample Cookbook.pdf")
 
-    print(f"Total pages: {len(pages)}")
+    pages = extract_pdf_text(
+        "data/cookbooks/Sample Cookbook.pdf"
+    )
 
-    for page in pages[:2]:
-        print(f"\nPage {page['page_number']}")
-        print("=" * 60)
-        print(page["text"])
+    recipes = segment_recipes(pages)
+
+    assert len(pages) == 20
+    assert len(recipes) == 20
+
+    for index, recipe in enumerate(recipes, start=1):
+
+        assert recipe["recipe_id"] == f"R{index:03d}"
+        assert recipe["page_numbers"] == [index]
+        assert "Ingredients" in recipe["text"]
+        assert "Instructions" in recipe["text"]
+        assert "Equipment" in recipe["text"]
 
 #Test recipe segmentation
 def test_segment_recipes():

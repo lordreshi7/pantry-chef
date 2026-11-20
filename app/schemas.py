@@ -70,4 +70,21 @@ class UserProfile(PantryBaseModel):
     pantry : list[PantryItem] | None = None
     available_equipment : list[Equipment] = Field(default_factory=list)
 
-    
+#Recipe Extraction by LLM
+
+class RecipeExtraction(PantryBaseModel):
+    """
+    Structured recipe content extracted by an LLM.
+    Recipe ID and source metadata are assigned separately by the application.
+    """
+    name: str
+    cuisine: str | None = None
+    servings: int | None = None
+    prep_time_mins: int | None = None
+    cook_time_mins: int | None = None
+    difficulty: str | None = None
+    dietary_classification: str | None = None
+    ingredients: list[Ingredient] = Field(default_factory=list)
+    steps: list[Step] = Field(default_factory=list)
+    equipment: list[Equipment] = Field(default_factory=list)
+    allergens: list[str] = Field(default_factory=list)
