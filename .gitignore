@@ -1,5 +1,16 @@
+
+# Project-specific Python virtual environment
 .venv/
+
+# Environment variables and confidential API credentials
 .env
+
+# Automatically generated Python bytecode and cache files
 __pycache__/
-.pytest_cache/
 *.pyc
+
+# Automatically generated pytest cache
+.pytest_cache/
+
+# Temporary archive created for repository code review
+/pantry-chef-review.zip
