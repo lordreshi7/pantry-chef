@@ -15,6 +15,8 @@ def database_module():
     """Keep mocked engines and session factories local to each test."""
     from app import database
 
+    database.get_session_factory.cache_clear()
+    database.get_engine.cache_clear()
     try:
         yield database
     finally:
