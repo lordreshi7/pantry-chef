@@ -1,5 +1,5 @@
 
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, StrictBool, model_validator
 from typing import Literal
 
 #Disabling pydantic to ignore wrong attributes being passed in tests or production
@@ -56,6 +56,31 @@ class Recipe(PantryBaseModel):
     equipment: list[Equipment] = Field(default_factory=list)
     allergens: list[str] = Field(default_factory=list)
     source: Source
+
+
+#========================
+#Stored recipe projection
+#========================
+
+class StoredRecipe(PantryBaseModel, frozen=True):
+    """Read-only identity and evidence alongside the legacy recipe payload."""
+
+    internal_id: int = Field(strict=True, gt=0)
+    recipe: Recipe
+    allergen_absence_confirmed: StrictBool
+
+    @model_validator(mode="after")
+    def check_evidence(self) -> "StoredRecipe":
+        if self.allergen_absence_confirmed and self.recipe.allergens:
+            raise ValueError("Declared allergens conflict with confirmed absence")
+        return self
+
+    @property
+    def allergen_status(self) -> Literal["unknown", "declared", "confirmed_absent"]:
+        """Empty declarations alone do not establish absence."""
+        if self.recipe.allergens:
+            return "declared"
+        return "confirmed_absent" if self.allergen_absence_confirmed else "unknown"
 
 
 #User Profile - attributes about the user that they self-describe based on questions asked by the agent.

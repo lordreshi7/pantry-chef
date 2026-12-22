@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app import database, models
 from app.recipe_mapper import RecipeMapper, source_identity, to_pydantic
-from app.schemas import Recipe
+from app.schemas import Recipe, StoredRecipe
 
 
 class RecipeConflict(ValueError):
@@ -51,6 +51,14 @@ def _identity(identity: str, external_id: str) -> tuple[ColumnElement[bool], ...
     )
 
 
+def _stored(row: models.Recipe) -> StoredRecipe:
+    return StoredRecipe(
+        internal_id=row.id,
+        recipe=to_pydantic(row),
+        allergen_absence_confirmed=row.allergen_absence_confirmed
+    )
+
+
 class RecipeRepository:
     """Inject one session per unit of work. Writes flush but never commit."""
 
@@ -68,6 +76,18 @@ class RecipeRepository:
     def list_recipes(self) -> list[Recipe]:
         rows = self.session.scalars(_recipes().order_by(models.Recipe.id))
         return [to_pydantic(row) for row in rows]
+
+    def get_stored_by_id(self, recipe_id: int) -> StoredRecipe | None:
+        row = self.session.scalar(_recipes().where(models.Recipe.id == recipe_id))
+        return _stored(row) if row else None
+
+    def get_stored_by_source(self, identity: str, external_id: str) -> StoredRecipe | None:
+        row = self.session.scalar(_recipes().where(*_identity(identity, external_id)))
+        return _stored(row) if row else None
+
+    def list_stored_recipes(self) -> list[StoredRecipe]:
+        rows = self.session.scalars(_recipes().order_by(models.Recipe.id))
+        return [_stored(row) for row in rows]
 
     def exists(self, identity: str, external_id: str) -> bool:
         query = select(models.Recipe.id).where(*_identity(identity, external_id))

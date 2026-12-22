@@ -1,0 +1,8 @@
+Run from the project root with the existing virtual environment.
+Offline only: python -m alembic upgrade head --sql
+Reverse preview: python -m alembic downgrade head:base --sql
+Neither preview connects to MySQL. Do not pipe generated SQL into a client.
+
+Online commands require separate migration settings and an explicit -x target
+matching the database. Never reuse runtime grants. See the 1C offline report
+for the approval gates, test-only rehearsal and partial DDL recovery plan.

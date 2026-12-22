@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app import database, models
 from app.recipe_mapper import source_identity
 from app.recipe_repository import RecipeConflict, RecipeRepository, recipe_transaction
+from app.schemas import StoredRecipe
 from app.storage import load_recipes
 
 
@@ -275,3 +276,44 @@ def test_non_unique_integrity_errors_propagate() -> None:
     session.flush.side_effect = IntegrityError(None, None, Exception(1452))
     with pytest.raises(IntegrityError):
         RecipeRepository(session).insert(load_recipes()[0])
+
+
+#========================
+#Validated persistence metadata
+#========================
+
+def test_stored_projection_across_sessions(sessions: sessionmaker[Session]) -> None:
+    recipes = load_recipes()
+    with sessions.begin() as session:
+        repo = RecipeRepository(session)
+        ids = [repo.insert(r, allergen_absence_confirmed=i == 1) for i, r in enumerate(recipes)]
+    with sessions.begin() as session:
+        repo = RecipeRepository(session)
+        values = repo.list_stored_recipes()
+        assert [v.internal_id for v in values] == ids
+        assert [v.recipe for v in values] == recipes == repo.list_recipes()
+        assert [v.allergen_status for v in values[:3]] == ["unknown", "confirmed_absent", "declared"]
+        assert repo.get_stored_by_id(9999) is None
+        assert repo.get_stored_by_source("missing", "missing") is None
+        recipe = recipes[1]
+        assert repo.get_stored_by_source(source_identity(recipe.source), recipe.id) == values[1]
+        recipe.name = "Revised"
+        assert repo.upsert(recipe) == ids[1]
+    with sessions.begin() as session:
+        item = RecipeRepository(session).get_stored_by_id(ids[1])
+        assert item.internal_id == ids[1] and item.recipe == recipe
+        assert item.allergen_absence_confirmed is True
+        assert StoredRecipe.model_validate_json(item.model_dump_json()) == item
+
+
+def test_stored_projection_rejects_ambiguous_evidence() -> None:
+    from pydantic import ValidationError
+
+    recipes = load_recipes()
+    for flag in (None, "false", 1):
+        with pytest.raises(ValidationError):
+            StoredRecipe(internal_id=1, recipe=recipes[0], allergen_absence_confirmed=flag)
+    with pytest.raises(ValidationError):
+        StoredRecipe(internal_id=1, recipe=recipes[2], allergen_absence_confirmed=True)
+    with pytest.raises(ValidationError):
+        StoredRecipe(internal_id=0, recipe=recipes[0], allergen_absence_confirmed=False)
