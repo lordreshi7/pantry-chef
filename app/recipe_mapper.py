@@ -1,34 +1,27 @@
 """Convert between validated recipes and in-memory SQLAlchemy graphs."""
 
-from hashlib import sha256
-from json import dumps
 from operator import attrgetter
 
 from app import models, schemas
+from app.source_identity import source_identity
 
 
 #========================
 #Source and vocabulary identity
 #========================
 
-def source_identity(source: schemas.Source) -> str:
-    """Prefer exact URLs. Legacy local files only provide a source name."""
-    locator = ("url", source.source_url) if source.source_url else ("name", source.source_name)
-    key = dumps([source.source_type, *locator], ensure_ascii=False)
-    return sha256(key.encode("utf-8")).hexdigest()
-
-
 class RecipeMapper:
     """Share transient sources and vocabulary within one import batch."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, pdf_digest: str | None = None) -> None:
+        self.pdf_digest = pdf_digest
         self.sources: dict[str, models.Source] = {}
         self.ingredients: dict[str, models.Ingredient] = {}
         self.equipment: dict[str, models.Equipment] = {}
         self.allergens: dict[str, models.Allergen] = {}
 
     def _source(self, source: schemas.Source) -> models.Source:
-        key = source_identity(source)
+        key = source_identity(source, pdf_digest=self.pdf_digest)
         values = source.model_dump(exclude={"page_number"})
         if key not in self.sources:
             self.sources[key] = models.Source(identity=key, **values)

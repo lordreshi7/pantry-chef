@@ -1,244 +1,133 @@
+"""Exercise the SQLAlchemy ingestion path on test-only SQLite and mocked Gemini."""
 
-from unittest.mock import patch
+from unittest.mock import Mock
 
+import pytest
+
+from app.recipe_repository import RecipeRepository
 from app.schemas import Recipe, Source
-from scripts.ingest_cookbook import ingest_cookbook
+from app.source_identity import pdf_fingerprint
+from scripts import ingest_cookbook as ingest
+from scripts.migrate_json_to_mysql import COOKBOOK, DIGEST, migrate
 
 
-def make_recipe(recipe_id: str) -> Recipe:
-    return Recipe(
-        id=recipe_id,
-        name=f"Test Recipe {recipe_id}",
-        source=Source(
-            source_name="Sample Cookbook.pdf",
-            source_type="pdf",
-            page_number=[1]
-        )
-    )
+@pytest.fixture
+def gemini(monkeypatch):
+    create = Mock()
+    monkeypatch.setattr(ingest, "get_gemini_client", create)
+
+    def extract(block, name, client, *, metrics):
+        metrics.update(calls=1, total_token_count=5)
+        return Recipe(id=block["recipe_id"], name="Test recipe", source=Source(
+            source_name=name, source_type="pdf", page_number=block["page_numbers"]
+        ))
+
+    fake = Mock(side_effect=extract)
+    monkeypatch.setattr(ingest, "extract_recipe", fake)
+    return create, fake
 
 
-def test_skip_existing(tmp_path):
-
-    existing = make_recipe("R001")
-
-    blocks = [
-        {
-            "recipe_id": "R001",
-            "page_numbers": [1],
-            "text": "Recipe R001"
-        },
-        {
-            "recipe_id": "R002",
-            "page_numbers": [2],
-            "text": "Recipe R002"
-        }
-    ]
-
-    with (
-        patch(
-            "scripts.ingest_cookbook.extract_pdf_text",
-            return_value=[{"page_number": 1, "text": "mock"}]
-        ),
-        patch(
-            "scripts.ingest_cookbook.segment_recipes",
-            return_value=blocks
-        ),
-        patch(
-            "scripts.ingest_cookbook.load_recipes",
-            return_value=[existing]
-        ),
-        patch(
-            "scripts.ingest_cookbook.save_recipes"
-        ) as mock_save,
-        patch(
-            "scripts.ingest_cookbook.get_gemini_client"
-        ),
-        patch(
-            "scripts.ingest_cookbook.extract_recipe",
-            return_value=make_recipe("R002")
-        ) as mock_extract
-    ):
-
-        ingest_cookbook(
-            cookbook_path=tmp_path / "Sample Cookbook.pdf",
-            skip_existing=True
-        )
-
-        assert mock_extract.call_count == 1
-        assert mock_save.call_count == 1
-
-        saved_recipes = mock_save.call_args.args[0]
-
-        assert len(saved_recipes) == 2
-        assert {r.id for r in saved_recipes} == {
-            "R001",
-            "R002"
-        }
-        
-
-def test_partial_extraction_failure(tmp_path):
-    blocks = [
-        {
-            "recipe_id": f"R{i:03d}",
-            "page_numbers": [i],
-            "text": f"Recipe R{i:03d}"
-        }
-        for i in range(1, 4)
-    ]
-
-    def fake_extract(recipe_block, source_name, client):
-        recipe_id = recipe_block["recipe_id"]
-
-        if recipe_id == "R002":
-            raise RuntimeError("Simulated Gemini failure")
-
-        return make_recipe(recipe_id)
-
-    with (
-        patch(
-            "scripts.ingest_cookbook.extract_pdf_text",
-            return_value=[]
-        ),
-        patch(
-            "scripts.ingest_cookbook.segment_recipes",
-            return_value=blocks
-        ),
-        patch(
-            "scripts.ingest_cookbook.load_recipes",
-            return_value=[]
-        ),
-        patch(
-            "scripts.ingest_cookbook.save_recipes"
-        ) as mock_save,
-        patch(
-            "scripts.ingest_cookbook.get_gemini_client"
-        ),
-        patch(
-            "scripts.ingest_cookbook.extract_recipe",
-            side_effect=fake_extract
-        ) as mock_extract
-    ):
-        ingest_cookbook(
-            cookbook_path=tmp_path / "Sample Cookbook.pdf"
-        )
-
-        assert mock_extract.call_count == 3
-        assert mock_save.call_count == 2
-
-        saved_recipes = mock_save.call_args.args[0]
-
-        assert {r.id for r in saved_recipes} == {
-            "R001", "R003"
-        }
+def test_skip_existing(sessions, gemini):
+    migrate(sessions, dry_run=False)
+    create, extract = gemini
+    preview = ingest.ingest_cookbook(COOKBOOK, skip_existing=True, factory=sessions, dry_run=True)
+    assert (preview.discovered, preview.already_stored, preview.planned_calls) == (20, 2, 18)
+    create.assert_not_called()
+    with pytest.raises(ValueError):
+        ingest.ingest_cookbook(COOKBOOK, skip_existing=True, factory=sessions, max_calls=17)
+    create.assert_not_called()
+    first = ingest.ingest_cookbook(COOKBOOK, skip_existing=True, factory=sessions)
+    assert first.persisted == extract.call_count == 18
+    assert len(first.stored_ids) == 20
+    assert first.skipped == 2
+    second = ingest.ingest_cookbook(COOKBOOK, skip_existing=True, factory=sessions)
+    assert second.stored_ids == first.stored_ids
+    assert second.metrics == [] and second.planned_calls == 0
+    create.assert_called_once()
+    assert extract.call_count == 18
 
 
-def test_duplicate_prevention(tmp_path):
-    existing = make_recipe("R001")
-    existing.name = "Old Recipe Name"
+def test_partial_extraction_failure(sessions, gemini):
+    _, extract = gemini
+    success = extract.side_effect
 
-    updated = make_recipe("R001")
-    updated.name = "Updated Recipe Name"
+    def fail_one(block, *args, **kwargs):
+        if block["recipe_id"] == "R002":
+            raise RuntimeError("Extraction unavailable")
+        return success(block, *args, **kwargs)
 
-    blocks = [
-        {
-            "recipe_id": "R001",
-            "page_numbers": [1],
-            "text": "Updated recipe text"
-        }
-    ]
-
-    with (
-        patch(
-            "scripts.ingest_cookbook.extract_pdf_text",
-            return_value=[]
-        ),
-        patch(
-            "scripts.ingest_cookbook.segment_recipes",
-            return_value=blocks
-        ),
-        patch(
-            "scripts.ingest_cookbook.load_recipes",
-            return_value=[existing]
-        ),
-        patch(
-            "scripts.ingest_cookbook.save_recipes"
-        ) as mock_save,
-        patch(
-            "scripts.ingest_cookbook.get_gemini_client"
-        ),
-        patch(
-            "scripts.ingest_cookbook.extract_recipe",
-            return_value=updated
-        ) as mock_extract
-    ):
-        ingest_cookbook(
-            cookbook_path=tmp_path / "Sample Cookbook.pdf",
-            skip_existing=False
-        )
-
-        mock_extract.assert_called_once()
-        mock_save.assert_called_once()
-
-        saved_recipes = mock_save.call_args.args[0]
-
-        assert len(saved_recipes) == 1
-        assert saved_recipes[0].name == "Updated Recipe Name"
+    extract.side_effect = fail_one
+    result = ingest.ingest_cookbook(COOKBOOK, 3, factory=sessions)
+    assert result.persisted == 2 and result.extraction_errors == 1
+    assert result.persistence_errors == 0
+    assert set(result.stored_ids) == {"R001", "R003"}
 
 
-def test_preserve_existing_recipes(tmp_path):
-    existing = Recipe(
-        id="R001",
-        name="Existing Recipe",
-        source=Source(
-            source_name="Other Cookbook.pdf",
-            source_type="pdf",
-            page_number=[1]
-        )
-    )
+def test_persistence_failure_after_flush(sessions, gemini, monkeypatch):
+    save = RecipeRepository.upsert
 
-    blocks = [
-        {
-            "recipe_id": "R001",
-            "page_numbers": [1],
-            "text": "New cookbook recipe"
-        }
-    ]
+    def fail_one(repo, recipe):
+        key = save(repo, recipe)
+        if recipe.id == "R002":
+            raise RuntimeError("Rollback")
+        return key
 
-    with (
-        patch(
-            "scripts.ingest_cookbook.extract_pdf_text",
-            return_value=[]
-        ),
-        patch(
-            "scripts.ingest_cookbook.segment_recipes",
-            return_value=blocks
-        ),
-        patch(
-            "scripts.ingest_cookbook.load_recipes",
-            return_value=[existing]
-        ),
-        patch(
-            "scripts.ingest_cookbook.save_recipes"
-        ) as mock_save,
-        patch(
-            "scripts.ingest_cookbook.get_gemini_client"
-        ),
-        patch(
-            "scripts.ingest_cookbook.extract_recipe",
-            return_value=make_recipe("R001")
-        )
-    ):
-        ingest_cookbook(
-            cookbook_path=tmp_path / "Sample Cookbook.pdf"
-        )
+    monkeypatch.setattr(RecipeRepository, "upsert", fail_one)
+    result = ingest.ingest_cookbook(COOKBOOK, 3, factory=sessions)
+    assert result.persistence_errors == 1 and result.extraction_errors == 0
+    assert set(result.stored_ids) == {"R001", "R003"}
+    assert result.persisted == 2 and len(result.metrics) == 3
 
-        saved_recipes = mock_save.call_args.args[0]
 
-        assert len(saved_recipes) == 2
+def test_duplicate_prevention(sessions, gemini):
+    migrate(sessions, dry_run=False)
+    result = ingest.ingest_cookbook(COOKBOOK, 1, factory=sessions)
+    with sessions() as session:
+        repo = RecipeRepository(session)
+        assert len(repo.list_recipes()) == 3
+        assert repo.get_by_source(DIGEST, "R001").name == "Test recipe"
+        assert repo.source_ids(DIGEST) == result.stored_ids
 
-        assert {
-            r.source.source_name for r in saved_recipes
-        } == {
-            "Other Cookbook.pdf",
-            "Sample Cookbook.pdf"
-        }
+
+def test_preserve_existing_recipes(sessions, gemini, tmp_path):
+    migrate(sessions, dry_run=False)
+    renamed = tmp_path / "renamed.pdf"
+    renamed.write_bytes(COOKBOOK.read_bytes())
+    result = ingest.ingest_cookbook(renamed, 3, True, factory=sessions)
+    assert result.persisted == 1
+    with sessions() as session:
+        recipes = RecipeRepository(session).list_recipes()
+        assert len(recipes) == 4
+        assert {r.source.source_name for r in recipes} == {"Sample Cookbook.pdf", "Demo Cookbook"}
+
+
+def test_same_filename_different_bytes(sessions, gemini, tmp_path):
+    copy = tmp_path / COOKBOOK.name
+    copy.write_bytes(COOKBOOK.read_bytes() + b"\n")
+    assert pdf_fingerprint(copy) != DIGEST
+    a = ingest.ingest_cookbook(copy, 1, True, factory=sessions)
+    b = ingest.ingest_cookbook(COOKBOOK, 1, True, factory=sessions)
+    assert a.stored_ids["R001"] != b.stored_ids["R001"]
+
+
+def test_client_failure_is_not_an_api_call(sessions, gemini):
+    create, extract = gemini
+    create.side_effect = RuntimeError("Client unavailable")
+    run = ingest.ingest_cookbook(COOKBOOK, 2, factory=sessions)
+    assert run.extraction_errors == 2 and run.persisted == 0
+    assert run.metrics[0]["calls"] == 0
+    extract.assert_not_called()
+
+
+def test_capped_run_disables_sdk_retries(sessions, monkeypatch):
+    from app import extractor
+
+    client = Mock()
+    client.return_value.models.generate_content.side_effect = RuntimeError("Single attempt")
+    monkeypatch.setattr(extractor, "validate_config", lambda: None)
+    monkeypatch.setattr(extractor.genai, "Client", client)
+    run = ingest.ingest_cookbook(COOKBOOK, 1, factory=sessions, max_calls=1)
+    assert client.call_args.kwargs["http_options"].retry_options.attempts == 1
+    assert run.metrics[0]["calls"] == 1 and run.extraction_errors == 1
+    client.return_value.models.generate_content.assert_called_once()
+    client.return_value.close.assert_called_once()

@@ -98,7 +98,7 @@ def test_order_and_raw_values_survive_shared_lookups() -> None:
 
 def test_source_identity_uses_type_and_locator_without_pages() -> None:
     source = schemas.Source(
-        source_type="youtube", source_name="Demo", source_url="https://example.org/a"
+        source_type="youtube", source_name="Demo", source_url="https://youtu.be/abcdefghijk"
     )
     key = source_identity(source)
     source.page_number = [2]
@@ -106,7 +106,7 @@ def test_source_identity_uses_type_and_locator_without_pages() -> None:
     source.source_type = "pdf"
     assert source_identity(source) != key
     source.source_type = "youtube"
-    source.source_url = "https://example.org/b"
+    source.source_url = "https://youtu.be/abcdefghijX"
     assert source_identity(source) != key
 
 

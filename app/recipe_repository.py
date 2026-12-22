@@ -62,8 +62,22 @@ def _stored(row: models.Recipe) -> StoredRecipe:
 class RecipeRepository:
     """Inject one session per unit of work. Writes flush but never commit."""
 
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: Session, *, pdf_digest: str | None = None) -> None:
+        self.pdf_digest = pdf_digest
         self.session = session
+
+    def _key(self, recipe: Recipe) -> str:
+        return source_identity(recipe.source, pdf_digest=self.pdf_digest)
+
+    def find_source(self, identity: str) -> models.Source | None:
+        return self.session.scalar(select(models.Source).where(models.Source.identity == identity))
+
+    def source_ids(self, identity: str) -> dict[str, int]:
+        """Fetch only the external and internal IDs for ingestion planning."""
+        query = select(models.Recipe.external_recipe_id, models.Recipe.id).where(
+            models.Recipe.source.has(identity=identity)
+        )
+        return dict(self.session.execute(query).all())
 
     def get_by_id(self, recipe_id: int) -> Recipe | None:
         row = self.session.scalar(_recipes().where(models.Recipe.id == recipe_id))
@@ -105,7 +119,7 @@ class RecipeRepository:
         self, recipe: Recipe, *, allergen_absence_confirmed: bool | None = None
     ) -> int:
         """Keep the stored primary key and retain evidence omitted by legacy input."""
-        key = _identity(source_identity(recipe.source), recipe.id)
+        key = _identity(self._key(recipe), recipe.id)
         row = self._locked(*key)
         return self._save(recipe, row, allergen_absence_confirmed)
 
@@ -117,8 +131,11 @@ class RecipeRepository:
         row = self._locked(models.Recipe.id == recipe_id)
         if row is None:
             raise LookupError("Recipe does not exist")
-        if (row.source.identity, row.external_recipe_id) != (
-            source_identity(recipe.source), recipe.id
+        #A legacy projection does not carry its PDF digest. An explicit row ID
+        #can still identify that edition if the stored provenance matches below.
+        by_id_only = self.pdf_digest is None and recipe.source.source_type == "pdf"
+        if row.external_recipe_id != recipe.id or (
+            not by_id_only and row.source.identity != self._key(recipe)
         ):
             raise RecipeConflict("Recipe identity cannot change")
         return self._save(recipe, row, allergen_absence_confirmed)
@@ -153,7 +170,7 @@ class RecipeRepository:
         *, insert_only: bool = False
     ) -> int:
         _validate_key(recipe.id, 255)
-        if insert_only and self.exists(source_identity(recipe.source), recipe.id):
+        if insert_only and self.exists(self._key(recipe), recipe.id):
             raise RecipeConflict("Recipe already exists")
 
         if row is not None:
@@ -161,15 +178,22 @@ class RecipeRepository:
                 raise RecipeConflict("External ID collides under database collation")
             confirmed = _confirmation(row, recipe, confirmed)
 
-        mapper = RecipeMapper()
+        mapper = RecipeMapper(pdf_digest=self.pdf_digest)
         candidate = mapper.to_orm(recipe, allergen_absence_confirmed=bool(confirmed))
-        source = self.session.scalar(
-            select(models.Source).where(models.Source.identity == candidate.source.identity)
-        )
+        source = row.source if row is not None else self.find_source(candidate.source.identity)
+        if source is None and self.pdf_digest is None and recipe.source.source_type == "pdf":
+            other = self.session.scalar(select(models.Source.id).where(
+                models.Source.source_type == "pdf",
+                models.Source.source_name == recipe.source.source_name
+            ))
+            if other is not None:
+                raise RecipeConflict("Supply the PDF fingerprint for an existing edition")
         if source is not None:
+            #Equivalent YouTube links keep the originally recorded source URL.
             if any(
                 getattr(source, key) != value
                 for key, value in recipe.source.model_dump(exclude={"page_number"}).items()
+                if not (key == "source_url" and source.source_type.casefold() == "youtube")
             ):
                 raise RecipeConflict("Conflicting source metadata")
 
