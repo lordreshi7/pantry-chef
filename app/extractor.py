@@ -15,10 +15,6 @@ from app.schemas import (
     Source
 )
 
-from app.config import (
-    GEMINI_API_KEY,
-    validate_config
-)
 
 #Create and run GEMINI API Client
 def get_gemini_client() -> genai.Client:

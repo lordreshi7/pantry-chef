@@ -1,64 +1,62 @@
+from functools import cache
 
 from sqlalchemy import create_engine, text
-from sqlalchemy.engine import URL
-from sqlalchemy.orm import sessionmaker, DeclarativeBase
+from sqlalchemy.engine import Engine, URL
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-from app.config import (
-    DB_HOST,
-    DB_PORT,
-    DB_NAME,
-    DB_USER,
-    DB_PASSWORD,
-    validate_database_config
-)
+from app import config
 
 
 #========================
 #Database Configuration
 #========================
 
-#Validate database settings before configuring the engine
-validate_database_config()
-
-#Construct the connection URL without manually encoding
-#special characters in the database password
-DATABASE_URL = URL.create(
-    drivername="mysql+pymysql",
-    username=DB_USER,
-    password=DB_PASSWORD,
-    host=DB_HOST,
-    port=int(DB_PORT),
-    database=DB_NAME,
-    query={"charset": "utf8mb4"}
-)
+def get_database_url() -> URL:
+    """Validate current settings only when a database URL is requested."""
+    config.validate_database_config()
+    return URL.create(
+        drivername="mysql+pymysql",
+        username=config.DB_USER,
+        password=config.DB_PASSWORD,
+        host=config.DB_HOST,
+        port=int(config.DB_PORT),
+        database=config.DB_NAME,
+        query={"charset": "utf8mb4"}
+    )
 
 
-#========================
-#Database Engine
-#========================
-
-#Create an engine that manages database connections
-#and reuses them through a connection pool
-engine = create_engine(
-    DATABASE_URL,
-    pool_pre_ping=True,
-    pool_recycle=1800,
-    pool_size=5,
-    max_overflow=10,
-    echo=False
-)
+@cache
+def get_engine() -> Engine:
+    """Reuse the application connection pool after first use."""
+    return create_engine(
+        get_database_url(),
+        pool_pre_ping=True,
+        pool_recycle=1800,
+        pool_size=5,
+        max_overflow=10,
+        echo=False
+    )
 
 
-#========================
-#Session Configuration
-#========================
+@cache
+def get_session_factory() -> sessionmaker[Session]:
+    """Bind sessions to the application engine on demand."""
+    return sessionmaker(
+        bind=get_engine(),
+        autoflush=False,
+        expire_on_commit=False
+    )
 
-#Create a factory that generates independent database sessions
-SessionLocal = sessionmaker(
-    bind=engine,
-    autoflush=False,
-    expire_on_commit=False
-)
+
+def __getattr__(name: str) -> Engine | URL | sessionmaker[Session]:
+    """Keep existing module attributes available to callers on demand."""
+    if name == "engine":
+        return get_engine()
+    if name == "DATABASE_URL":
+        return get_database_url()
+    if name == "SessionLocal":
+        return get_session_factory()
+    raise AttributeError(name)
 
 
 #========================
@@ -84,7 +82,7 @@ def check_connection() -> bool:
 
     #Acquire a connection and automatically release it
     #back to the connection pool when the block finishes
-    with engine.connect() as connection:
+    with get_engine().connect() as connection:
 
         #Execute a lightweight query to verify connectivity
         result = connection.execute(text("SELECT 1"))

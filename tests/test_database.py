@@ -1,4 +1,3 @@
-
 import os
 
 import pytest
@@ -12,23 +11,35 @@ from sqlalchemy.exc import OperationalError
 #========================
 
 @pytest.fixture
-def database_module(monkeypatch):
-    """
-    Load the database module with valid configuration
-    without requiring an actual MySQL connection.
-    """
-
-    from app import config
-
-    monkeypatch.setattr(config, "DB_HOST", "localhost")
-    monkeypatch.setattr(config, "DB_PORT", "3306")
-    monkeypatch.setattr(config, "DB_NAME", "pantry_chef")
-    monkeypatch.setattr(config, "DB_USER", "test_user")
-    monkeypatch.setattr(config, "DB_PASSWORD", "test_password")
-
+def database_module():
+    """Keep mocked engines and session factories local to each test."""
     from app import database
 
-    return database
+    try:
+        yield database
+    finally:
+        database.get_session_factory.cache_clear()
+        database.get_engine.cache_clear()
+
+
+def test_lazy_database_setup(database_module, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app import config
+
+    monkeypatch.setattr(config, "DB_USER", None)
+    with patch.object(database_module, "create_engine") as create:
+        with pytest.raises(ValueError, match="DB_USER"):
+            database_module.get_engine()
+        create.assert_not_called()
+
+        monkeypatch.setattr(config, "DB_USER", "test_user")
+        monkeypatch.setattr(config, "DB_PASSWORD", "test_password")
+        monkeypatch.setattr(config, "DB_HOST", "localhost")
+        monkeypatch.setattr(config, "DB_PORT", "3306")
+        monkeypatch.setattr(config, "DB_NAME", "pantry_chef")
+        assert database_module.engine is database_module.get_engine()
+        assert database_module.SessionLocal.kw["bind"] is create.return_value
+        create.assert_called_once()
+        assert create.call_args.args[0].username == "test_user"
 
 
 #========================
@@ -37,7 +48,8 @@ def database_module(monkeypatch):
 
 def test_successful_database_connection(database_module):
     #Simulate a successful response from MySQL
-    with patch.object(database_module, "engine") as mock_engine:
+    with patch.object(database_module, "get_engine") as get_engine:
+        mock_engine = get_engine.return_value
 
         mock_connection = MagicMock()
 
@@ -60,7 +72,8 @@ def test_successful_database_connection(database_module):
 
 def test_unexpected_database_response(database_module):
     #Simulate an unexpected response from the connectivity query
-    with patch.object(database_module, "engine") as mock_engine:
+    with patch.object(database_module, "get_engine") as get_engine:
+        mock_engine = get_engine.return_value
 
         mock_connection = MagicMock()
 
@@ -75,7 +88,8 @@ def test_unexpected_database_response(database_module):
 
 def test_database_connection_failure(database_module):
     #Simulate a database server that cannot be reached
-    with patch.object(database_module, "engine") as mock_engine:
+    with patch.object(database_module, "get_engine") as get_engine:
+        mock_engine = get_engine.return_value
 
         mock_engine.connect.side_effect = OperationalError(
             statement=None,
@@ -90,7 +104,8 @@ def test_database_connection_failure(database_module):
 
 def test_database_connection_released(database_module):
     #Verify that the connection context manager is properly exited
-    with patch.object(database_module, "engine") as mock_engine:
+    with patch.object(database_module, "get_engine") as get_engine:
+        mock_engine = get_engine.return_value
 
         mock_context = mock_engine.connect.return_value
         mock_connection = mock_context.__enter__.return_value
