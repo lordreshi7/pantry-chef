@@ -18,6 +18,7 @@ from app.prompts import Intent, dish_name, interpret, no_cooking
 from app.session import Contract, PendingProfileUpdate, ProfileSnapshot, SessionError
 
 from app.tools import (
+    SubstitutionResult, ValidateSubstitutionArgs,
     GetProfileArgs, GetRecipeDetailsArgs, ProposeProfileUpdateArgs, SearchRecipesArgs,
     RecipeDetailsResult, RecipeSummary, SearchRecipesResult, ToolDispatcher, ToolResponse,
 )
@@ -28,6 +29,13 @@ TOOL_SCHEMAS = {
     "propose_profile_update": ProposeProfileUpdateArgs,
     "search_recipes": SearchRecipesArgs,
     "get_recipe_details": GetRecipeDetailsArgs,
+}
+
+
+SUBSTITUTION_SCHEMAS = {
+    **TOOL_SCHEMAS,
+    "find_substitutions": GetRecipeDetailsArgs,
+    "validate_substitution": ValidateSubstitutionArgs,
 }
 
 
@@ -67,6 +75,7 @@ class ModelRequest:
     message: str
     history: tuple[Exchange, ...] = ()
     max_output_tokens: int | None = None
+    substitutions: bool = False
 
 
 def _neutral_size(request: ModelRequest) -> int:
@@ -80,7 +89,8 @@ def _neutral_size(request: ModelRequest) -> int:
         exchanges.append({"content": native, "responses": exchange.responses})
     return serialized_size(dict(
         system=request.system_instruction, message=request.message, history=exchanges,
-        declarations={name: schema.model_json_schema() for name, schema in TOOL_SCHEMAS.items()},
+        declarations={name: schema.model_json_schema() for name, schema in
+                      (SUBSTITUTION_SCHEMAS if request.substitutions else TOOL_SCHEMAS).items()},
         max_output_tokens=request.max_output_tokens,
     ))
 
@@ -152,6 +162,7 @@ class AgentResult(Contract):
                     "confirmation_required", "unsupported", "fallback", "failed"]
     explanation: str
     recipes: list[RecipeSummary | RecipeDetailsResult] = Field(default_factory=list)
+    substitution: SubstitutionResult | None = None
     pending_proposal: PendingProfileUpdate | None = None
     profile: ProfileSnapshot | None = None
     warnings: list[str] = Field(default_factory=list)
@@ -251,6 +262,7 @@ class _Turn:
     optional_history: str = ""
     history: list[Exchange] = field(default_factory=list)
     seen: set[str] = field(default_factory=set)
+    discovery: SubstitutionResult | None = None
     page: SearchRecipesResult | None = None
     details: dict[str, RecipeDetailsResult] = field(default_factory=dict)
     profile: ProfileSnapshot | None = None
@@ -333,10 +345,16 @@ class ChefAgent:
 
     async def _request(self, turn: _Turn) -> ModelReply:
         memory = turn.tools.session.context_snapshot()
-        if turn.intent.action == "details" and not memory.task.get("selected"):
+        if turn.intent.action in {"details", "substitutions"} and not memory.task.get("selected"):
             raise _Stop("STALE_REFERENCE")
-        request = ModelRequest(self.context.instructions(memory, turn.intent),
-                               turn.message, tuple(turn.history), self.context.budget.max_output_tokens)
+        instructions = self.context.instructions(memory, turn.intent)
+        if turn.tools.offline_substitutions:
+            instructions = instructions.replace("four declared tools", "six declared tools", 1)
+            instructions += ("\nFor substitutions use find_substitutions for the selected reference, "
+                             "then validate_substitution with one eligible plan's exact rule_ids. "
+                             "If none is eligible return no_match. Never invent or confirm rules.")
+        request = ModelRequest(instructions, turn.message, tuple(turn.history),
+                               self.context.budget.max_output_tokens, turn.tools.offline_substitutions)
         metrics = turn.metrics
         retry = False
         while metrics.model_requests < self.limits.max_model_requests:
@@ -404,6 +422,17 @@ class ChefAgent:
     def _authorize(self, turn: _Turn, call: ModelToolCall, args: Contract) -> ModelToolCall:
         """Constrain even valid provider arguments to the user's current task."""
         task = turn.tools.session._task
+        if turn.intent.action == "substitutions" or call.name in {"find_substitutions", "validate_substitution"}:
+            if (turn.intent.action != "substitutions" or call.name not in {"find_substitutions", "validate_substitution"}
+                    or args.model_dump(exclude={"rule_ids"}) != task.get("selected")):
+                raise _Stop("invalid_reference")
+            if call.name == "validate_substitution":
+                if not turn.discovery or not any(
+                    p.outcome == "eligible" and [d.rule_id for d in p.decisions] == args.rule_ids
+                    for p in turn.discovery.review.plans
+                ):
+                    raise _Stop("unverified_plan")
+            return call
         if call.name == "propose_profile_update":
             if turn.intent.action != "update":
                 raise _Stop("unauthorized_update")
@@ -508,12 +537,13 @@ class ChefAgent:
         if metrics.tool_calls >= self.limits.max_tool_calls:
             raise _Stop("tool_limit")
         metrics.tool_calls += 1
+        schemas = SUBSTITUTION_SCHEMAS if turn.tools.offline_substitutions else TOOL_SCHEMAS
         if (not isinstance(call, ModelToolCall) or type(call.name) is not str
-                or call.name not in TOOL_SCHEMAS or type(call.arguments) is not dict):
+                or call.name not in schemas or type(call.arguments) is not dict):
             metrics.rejected_tool_calls += 1
             raise _Stop("invalid_call")
         try:
-            args = TOOL_SCHEMAS[call.name].model_validate(call.arguments, strict=True)
+            args = schemas[call.name].model_validate(call.arguments, strict=True)
         except (ValueError, TypeError, OverflowError):
             metrics.rejected_tool_calls += 1
             raise _Stop("invalid_arguments") from None
@@ -522,7 +552,7 @@ class ChefAgent:
         except _Stop:
             metrics.rejected_tool_calls += 1
             raise
-        normalized = TOOL_SCHEMAS[call.name].model_validate(call.arguments, strict=True)
+        normalized = schemas[call.name].model_validate(call.arguments, strict=True)
         key = json.dumps([call.name, normalized.model_dump()], sort_keys=True, allow_nan=False)
         if key in turn.seen:
             metrics.rejected_tool_calls += 1
@@ -559,12 +589,17 @@ class ChefAgent:
 
     async def _loop(self, turn: _Turn) -> AgentResult:
         session = turn.tools.session
+        if session.pending_variation():
+            return AgentResult(status="confirmation_required",
+                               explanation="Confirm or reject the pending variation in the application.")
         pending = session.pending_update()
         if pending:
             return AgentResult(status="confirmation_required", pending_proposal=pending,
                                explanation="Confirm or reject the pending change before continuing.")
         task = deepcopy(session._task)
         turn.intent = interpret(turn.message, session.snapshot().profile, task)
+        if turn.intent.action == "substitutions" and not turn.tools.offline_substitutions:
+            return _clarify("unsupported")
         if turn.intent.action in {"clarify", "unsupported"}:
             session._task["unresolved"] = True
             return _clarify(turn.intent.action)
@@ -597,6 +632,21 @@ class ChefAgent:
                         raise _Stop("duplicate_call_id")
                     ids.add(call.call_id)
                 response = await self._execute(turn, call)
+                if isinstance(response.data, SubstitutionResult):
+                    data = response.data
+                    projection = await self._project(turn, response)
+                    if len(reply.calls) != 1:
+                        raise _Stop("unexpected_batch")
+                    if call.name == "find_substitutions" and any(
+                            p.outcome == "eligible" for p in data.review.plans):
+                        turn.discovery = data
+                        responses.append(projection)
+                        continue
+                    return AgentResult(
+                        status="confirmation_required" if data.proposal_id else "no_match",
+                        substitution=data, explanation="Experimental offline review. "
+                        + ("Confirm or reject in the application." if data.proposal_id else
+                           "No complete variation verified among evaluated plans."))
                 if isinstance(response.data, PendingProfileUpdate):
                     return AgentResult(status="confirmation_required", pending_proposal=response.data,
                                        explanation="Review the proposed changes before confirming.",

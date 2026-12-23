@@ -9,7 +9,7 @@ from app.normalization import canonical_name
 from app.prompts import SYSTEM, Intent
 from app.session import Contract, ProfileSnapshot, SessionSnapshot
 from app.tools import (
-    GetRecipeDetailsArgs, RecipeDetailsResult, SearchRecipesResult, TemporaryConstraints, ToolSuccess,
+    SubstitutionResult, GetRecipeDetailsArgs, RecipeDetailsResult, SearchRecipesResult, TemporaryConstraints, ToolSuccess,
 )
 
 
@@ -116,10 +116,32 @@ class ContextBuilder:
     def project(self, response: ToolSuccess, details: dict[str, RecipeDetailsResult]) -> dict:
         """Form the model-facing copy once, before it enters the immutable exchange."""
         envelope = response.model_dump(mode="json")
-        if self.strategy == ContextStrategy.REFERENCE_4B:
+        if self.strategy == ContextStrategy.REFERENCE_4B and not isinstance(response.data, SubstitutionResult):
             return envelope
         data = envelope["data"]
-        if isinstance(response.data, SearchRecipesResult):
+        if isinstance(response.data, SubstitutionResult):
+            review = data["review"]
+            #Repeated plans share instructions and limitations. Keep every distinct safety check.
+            review["rules"] = {}
+            for plan in review["plans"]:
+                after = plan["after"]
+                if after and after["checks"] == review["before"]["checks"]:
+                    after["checks"] = "same_as_before"
+                for decision in plan["decisions"]:
+                    if decision["adjustment"]:
+                        review["rules"][decision["rule_id"]] = {
+                            k: decision.pop(k) for k in ("original", "substitute", "adjustment", "limitation")
+                        }
+                    for key in list(decision):
+                        if decision[key] is None or decision[key] == "":
+                            del decision[key]
+                if self.strategy == ContextStrategy.SELECTIVE and after:
+                    previous = review["before"]["remaining"]
+                    after["remaining"] = [
+                        {"before_gap_index": previous.index(gap)} if gap in previous else gap
+                        for gap in after["remaining"]
+                    ]
+        elif isinstance(response.data, SearchRecipesResult):
             for item in data["candidates"]:
                 if self.strategy == ContextStrategy.FULL:
                     detail = details[item["reference_id"]]

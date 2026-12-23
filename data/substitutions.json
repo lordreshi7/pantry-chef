@@ -1,0 +1,335 @@
+{
+  "version": "4D.1",
+  "rules": [
+    {
+      "rule_id": "SUB001",
+      "recipe_id": "R004",
+      "original": "lemon juice",
+      "substitute": "lime juice",
+      "units": [
+        "ml",
+        "tsp",
+        "tbsp"
+      ],
+      "original_parts": 1,
+      "substitute_parts": 1,
+      "mode": "shortfall",
+      "adjustment": "Use lime juice at the original juice step.",
+      "preparation": null,
+      "limitation": "Flavour and acidity may differ. No preservation applications.",
+      "diet": "recheck",
+      "allergens": "unverified",
+      "provenance": "Synthetic cookbook R004 / internal 4D review",
+      "review": "offline_only"
+    },
+    {
+      "rule_id": "SUB002",
+      "recipe_id": "R009",
+      "original": "lime juice",
+      "substitute": "lemon juice",
+      "units": [
+        "ml",
+        "tsp",
+        "tbsp"
+      ],
+      "original_parts": 1,
+      "substitute_parts": 1,
+      "mode": "shortfall",
+      "adjustment": "Use lemon juice at the original juice step.",
+      "preparation": null,
+      "limitation": "Flavour and acidity may differ. No preservation applications.",
+      "diet": "recheck",
+      "allergens": "unverified",
+      "provenance": "Synthetic cookbook R009 / internal 4D review",
+      "review": "offline_only"
+    },
+    {
+      "rule_id": "SUB003",
+      "recipe_id": "R014",
+      "original": "lime juice",
+      "substitute": "lemon juice",
+      "units": [
+        "ml",
+        "tsp",
+        "tbsp"
+      ],
+      "original_parts": 1,
+      "substitute_parts": 1,
+      "mode": "shortfall",
+      "adjustment": "Use lemon juice at the original juice step.",
+      "preparation": null,
+      "limitation": "Flavour and acidity may differ. No preservation applications.",
+      "diet": "recheck",
+      "allergens": "unverified",
+      "provenance": "Synthetic cookbook R014 / internal 4D review",
+      "review": "offline_only"
+    },
+    {
+      "rule_id": "SUB004",
+      "recipe_id": "R015",
+      "original": "lemon juice",
+      "substitute": "lime juice",
+      "units": [
+        "ml",
+        "tsp",
+        "tbsp"
+      ],
+      "original_parts": 1,
+      "substitute_parts": 1,
+      "mode": "shortfall",
+      "adjustment": "Use lime juice at the original juice step.",
+      "preparation": null,
+      "limitation": "Flavour and acidity may differ. No preservation applications.",
+      "diet": "recheck",
+      "allergens": "unverified",
+      "provenance": "Synthetic cookbook R015 / internal 4D review",
+      "review": "offline_only"
+    },
+    {
+      "rule_id": "SUB005",
+      "recipe_id": "R016",
+      "original": "lemon juice",
+      "substitute": "lime juice",
+      "units": [
+        "ml",
+        "tsp",
+        "tbsp"
+      ],
+      "original_parts": 1,
+      "substitute_parts": 1,
+      "mode": "shortfall",
+      "adjustment": "Use lime juice at the original juice step.",
+      "preparation": null,
+      "limitation": "Flavour and acidity may differ. No preservation applications.",
+      "diet": "recheck",
+      "allergens": "unverified",
+      "provenance": "Synthetic cookbook R016 / internal 4D review",
+      "review": "offline_only"
+    },
+    {
+      "rule_id": "SUB006",
+      "recipe_id": "R019",
+      "original": "lemon juice",
+      "substitute": "lime juice",
+      "units": [
+        "ml",
+        "tsp",
+        "tbsp"
+      ],
+      "original_parts": 1,
+      "substitute_parts": 1,
+      "mode": "shortfall",
+      "adjustment": "Use lime juice at the original juice step.",
+      "preparation": null,
+      "limitation": "Flavour and acidity may differ. No preservation applications.",
+      "diet": "recheck",
+      "allergens": "unverified",
+      "provenance": "Synthetic cookbook R019 / internal 4D review",
+      "review": "offline_only"
+    },
+    {
+      "rule_id": "SUB007",
+      "recipe_id": "R001",
+      "original": "oil",
+      "substitute": "refined canola oil",
+      "units": [
+        "ml",
+        "tsp",
+        "tbsp"
+      ],
+      "original_parts": 1,
+      "substitute_parts": 1,
+      "mode": "shortfall",
+      "adjustment": "Use refined canola oil at the original oil step.",
+      "preparation": null,
+      "limitation": "Refined canola oil only. Cooking suitability lacks independent review.",
+      "diet": "recheck",
+      "allergens": "unverified",
+      "provenance": "Synthetic cookbook R001 / internal 4D review",
+      "review": "offline_only"
+    },
+    {
+      "rule_id": "SUB008",
+      "recipe_id": "R003",
+      "original": "oil",
+      "substitute": "refined canola oil",
+      "units": [
+        "ml",
+        "tsp",
+        "tbsp"
+      ],
+      "original_parts": 1,
+      "substitute_parts": 1,
+      "mode": "shortfall",
+      "adjustment": "Use refined canola oil at the original oil step.",
+      "preparation": null,
+      "limitation": "Refined canola oil only. Cooking suitability lacks independent review.",
+      "diet": "recheck",
+      "allergens": "unverified",
+      "provenance": "Synthetic cookbook R003 / internal 4D review",
+      "review": "offline_only"
+    },
+    {
+      "rule_id": "SUB009",
+      "recipe_id": "R009",
+      "original": "oil",
+      "substitute": "refined canola oil",
+      "units": [
+        "ml",
+        "tsp",
+        "tbsp"
+      ],
+      "original_parts": 1,
+      "substitute_parts": 1,
+      "mode": "shortfall",
+      "adjustment": "Use refined canola oil at the original oil step.",
+      "preparation": null,
+      "limitation": "Refined canola oil only. Cooking suitability lacks independent review.",
+      "diet": "recheck",
+      "allergens": "unverified",
+      "provenance": "Synthetic cookbook R009 / internal 4D review",
+      "review": "offline_only"
+    },
+    {
+      "rule_id": "SUB010",
+      "recipe_id": "R010",
+      "original": "oil",
+      "substitute": "refined canola oil",
+      "units": [
+        "ml",
+        "tsp",
+        "tbsp"
+      ],
+      "original_parts": 1,
+      "substitute_parts": 1,
+      "mode": "shortfall",
+      "adjustment": "Use refined canola oil at the original oil step.",
+      "preparation": null,
+      "limitation": "Refined canola oil only. Cooking suitability lacks independent review.",
+      "diet": "recheck",
+      "allergens": "unverified",
+      "provenance": "Synthetic cookbook R010 / internal 4D review",
+      "review": "offline_only"
+    },
+    {
+      "rule_id": "SUB011",
+      "recipe_id": "R011",
+      "original": "oil",
+      "substitute": "refined canola oil",
+      "units": [
+        "ml",
+        "tsp",
+        "tbsp"
+      ],
+      "original_parts": 1,
+      "substitute_parts": 1,
+      "mode": "shortfall",
+      "adjustment": "Use refined canola oil at the original oil step.",
+      "preparation": null,
+      "limitation": "Refined canola oil only. Cooking suitability lacks independent review.",
+      "diet": "recheck",
+      "allergens": "unverified",
+      "provenance": "Synthetic cookbook R011 / internal 4D review",
+      "review": "offline_only"
+    },
+    {
+      "rule_id": "SUB012",
+      "recipe_id": "R012",
+      "original": "oil",
+      "substitute": "refined canola oil",
+      "units": [
+        "ml",
+        "tsp",
+        "tbsp"
+      ],
+      "original_parts": 1,
+      "substitute_parts": 1,
+      "mode": "shortfall",
+      "adjustment": "Use refined canola oil at the original oil step.",
+      "preparation": null,
+      "limitation": "Refined canola oil only. Cooking suitability lacks independent review.",
+      "diet": "recheck",
+      "allergens": "unverified",
+      "provenance": "Synthetic cookbook R012 / internal 4D review",
+      "review": "offline_only"
+    },
+    {
+      "rule_id": "SUB013",
+      "recipe_id": "R020",
+      "original": "oil",
+      "substitute": "refined canola oil",
+      "units": [
+        "ml",
+        "tsp",
+        "tbsp"
+      ],
+      "original_parts": 1,
+      "substitute_parts": 1,
+      "mode": "shortfall",
+      "adjustment": "Use refined canola oil at the original oil step.",
+      "preparation": null,
+      "limitation": "Refined canola oil only. Cooking suitability lacks independent review.",
+      "diet": "recheck",
+      "allergens": "unverified",
+      "provenance": "Synthetic cookbook R020 / internal 4D review",
+      "review": "offline_only"
+    },
+    {
+      "rule_id": "SUB014",
+      "recipe_id": "R004",
+      "original": "cucumber",
+      "substitute": "bell pepper",
+      "units": [
+        "g"
+      ],
+      "original_parts": 1,
+      "substitute_parts": 1,
+      "mode": "shortfall",
+      "adjustment": "Use diced bell pepper in the salad.",
+      "preparation": "diced",
+      "limitation": "Texture and moisture may differ. Raw salad only.",
+      "diet": "recheck",
+      "allergens": "unverified",
+      "provenance": "Synthetic cookbook R004 / internal 4D review",
+      "review": "offline_only"
+    },
+    {
+      "rule_id": "SUB015",
+      "recipe_id": "R004",
+      "original": "tomato",
+      "substitute": "bell pepper",
+      "units": [
+        "g"
+      ],
+      "original_parts": 1,
+      "substitute_parts": 1,
+      "mode": "shortfall",
+      "adjustment": "Use diced bell pepper in the salad.",
+      "preparation": "diced",
+      "limitation": "Texture and moisture may differ. Raw salad only.",
+      "diet": "recheck",
+      "allergens": "unverified",
+      "provenance": "Synthetic cookbook R004 / internal 4D review",
+      "review": "offline_only"
+    },
+    {
+      "rule_id": "SUB016",
+      "recipe_id": "R004",
+      "original": "cucumber",
+      "substitute": "tomato",
+      "units": [
+        "g"
+      ],
+      "original_parts": 1,
+      "substitute_parts": 1,
+      "mode": "shortfall",
+      "adjustment": "Use diced tomato in the salad.",
+      "preparation": "diced",
+      "limitation": "Texture and moisture may differ. Raw salad only.",
+      "diet": "recheck",
+      "allergens": "unverified",
+      "provenance": "Synthetic cookbook R004 / internal 4D review",
+      "review": "offline_only"
+    }
+  ]
+}

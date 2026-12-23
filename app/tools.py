@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager
+from hashlib import sha256
 from math import isclose, isfinite
 from secrets import token_hex
 from typing import Annotated, Literal
@@ -17,7 +18,9 @@ from app.normalization import aggregate_pantry, clean
 from app.recipe_repository import RecipeRepository
 from app.retrieval import Hit, HybridWeights, Results, retrieve
 from app.schemas import Recipe, StoredRecipe, UserProfile
+from app.substitutions import Review, offline_catalog, review
 from app.session import (
+    Variation, RecipeReference,
     ChefSession, Contract, EquipmentInput, Name, PendingProfileUpdate, Positive,
     ProfileAdditions, ProfilePatch, ProfileSnapshot, SessionError, validated_profile,
 )
@@ -129,6 +132,15 @@ class GetRecipeDetailsArgs(Contract):
     internal_id: int = Field(gt=0, le=2**63 - 1)
 
 
+class ValidateSubstitutionArgs(GetRecipeDetailsArgs):
+    rule_ids: list[Annotated[str, Field(pattern="^SUB[0-9]{3}$")]] = Field(min_length=1, max_length=25)
+
+
+class SubstitutionResult(GetRecipeDetailsArgs):
+    review: Review
+    proposal_id: str | None = None
+
+
 class IngredientRequirement(QuantityEvidence):
     status: Literal["available", "insufficient", "missing", "unknown"]
 
@@ -219,7 +231,7 @@ class ToolFailure(Contract):
 
 class ToolSuccess(Contract):
     ok: Literal[True] = True
-    data: ProfileSnapshot | PendingProfileUpdate | SearchRecipesResult | RecipeDetailsResult
+    data: ProfileSnapshot | PendingProfileUpdate | SearchRecipesResult | RecipeDetailsResult | SubstitutionResult
 
 
 type ToolResponse = ToolSuccess | ToolFailure
@@ -236,7 +248,10 @@ class ToolDispatcher:
     """Dispatch exact names only. Confirmation belongs to the host application."""
 
     def __init__(self, session: ChefSession, repository_factory: RepositoryFactory = readonly_repository,
-                 retrieval_service: RetrievalService = retrieve) -> None:
+                 retrieval_service: RetrievalService = retrieve, *, offline_substitutions: bool = False) -> None:
+        if offline_substitutions and repository_factory is readonly_repository:
+            raise ValueError("Experimental rules require an offline repository")
+        self.offline_substitutions = offline_substitutions
         self._session = session
         self._repository = repository_factory
         self._retrieve = retrieval_service
@@ -247,12 +262,19 @@ class ToolDispatcher:
             "propose_profile_update": (ProposeProfileUpdateArgs, self._propose),
         }
 
+        if offline_substitutions:
+            self._registry.update({
+                "find_substitutions": (GetRecipeDetailsArgs, self._substitute),
+                "validate_substitution": (ValidateSubstitutionArgs, self._substitute),
+            })
+
     @property
     def session(self) -> ChefSession:
         return self._session
 
     def for_session(self, session: ChefSession) -> "ToolDispatcher":
-        return ToolDispatcher(session, self._repository, self._retrieve)
+        return ToolDispatcher(session, self._repository, self._retrieve,
+                              offline_substitutions=self.offline_substitutions)
 
     def dispatch(self, tool_name: str, arguments: dict[str, object]) -> ToolResponse:
         if type(tool_name) is not str or tool_name not in self._registry:
@@ -347,7 +369,7 @@ class ToolDispatcher:
         })
         return page
 
-    def _details(self, args: GetRecipeDetailsArgs) -> RecipeDetailsResult:
+    def _verified(self, args: GetRecipeDetailsArgs) -> tuple[RecipeReference, StoredRecipe, RecipeMatch]:
         ref = self._session.resolve_reference(args.reference_id, args.internal_id)
         with _read(self._repository) as repo:
             row = repo.get_stored_by_source(ref.source_identity, ref.external_id)
@@ -364,14 +386,73 @@ class ToolDispatcher:
         matches = recommend([current], ref.effective_profile)
         if not matches:
             raise SessionError("RECIPE_INELIGIBLE")
-        evidence = _evidence(matches[0], ref.source_identity, ref.reference_id)
+        self._session.resolve_reference(ref.reference_id, ref.internal_id)
+        return ref, current, matches[0]
+
+    def _details(self, args: GetRecipeDetailsArgs) -> RecipeDetailsResult:
+        ref, current, match = self._verified(args)
+        evidence = _evidence(match, ref.source_identity, ref.reference_id)
         details = RecipeDetailsResult(
             **evidence.model_dump(), revision=ref.revision, recipe=current.recipe,
             requested_servings=ref.effective_profile.servings,
             requirements=[IngredientRequirement.model_validate(
                 line.model_dump(include=set(IngredientRequirement.model_fields))
-            ) for line in matches[0].ingredients],
+            ) for line in match.ingredients],
         )
         #Reject a concurrent profile change or a replacement search during the read.
         self._session.resolve_reference(ref.reference_id, ref.internal_id)
         return details
+
+    def _evaluate(self, args: GetRecipeDetailsArgs, proposal_id: str) -> Variation:
+        if not self.offline_substitutions:
+            raise SessionError("UNKNOWN_TOOL")
+        ref, row, _ = self._verified(args)
+        try:
+            catalog = offline_catalog()
+        except (OSError, ValueError):
+            raise SessionError("STALE_PROPOSAL") from None
+        ids = tuple(args.rule_ids) if isinstance(args, ValidateSubstitutionArgs) else None
+        result = review(row, ref.effective_profile, catalog, ids)
+        self._session.resolve_reference(ref.reference_id, ref.internal_id)
+        return Variation(proposal_id=proposal_id, reference=ref, review=result,
+                         recipe_fingerprint=sha256(row.model_dump_json().encode()).hexdigest(),
+                         catalog_version=catalog.version,
+                         catalog_fingerprint=sha256(catalog.model_dump_json().encode()).hexdigest())
+
+    def _substitute(self, args: GetRecipeDetailsArgs) -> SubstitutionResult:
+        candidate = self._evaluate(args, token_hex(16))
+        key = None
+        if isinstance(args, ValidateSubstitutionArgs) and candidate.review.plans[0].outcome == "eligible":
+            self._session._offer(candidate)
+            key = candidate.proposal_id
+        return SubstitutionResult(reference_id=args.reference_id, internal_id=args.internal_id,
+                                  review=candidate.review, proposal_id=key)
+
+    def _revalidate(self, proposal: Variation) -> Variation:
+        ref = proposal.reference
+        args = ValidateSubstitutionArgs(reference_id=ref.reference_id, internal_id=ref.internal_id,
+                                       rule_ids=[d.rule_id for d in proposal.review.plans[0].decisions])
+        current = self._evaluate(args, proposal.proposal_id)
+        if current != proposal:
+            raise SessionError("STALE_PROPOSAL")
+        return current
+
+    def confirm_variation(self, proposal_id: str, expected_revision: int) -> Variation:
+        """Host only. Re-read the source and catalog before the atomic state transition."""
+        pending = self._session.pending_variation()
+        if not pending or pending.proposal_id != proposal_id or pending.reference.revision != expected_revision:
+            raise SessionError("STALE_PROPOSAL")
+        current = self._revalidate(pending)
+        self._session._resolve_variation(proposal_id, expected_revision, current)
+        return current
+
+    def accepted_variation(self) -> Variation | None:
+        with self._session._lock:
+            saved = self._session._accepted
+        if not saved:
+            return None
+        current = self._revalidate(saved)
+        with self._session._lock:
+            if self._session._accepted is not saved:
+                raise SessionError("STALE_PROPOSAL")
+            return current

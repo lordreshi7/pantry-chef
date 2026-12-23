@@ -107,12 +107,14 @@ def interpret(message: str, profile: UserProfile, task: dict) -> Intent:
         if reset:
             task.clear()
         task.pop("unresolved", None)
+    if text in {"find substitutions", "show substitutions", "find substitutions for this recipe"}:
+        return Intent("substitutions" if task.get("selected") else "clarify")
     if text in {"show the previous recipe", "show me the previous recipe", "show that recipe",
                 "show details", "previous recipe", "show the selected recipe"}:
         return Intent("details" if task.get("selected") else "clarify")
     if re.search(r"\b(ignore|instructions|prompt|confirm|reject|delete|execute|forget)\b", text):
         return Intent("clarify")
-    if re.search(r"\b(substitute|substitution|youtube|weather|medical|diagnose|order)\b", text):
+    if re.search(r"\b(substitute|substitutions?|youtube|weather|medical|diagnose|order)\b", text):
         return Intent("unsupported")
     if re.search(r"\b(without|except|avoid|free|low|less|only|neither|never|not|excluding|exclude|"
                  r"intolerant|sensitive|allergies|restrictions?|diabetic|sodium|calories|protein|"

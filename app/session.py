@@ -10,6 +10,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_serializer, model_validator
 
+from app.substitutions import Review
 from app.normalization import clean
 from app.schemas import Equipment, PantryItem, UserProfile
 
@@ -109,6 +110,15 @@ class RecipeReference(Contract):
     effective_profile: UserProfile
 
 
+class Variation(Contract):
+    proposal_id: str
+    reference: RecipeReference
+    recipe_fingerprint: str
+    catalog_version: str
+    catalog_fingerprint: str
+    review: Review
+
+
 class SessionError(ValueError):
     """Only fixed error codes cross the application boundary."""
 
@@ -134,6 +144,9 @@ class ChefSession:
         self._pending: PendingProfileUpdate | None = None
         self._references: dict[str, RecipeReference] = {}
         self._expired: set[str] = set()
+        self._variation: Variation | None = None
+        self._accepted: Variation | None = None
+        self._variation_epoch = 0
         self._active_draft: ChefSession | None = None
         self._task: dict = {}
 
@@ -147,9 +160,11 @@ class ChefSession:
             draft._lock = RLock()
             draft._references = dict(self._references)
             draft._expired = set(self._expired)
+            draft._variation = deepcopy(self._variation)
+            draft._accepted = deepcopy(self._accepted)
             draft._task = deepcopy(self._task)
             draft._baseline = (self._revision, self._search_sequence, self._published_sequence,
-                               self._pending)
+                               self._pending, self._variation_epoch)
             self._active_draft = draft
         try:
             yield draft
@@ -160,12 +175,15 @@ class ChefSession:
     def publish_turn(self, draft: "ChefSession", deadline: float) -> None:
         """Commit only completed tool effects. Only the host can replace a profile."""
         with self._lock:
-            current = (self._revision, self._search_sequence, self._published_sequence, self._pending)
+            current = (self._revision, self._search_sequence, self._published_sequence, self._pending, self._variation_epoch)
             if (self._active_draft is not draft or draft._session_id != self._session_id
                     or draft._baseline != current or draft._revision != self._revision):
                 raise SessionError("REVISION_CONFLICT")
             if monotonic() >= deadline:
                 raise TimeoutError()
+            self._variation = deepcopy(draft._variation)
+            self._accepted = deepcopy(draft._accepted)
+            self._variation_epoch = draft._variation_epoch
             self._pending = draft._pending
             self._search_sequence = draft._search_sequence
             self._published_sequence = draft._published_sequence
@@ -260,8 +278,39 @@ class ChefSession:
             self._pending = None
 
     def _expire(self) -> None:
+        self._variation = self._accepted = None
+        self._variation_epoch += 1
         self._expired = set(self._references)
         self._references.clear()
+
+    def pending_variation(self) -> Variation | None:
+        with self._lock:
+            return deepcopy(self._variation)
+
+    def _offer(self, proposal: Variation) -> None:
+        with self._lock:
+            ref = proposal.reference
+            if self.resolve_reference(ref.reference_id, ref.internal_id) != ref or self._pending or self._variation:
+                raise SessionError("REVISION_CONFLICT")
+            self._variation = deepcopy(proposal)
+            self._variation_epoch += 1
+
+    def _resolve_variation(self, key: str, revision: int, verified: Variation | None) -> None:
+        with self._lock:
+            pending = self._variation
+            if not pending or pending.proposal_id != key or revision != self._revision:
+                raise SessionError("STALE_PROPOSAL")
+            if verified is not None:
+                ref = pending.reference
+                if (self._pending or verified != pending or
+                        self.resolve_reference(ref.reference_id, ref.internal_id) != ref):
+                    raise SessionError("REVISION_CONFLICT")
+                self._accepted = deepcopy(pending)
+            self._variation = None
+            self._variation_epoch += 1
+
+    def reject_variation(self, proposal_id: str, expected_revision: int) -> None:
+        self._resolve_variation(proposal_id, expected_revision, None)
 
     def _begin_search(self) -> tuple[int, ProfileSnapshot]:
         """Order searches at snapshot time without locking during retrieval."""

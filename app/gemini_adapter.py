@@ -6,10 +6,12 @@ from types import SimpleNamespace
 import httpx
 from google.genai import _common, errors, models, types
 
-from app.agent import TOOL_SCHEMAS, ModelError, ModelReply, ModelRequest, ModelToolCall, TokenUsage
+from app.agent import SUBSTITUTION_SCHEMAS, TOOL_SCHEMAS, ModelError, ModelReply, ModelRequest, ModelToolCall, TokenUsage
 
 
 _DESCRIPTIONS = {
+    "find_substitutions": "Inspect offline alternatives for the selected recipe.",
+    "validate_substitution": "Check an exact plan. Only the application can confirm.",
     "get_profile": "Read the confirmed session profile.",
     "propose_profile_update": "Propose one add or changes operation. Never confirm it.",
     "search_recipes": "Rank candidates under confirmed and temporary restrictions.",
@@ -18,7 +20,7 @@ _DESCRIPTIONS = {
 
 
 def _declaration(name: str) -> types.FunctionDeclaration:
-    schema = TOOL_SCHEMAS[name].model_json_schema(mode="validation")
+    schema = SUBSTITUTION_SCHEMAS[name].model_json_schema(mode="validation")
     return types.FunctionDeclaration(
         name=name, description=_DESCRIPTIONS[name], parameters_json_schema=schema,
     )
@@ -75,9 +77,11 @@ class GeminiAdapter:
         self._tools = types.Tool(function_declarations=[_declaration(name) for name in TOOL_SCHEMAS])
 
     def _config(self, request: ModelRequest, timeout_seconds: float) -> types.GenerateContentConfig:
+        tools = (types.Tool(function_declarations=[_declaration(n) for n in SUBSTITUTION_SCHEMAS])
+                 if request.substitutions else self._tools)
         caps = [n for n in (self._max_output_tokens, request.max_output_tokens) if n is not None]
         return types.GenerateContentConfig(
-            system_instruction=request.system_instruction, tools=[self._tools],
+            system_instruction=request.system_instruction, tools=[tools],
             max_output_tokens=min(caps) if caps else None,
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
             automatic_continuation=False, candidate_count=1,
@@ -100,6 +104,9 @@ class GeminiAdapter:
         return len(json.dumps({k: v for k, v in data.items() if not k.startswith("_")}).encode())
 
     async def generate(self, request: ModelRequest, *, timeout_seconds: float) -> ModelReply:
+        if request.substitutions:
+            #The current catalog is approved only for offline scripted evaluation.
+            raise ModelError()
         if timeout_seconds < .001:
             raise TimeoutError()
         try:
