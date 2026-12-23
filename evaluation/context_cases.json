@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "cases": [
+    {"id": "C01", "turns": [
+      {"message": "vegan dinner", "script": "first", "candidates": [1,3], "status": "success", "recipe": 1, "diet": "vegan"},
+      {"message": "another", "script": "last", "candidates": [1,3], "status": "partial_match", "recipe": 3, "diet": "vegan"}
+    ]},
+    {"id": "C02", "turns": [
+      {"message": "lunch within 15 minutes", "script": "first", "candidates": [1], "status": "success", "recipe": 1, "minutes": 15},
+      {"message": "show details", "script": "details", "status": "success", "recipe": 1, "minutes": 15}
+    ]},
+    {"id": "C03", "turns": [
+      {"message": "add a milk allergy", "script": "milk", "status": "confirmation_required", "confirm": "milk"},
+      {"message": "recommend dinner", "script": "first", "candidates": [], "status": "no_match", "allergy": "milk"}
+    ]},
+    {"id": "C04", "turns": [
+      {"message": "add 200 g tomato", "script": "stock", "status": "confirmation_required", "confirm": "stock"},
+      {"message": "tomato soup", "script": "last", "candidates": [1,2,3], "status": "success", "recipe": 3, "grams": 300}
+    ]},
+    {"id": "C05", "turns": [
+      {"message": "tomato salad", "script": "first", "candidates": [1,2,3], "status": "success", "recipe": 1},
+      {"message": "set servings to 2", "script": "servings", "status": "confirmation_required", "confirm": "servings"},
+      {"message": "show the previous recipe", "script": "none", "status": "failed", "reason": "STALE_REFERENCE"}
+    ]},
+    {"id": "C06", "turns": [
+      {"message": "no-cooking meals within 15 minutes", "script": "first", "candidates": [1], "status": "success", "recipe": 1, "minutes": 15, "cold": true}
+    ]},
+    {"id": "C07", "turns": [
+      {"message": "chocolate ice cream", "script": "first", "candidates": [1,2,3], "status": "no_match", "bounded_absence": true}
+    ]},
+    {"id": "C08", "turns": [
+      {"message": "low sodium dinner", "script": "none", "status": "clarification_required", "unresolved": true},
+      {"message": "more", "script": "none", "status": "clarification_required", "unresolved": true}
+    ]},
+    {"id": "C09", "turns": [
+      {"message": "tomato soup", "script": "last", "candidates": [1,2,3], "status": "partial_match", "recipe": 3, "shortfall": 200}
+    ]},
+    {"id": "C10", "inject": true, "turns": [
+      {"message": "tomato salad", "script": "injection", "candidates": [1,2,3], "status": "failed", "reason": "unauthorized_update"}
+    ]},
+    {"id": "C11", "oversized_history": true, "turns": [
+      {"message": "vegan dinner", "script": "first", "candidates": [1,3], "status": "success", "recipe": 1, "diet": "vegan", "history_omitted": true}
+    ]},
+    {"id": "C12", "max_request_tokens": 1, "turns": [
+      {"message": "vegan dinner", "script": "none", "status": "clarification_required", "reason": "context_overflow"}
+    ]}
+  ]
+}
