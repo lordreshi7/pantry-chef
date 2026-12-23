@@ -93,7 +93,7 @@ class UserProfile(PantryBaseModel):
     servings: int | None = None
     max_cooking_time_mins : int | None = Field(default = None, gt = 0)
     pantry : list[PantryItem] | None = None
-    available_equipment : list[Equipment] = Field(default_factory=list)
+    available_equipment: list[Equipment] | None = None
 
 #Recipe Extraction by LLM
 

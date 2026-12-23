@@ -177,6 +177,8 @@ def recommend(recipes: Iterable[StoredRecipe], user: UserProfile,
         if not matches:
             continue
         availability, quantity, score = score_components(matches, weights)
+        if availability == 0:
+            continue
         complete = sum(m.status == "available" for m in matches)
         full = complete == len(matches)
         detail = f"{complete}/{len(matches)} required groups covered."

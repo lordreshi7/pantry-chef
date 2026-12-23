@@ -76,8 +76,8 @@ def test_uncertainty_is_not_sufficiency(recipe, user):
 def test_empty_pantry_and_empty_recipes():
     assert recommend([], profile()) == []
     assert recommend([dish(), dish(item(optional=True))], profile()) == []
-    match, = recommend([dish(item())], profile())
-    assert len(match.missing) == 1 and match.feasibility == 0
+    assert recommend([dish(item())], profile()) == []
+    assert recommend([dish(item())], profile(("pepper", 1, "g"))) == []
 
 
 def test_mixed_dimensions_have_separate_budgets():
@@ -115,7 +115,7 @@ def test_recommendations_require_selected_source(sessions):
         wanted = repo.insert(recipe)
         RecipeRepository(session, pdf_digest="b" * 64).insert(recipe)
         assert len(repo.list_stored_recipes()) == 2
-        result, = recommend_from_source(repo, "a" * 64, profile())
+        result, = recommend_from_source(repo, "a" * 64, profile(("salt", 10, "g")))
         assert result.internal_id == wanted
         with pytest.raises(ValueError):
             recommend_from_source(repo, "", profile())

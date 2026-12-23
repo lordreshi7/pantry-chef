@@ -1,0 +1,543 @@
+{
+  "version": 1,
+  "pantries": {
+    "base": [
+      [
+        "salt",
+        1,
+        "tsp"
+      ],
+      [
+        "water",
+        600,
+        "ml"
+      ],
+      [
+        "oil",
+        2,
+        "tbsp"
+      ],
+      [
+        "egg",
+        2,
+        "count"
+      ],
+      [
+        "milk",
+        200,
+        "ml"
+      ]
+    ],
+    "salad": [
+      [
+        "cucumber",
+        80,
+        "g"
+      ],
+      [
+        "canned chickpeas",
+        240,
+        "g"
+      ],
+      [
+        "tomato",
+        100,
+        "g"
+      ],
+      [
+        "lemon juice",
+        30,
+        "ml"
+      ],
+      [
+        "olive oil",
+        15,
+        "ml"
+      ]
+    ],
+    "fish": [
+      [
+        "salmon fillets",
+        2,
+        "count"
+      ],
+      [
+        "olive oil",
+        15,
+        "ml"
+      ],
+      [
+        "lemon juice",
+        15,
+        "ml"
+      ]
+    ],
+    "soup": [
+      [
+        "firm tofu",
+        100,
+        "g"
+      ],
+      [
+        "green onion",
+        1,
+        "stalk"
+      ],
+      [
+        "plain soybean miso paste",
+        2,
+        "tbsp"
+      ],
+      [
+        "dried wakame",
+        2,
+        "g"
+      ]
+    ],
+    "toast": [
+      [
+        "whole wheat bread",
+        2,
+        "slices"
+      ],
+      [
+        "avocado",
+        1,
+        "count"
+      ],
+      [
+        "lemon juice",
+        15,
+        "ml"
+      ]
+    ]
+  },
+  "allowed": {
+    "all": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "vegan": [
+      4,
+      5,
+      9,
+      11,
+      13,
+      14,
+      18,
+      19
+    ],
+    "quick": [
+      4,
+      7,
+      8,
+      13,
+      17,
+      19
+    ],
+    "meat": [
+      15,
+      16
+    ],
+    "none": []
+  },
+  "queries": [
+    {
+      "id": 1,
+      "split": "dev",
+      "q": "Indian rice with peas",
+      "grades": {
+        "1": 3,
+        "12": 1
+      },
+      "pantry": "base",
+      "gate": "all",
+      "cook": false,
+      "profile": {}
+    },
+    {
+      "id": 2,
+      "split": "dev",
+      "q": "Italian pasta for dinner",
+      "grades": {
+        "5": 3,
+        "6": 3
+      },
+      "pantry": "base",
+      "gate": "all",
+      "cook": false,
+      "profile": {}
+    },
+    {
+      "id": 3,
+      "split": "dev",
+      "q": "Something like miso soup",
+      "grades": {
+        "13": 3,
+        "18": 1
+      },
+      "pantry": "soup",
+      "gate": "all",
+      "cook": false,
+      "profile": {}
+    },
+    {
+      "id": 4,
+      "split": "dev",
+      "q": "Quick breakfast within fifteen minutes",
+      "grades": {
+        "7": 3,
+        "8": 3,
+        "19": 3
+      },
+      "pantry": "base",
+      "gate": "quick",
+      "cook": false,
+      "profile": {
+        "max_cooking_time_mins": 15
+      }
+    },
+    {
+      "id": 5,
+      "split": "dev",
+      "q": "A lemony fish dinner",
+      "grades": {
+        "16": 3
+      },
+      "pantry": "fish",
+      "gate": "all",
+      "cook": false,
+      "profile": {}
+    },
+    {
+      "id": 6,
+      "split": "dev",
+      "q": "Vegan lunch with crunchy vegetables",
+      "grades": {
+        "4": 3,
+        "9": 1,
+        "11": 2
+      },
+      "pantry": "salad",
+      "gate": "vegan",
+      "cook": false,
+      "profile": {
+        "dietary_preference": [
+          "vegan"
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "split": "test",
+      "q": "Mexican folded tortilla with cheese",
+      "grades": {
+        "9": 1,
+        "10": 3
+      },
+      "pantry": "base",
+      "gate": "all",
+      "cook": false,
+      "profile": {}
+    },
+    {
+      "id": 8,
+      "split": "test",
+      "q": "Japanese style broth with seaweed",
+      "grades": {
+        "13": 3
+      },
+      "pantry": "soup",
+      "gate": "all",
+      "cook": false,
+      "profile": {}
+    },
+    {
+      "id": 9,
+      "split": "test",
+      "q": "Something like tomato dal with lentils",
+      "grades": {
+        "2": 3,
+        "18": 3
+      },
+      "pantry": "base",
+      "gate": "all",
+      "cook": false,
+      "profile": {}
+    },
+    {
+      "id": 10,
+      "split": "test",
+      "q": "A hot breakfast with fruit and cinnamon",
+      "grades": {
+        "8": 3,
+        "20": 3
+      },
+      "pantry": "base",
+      "gate": "all",
+      "cook": false,
+      "profile": {}
+    },
+    {
+      "id": 11,
+      "split": "test",
+      "q": "Mediterranean chicken with garlic",
+      "grades": {
+        "15": 3
+      },
+      "pantry": "fish",
+      "gate": "meat",
+      "cook": false,
+      "profile": {
+        "dietary_preference": [
+          "non-vegetarian"
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "split": "test",
+      "q": "Toast using my avocado right now",
+      "grades": {
+        "19": 3
+      },
+      "pantry": "toast",
+      "gate": "all",
+      "cook": true,
+      "profile": {}
+    },
+    {
+      "id": 13,
+      "split": "test",
+      "q": "Vegan meal with soy and broccoli",
+      "grades": {
+        "11": 3,
+        "13": 1
+      },
+      "pantry": "soup",
+      "gate": "vegan",
+      "cook": false,
+      "profile": {
+        "dietary_preference": [
+          "vegan"
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "split": "test",
+      "q": "I want noodles in a nutty sauce",
+      "grades": {
+        "14": 3
+      },
+      "pantry": "base",
+      "gate": "all",
+      "cook": false,
+      "profile": {}
+    },
+    {
+      "id": 15,
+      "split": "test",
+      "q": "A cold Indian dip for sharing",
+      "grades": {
+        "17": 3
+      },
+      "pantry": "salad",
+      "gate": "all",
+      "cook": false,
+      "profile": {}
+    },
+    {
+      "id": 16,
+      "split": "test",
+      "q": "Use leftover cooked rice and eggs",
+      "grades": {
+        "12": 3
+      },
+      "pantry": "base",
+      "gate": "all",
+      "cook": false,
+      "profile": {}
+    },
+    {
+      "id": 17,
+      "split": "test",
+      "q": "A light cucumber and chickpea lunch",
+      "grades": {
+        "4": 3,
+        "17": 1
+      },
+      "pantry": "salad",
+      "gate": "all",
+      "cook": false,
+      "profile": {}
+    },
+    {
+      "id": 18,
+      "split": "test",
+      "q": "A cheesy spinach breakfast",
+      "grades": {
+        "7": 3
+      },
+      "pantry": "base",
+      "gate": "all",
+      "cook": false,
+      "profile": {}
+    },
+    {
+      "id": 19,
+      "split": "test",
+      "q": "Chinese inspired vegetables in a wok",
+      "grades": {
+        "11": 3,
+        "12": 2
+      },
+      "pantry": "base",
+      "gate": "all",
+      "cook": false,
+      "profile": {}
+    },
+    {
+      "id": 20,
+      "split": "test",
+      "q": "A meal in 15 minutes with no cooking",
+      "grades": {
+        "4": 3,
+        "17": 3,
+        "19": 1
+      },
+      "pantry": "salad",
+      "gate": "quick",
+      "cook": false,
+      "profile": {
+        "max_cooking_time_mins": 15
+      }
+    },
+    {
+      "id": 21,
+      "split": "test",
+      "q": "Baked salmon with a peanut allergy",
+      "grades": {},
+      "pantry": "fish",
+      "gate": "none",
+      "cook": false,
+      "profile": {
+        "allergies": [
+          "peanut"
+        ]
+      }
+    },
+    {
+      "id": 22,
+      "split": "test",
+      "q": "Cheese quesadilla without any equipment",
+      "grades": {},
+      "pantry": "base",
+      "gate": "none",
+      "cook": false,
+      "profile": {
+        "available_equipment": []
+      }
+    },
+    {
+      "id": 23,
+      "split": "test",
+      "q": "Chocolate ice cream",
+      "grades": {},
+      "pantry": "base",
+      "gate": "all",
+      "cook": false,
+      "profile": {}
+    },
+    {
+      "id": 24,
+      "split": "test",
+      "q": "Cook now with lemon juice and olive oil",
+      "grades": {
+        "4": 2,
+        "15": 2,
+        "16": 3
+      },
+      "pantry": "fish",
+      "gate": "all",
+      "cook": true,
+      "profile": {}
+    }
+  ],
+  "shortfalls": [
+    [
+      "salad",
+      4,
+      "cucumber",
+      20,
+      "g"
+    ],
+    [
+      "soup",
+      13,
+      "firm tofu",
+      50,
+      "g"
+    ],
+    [
+      "base",
+      7,
+      "egg",
+      1,
+      "count"
+    ],
+    [
+      "base",
+      8,
+      "milk",
+      150,
+      "ml"
+    ],
+    [
+      "fish",
+      15,
+      "lemon juice",
+      15,
+      "ml"
+    ],
+    [
+      "fish",
+      16,
+      "lemon juice",
+      0,
+      "ml"
+    ],
+    [
+      "toast",
+      19,
+      "whole wheat bread",
+      0,
+      "slice"
+    ],
+    [
+      "base",
+      1,
+      "basmati rice",
+      200,
+      "g"
+    ]
+  ]
+}

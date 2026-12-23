@@ -86,6 +86,7 @@ LEVELS = ["beginner", "intermediate", "advanced"]
 
 
 def _diet(item: StoredRecipe, requested: list[str]) -> ConstraintResult:
+    requested = [d for d in requested if clean(d) not in {"any", "unrestricted", "no preference"}]
     if not requested:
         return _check("diet", "unchecked", "No diet requested.")
     label = clean(item.recipe.dietary_classification or "")
@@ -113,7 +114,7 @@ def check_constraints(item: StoredRecipe, user: UserProfile) -> list[ConstraintR
     """An omitted inventory leaves equipment unchecked. An explicit empty inventory has no tools."""
     r = item.recipe
     results = [check_allergens(item, user.allergies), _diet(item, user.dietary_preference)]
-    if not user.available_equipment and "available_equipment" not in user.model_fields_set:
+    if user.available_equipment is None:
         tool = _check("equipment", "unchecked", "No equipment inventory supplied.")
     elif not r.equipment or any(not clean(e.name) for e in r.equipment):
         tool = _check("equipment", "unknown", "Required equipment is unknown.")
