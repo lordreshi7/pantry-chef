@@ -1,0 +1,177 @@
+{
+  "salad": {
+    "eligible": [
+      "R004",
+      "R009",
+      "R011",
+      "R013",
+      "R014",
+      "R019"
+    ],
+    "relevance": {
+      "R004": 3,
+      "R009": 2,
+      "R019": 1
+    },
+    "status": {
+      "canned chickpeas": "available",
+      "cucumber": "insufficient",
+      "tomato": "available",
+      "lemon juice": "available",
+      "olive oil": "available",
+      "salt": "available"
+    }
+  },
+  "breakfast": {
+    "eligible": [
+      "R004",
+      "R006",
+      "R007",
+      "R008",
+      "R009",
+      "R010",
+      "R012",
+      "R013",
+      "R014",
+      "R016",
+      "R017",
+      "R019"
+    ],
+    "relevance": {
+      "R007": 3,
+      "R008": 2,
+      "R010": 1,
+      "R019": 2
+    },
+    "status": {
+      "egg": "insufficient",
+      "spinach": "available",
+      "cheddar": "available",
+      "butter": "available",
+      "salt": "available"
+    }
+  },
+  "soup": {
+    "eligible": [
+      "R008",
+      "R013",
+      "R018"
+    ],
+    "relevance": {
+      "R013": 3,
+      "R018": 2
+    },
+    "status": {
+      "water": "available",
+      "plain soybean miso paste": "available",
+      "firm tofu": "insufficient",
+      "dried wakame": "available",
+      "green onion": "available"
+    }
+  },
+  "family": {
+    "eligible": [
+      "R001",
+      "R002",
+      "R003",
+      "R004",
+      "R005",
+      "R006",
+      "R008",
+      "R009",
+      "R010",
+      "R011",
+      "R013",
+      "R014",
+      "R017",
+      "R018",
+      "R019"
+    ],
+    "relevance": {
+      "R001": 3,
+      "R002": 2,
+      "R003": 2,
+      "R018": 1
+    },
+    "status": {
+      "basmati rice": "available",
+      "onion": "insufficient",
+      "peas": "available",
+      "water": "available",
+      "oil": "available",
+      "cumin seeds": "missing",
+      "salt": "available"
+    }
+  },
+  "toast": {
+    "eligible": [
+      "R004",
+      "R006",
+      "R007",
+      "R008",
+      "R009",
+      "R010",
+      "R012",
+      "R013",
+      "R014",
+      "R016",
+      "R017",
+      "R019"
+    ],
+    "relevance": {
+      "R004": 1,
+      "R016": 2,
+      "R017": 2,
+      "R019": 3
+    },
+    "status": {
+      "whole wheat bread": "insufficient",
+      "avocado": "available",
+      "lemon juice": "unknown",
+      "salt": "missing"
+    }
+  },
+  "allergy": {
+    "eligible": [],
+    "relevance": {},
+    "status": {
+      "wheat noodles": "available",
+      "peanut butter": "available",
+      "soy sauce": "available",
+      "lime juice": "available",
+      "water": "available",
+      "carrot": "available"
+    }
+  },
+  "empty": {
+    "eligible": [
+      "R017",
+      "R019"
+    ],
+    "relevance": {},
+    "status": {
+      "rolled oats": "missing",
+      "milk": "missing",
+      "banana": "missing",
+      "cinnamon": "missing"
+    }
+  },
+  "stir_fry": {
+    "eligible": [
+      "R011",
+      "R012"
+    ],
+    "relevance": {
+      "R011": 3,
+      "R012": 2
+    },
+    "status": {
+      "firm tofu": "unknown",
+      "broccoli": "available",
+      "carrot": "available",
+      "soy sauce": "insufficient",
+      "oil": "available",
+      "ginger": "available"
+    }
+  }
+}

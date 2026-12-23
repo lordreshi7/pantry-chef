@@ -99,8 +99,13 @@ class RecipeRepository:
         row = self.session.scalar(_recipes().where(*_identity(identity, external_id)))
         return _stored(row) if row else None
 
-    def list_stored_recipes(self) -> list[StoredRecipe]:
-        rows = self.session.scalars(_recipes().order_by(models.Recipe.id))
+    def list_stored_recipes(self, *, identity: str | None = None) -> list[StoredRecipe]:
+        """Select a single source before loading details when requested."""
+        query = _recipes().order_by(models.Recipe.id)
+        if identity is not None:
+            _validate_key(identity, 64)
+            query = query.where(models.Recipe.source.has(identity=identity))
+        rows = self.session.scalars(query)
         return [_stored(row) for row in rows]
 
     def exists(self, identity: str, external_id: str) -> bool:

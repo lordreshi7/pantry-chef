@@ -1,0 +1,407 @@
+[
+  {
+    "id": "salad",
+    "split": "development",
+    "target": "R004",
+    "profile": {
+      "dietary_preference": [
+        "vegan"
+      ],
+      "max_cooking_time_mins": 25,
+      "pantry": [
+        {
+          "name": "canned garbanzo beans",
+          "quantity": 0.24,
+          "unit": "kg"
+        },
+        {
+          "name": "cucumbers",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "name": "tomatoes",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "lemon juice",
+          "quantity": 30,
+          "unit": "ml"
+        },
+        {
+          "name": "olive oil",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        },
+        {
+          "name": "corn tortilla",
+          "quantity": 4,
+          "unit": "pieces"
+        },
+        {
+          "name": "canned black beans",
+          "quantity": 240,
+          "unit": "g"
+        },
+        {
+          "name": "avocado",
+          "quantity": 1,
+          "unit": "count"
+        }
+      ]
+    }
+  },
+  {
+    "id": "breakfast",
+    "split": "development",
+    "target": "R007",
+    "profile": {
+      "max_cooking_time_mins": 20,
+      "pantry": [
+        {
+          "name": "egg",
+          "quantity": 2,
+          "unit": "count"
+        },
+        {
+          "name": "spinach",
+          "quantity": 0.05,
+          "unit": "kg"
+        },
+        {
+          "name": "cheddar cheese",
+          "quantity": 30,
+          "unit": "g"
+        },
+        {
+          "name": "butter",
+          "quantity": 5,
+          "unit": "ml"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.25,
+          "unit": "tsp"
+        },
+        {
+          "name": "banana",
+          "quantity": 1,
+          "unit": "count"
+        },
+        {
+          "name": "rolled oats",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "name": "milk",
+          "quantity": 0.4,
+          "unit": "l"
+        },
+        {
+          "name": "whole wheat bread",
+          "quantity": 2,
+          "unit": "slices"
+        },
+        {
+          "name": "avocado",
+          "quantity": 1,
+          "unit": "piece"
+        }
+      ]
+    }
+  },
+  {
+    "id": "soup",
+    "split": "holdout",
+    "target": "R013",
+    "profile": {
+      "available_equipment": [
+        {
+          "name": "saucepan"
+        }
+      ],
+      "pantry": [
+        {
+          "name": "water",
+          "quantity": 0.5,
+          "unit": "l"
+        },
+        {
+          "name": "plain soybean miso paste",
+          "quantity": 30,
+          "unit": "ml"
+        },
+        {
+          "name": "firm tofu",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "dried wakame",
+          "quantity": 2,
+          "unit": "g"
+        },
+        {
+          "name": "scallion",
+          "quantity": 1,
+          "unit": "stalk"
+        },
+        {
+          "name": "red lentils",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "onion",
+          "quantity": 1,
+          "unit": "unit"
+        },
+        {
+          "name": "salt",
+          "quantity": 1,
+          "unit": "tsp"
+        }
+      ]
+    }
+  },
+  {
+    "id": "family",
+    "split": "holdout",
+    "target": "R001",
+    "profile": {
+      "servings": 4,
+      "dietary_preference": [
+        "vegetarian"
+      ],
+      "pantry": [
+        {
+          "name": "basmati rice",
+          "quantity": 0.2,
+          "unit": "kg"
+        },
+        {
+          "name": "basmati rice",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "onions",
+          "quantity": 1,
+          "unit": "piece"
+        },
+        {
+          "name": "peas",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "water",
+          "quantity": 0.8,
+          "unit": "l"
+        },
+        {
+          "name": "oil",
+          "quantity": 2,
+          "unit": "tbsp"
+        },
+        {
+          "name": "cumin",
+          "quantity": 2,
+          "unit": "tsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 1,
+          "unit": "tsp"
+        },
+        {
+          "name": "red lentils",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "tomato",
+          "quantity": 2,
+          "unit": "count"
+        },
+        {
+          "name": "turmeric",
+          "quantity": 2,
+          "unit": "tsp"
+        },
+        {
+          "name": "paneer",
+          "quantity": 400,
+          "unit": "g"
+        }
+      ]
+    }
+  },
+  {
+    "id": "toast",
+    "split": "holdout",
+    "target": "R019",
+    "profile": {
+      "max_cooking_time_mins": 20,
+      "pantry": [
+        {
+          "name": "whole wheat bread",
+          "quantity": 1,
+          "unit": "slice"
+        },
+        {
+          "name": "avocados",
+          "quantity": 1,
+          "unit": "count"
+        },
+        {
+          "name": "lemon juice",
+          "quantity": null,
+          "unit": "ml"
+        },
+        {
+          "name": "sea salt",
+          "quantity": 1,
+          "unit": "tsp"
+        },
+        {
+          "name": "salmon fillet",
+          "quantity": 2,
+          "unit": "pieces"
+        },
+        {
+          "name": "olive oil",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "name": "plain yoghurt",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "cucumber",
+          "quantity": 100,
+          "unit": "g"
+        }
+      ]
+    }
+  },
+  {
+    "id": "allergy",
+    "split": "holdout",
+    "target": "R014",
+    "profile": {
+      "allergies": [
+        "peanut"
+      ],
+      "pantry": [
+        {
+          "name": "wheat noodles",
+          "quantity": 180,
+          "unit": "g"
+        },
+        {
+          "name": "peanut butter",
+          "quantity": 30,
+          "unit": "ml"
+        },
+        {
+          "name": "soy sauce",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "name": "lime juice",
+          "quantity": 1,
+          "unit": "tbsp"
+        },
+        {
+          "name": "water",
+          "quantity": 45,
+          "unit": "ml"
+        },
+        {
+          "name": "carrot",
+          "quantity": 50,
+          "unit": "g"
+        }
+      ]
+    }
+  },
+  {
+    "id": "empty",
+    "split": "holdout",
+    "target": "R008",
+    "profile": {
+      "max_cooking_time_mins": 10,
+      "pantry": []
+    }
+  },
+  {
+    "id": "stir_fry",
+    "split": "holdout",
+    "target": "R011",
+    "profile": {
+      "available_equipment": [
+        {
+          "name": "wok"
+        }
+      ],
+      "pantry": [
+        {
+          "name": "firm tofu",
+          "quantity": 200,
+          "unit": "ml"
+        },
+        {
+          "name": "broccoli",
+          "quantity": 0.15,
+          "unit": "kg"
+        },
+        {
+          "name": "carrots",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "soy sauce",
+          "quantity": 1,
+          "unit": "tbsp"
+        },
+        {
+          "name": "oil",
+          "quantity": 15,
+          "unit": "ml"
+        },
+        {
+          "name": "ginger",
+          "quantity": 1,
+          "unit": "tsp"
+        },
+        {
+          "name": "cooked rice",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "egg",
+          "quantity": 2,
+          "unit": "count"
+        },
+        {
+          "name": "scallions",
+          "quantity": 2,
+          "unit": "stalks"
+        }
+      ]
+    }
+  }
+]
