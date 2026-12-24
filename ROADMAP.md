@@ -1,6 +1,6 @@
 # Pantry Chef roadmap
 
-Milestone 4 is closed for development progression. The next milestone is **5A — Streamlit application**. Unrestricted production release remains unapproved.
+Milestone 4 is closed for development progression. **Milestone 5A remains open.** Unrestricted production release remains unapproved.
 
 ## 0 — Baseline and cleanup · complete
 
@@ -28,9 +28,15 @@ Local MiniLM and persistent Chroma support source-specific indexing, incremental
 - **4F** added request-boundary checks, repeated-search prevention, local detail resolution, intent-specific tool declarations and generation controls. The S42 correction separates the substitution operation from the recipe reference. S42 is exposed. All 12 corrected mock tasks passed, with 16/16 for both tool metrics. Regression passed 612 tests with zero failures and three expected skips.
 - The [live series](reports/4F-final-review.md) stopped on C41. Two tasks passed, one was interrupted and nine never started. Live acceptance remains incomplete. Production-wide reliability and token savings remain unestablished.
 
-## 5A — Streamlit application · next
+## 5A — Streamlit application · open
 
-Build the pantry, search, details, conversation and confirmation workflow. Keep provider telemetry separate from derived values and estimates. See [C41 accounting](EVALUATION.md#c41-accounting). Defer video import until after the local workflow is verified.
+The Streamlit implementation is complete. Local verification passed for all three retrieval modes with read-only MySQL, cached MiniLM and disposable Chroma copies. Offline regression passed 645 tests with zero failures and three expected skips. See the [checkpoint](reports/5A-checkpoint.md) and [C41 accounting](EVALUATION.md#c41-accounting).
+
+Consolidated frontend refinement, static recipe assets and the live Gemini application smoke test remain pending. Live agent acceptance remains incomplete.
+
+## 5B — Not started
+
+Video ingestion remains deferred.
 
 ## 6 — Evaluation and release · pending
 

@@ -1,8 +1,16 @@
 # Pantry Chef engineering handover
 
+## Milestone 5A · open
+
+The Streamlit implementation is complete. Start with the [application guide](STREAMLIT.md). Structured, semantic and hybrid discovery passed local integration verification. The [checkpoint summary](reports/5A-checkpoint.md) records the original fallback defect, correction and cleanup limitations. The offline suite passed 645 tests with zero failures and three expected integration skips.
+
+Keep the authoritative MySQL connection read-only during discovery. Each session lazily opens a disposable Chroma snapshot using a Path destination. Reset closes the client before releasing the snapshot. A disconnected tab can retain its session and abrupt process termination can leave temporary files. Preserve structured fallback, explicit profile confirmation and independent telemetry for provider-reported and derived values.
+
+Pending work includes consolidated frontend refinement, static recipe assets and a separately authorized live Gemini application smoke test. Local verification used zero Gemini requests. Milestone 5B has not started.
+
 ## Milestone 4 closure
 
-Development can proceed to **Milestone 5A — Streamlit application**. Live acceptance remains incomplete. No context strategy is certified for unrestricted production release. The [evaluation record](EVALUATION.md) links the separate 4E and 4F datasets, results and limitations. Preserve the closed journals and manifests. Do not rerun or resume these evaluations.
+Live acceptance remains incomplete. No context strategy is certified for unrestricted production release. The [evaluation record](EVALUATION.md) links the separate 4E and 4F datasets, results and limitations. Preserve the closed journals and manifests. Do not rerun or resume these evaluations.
 
 - 4E closed at 39/90 paired executions, 32 passes and seven failures. Success was 82.05% and both native tool metrics were 86.59%. Token savings were not established.
 - 4F passed 612 offline tests with zero failures and three expected skips. The corrected rehearsal passed 12/12 tasks and scored 16/16 for selection and arguments. Treat S42 as exposed development evidence.

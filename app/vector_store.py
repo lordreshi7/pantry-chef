@@ -1,5 +1,6 @@
 """Source-scoped Chroma collections. SQL snapshots own document membership."""
 
+import logging
 from math import isfinite
 from pathlib import Path
 import re
@@ -34,13 +35,20 @@ def open_index(source: str, *, create: bool = False, path: Path = ROOT, encoder=
 
     client = chromadb.PersistentClient(path=str(path), settings=Settings(anonymized_telemetry=False))
     args = dict(name="recipes-" + source, embedding_function=None)
-    if create:
-        collection = client.get_or_create_collection(
-            **args, metadata=dict(CONFIG, source=source), configuration={"hnsw": {"space": "cosine"}}
-        )
-    else:
-        collection = client.get_collection(**args)
-    return RecipeIndex(collection, source, encoder or LocalEncoder())
+    try:
+        if create:
+            collection = client.get_or_create_collection(
+                **args, metadata=dict(CONFIG, source=source), configuration={"hnsw": {"space": "cosine"}}
+            )
+        else:
+            collection = client.get_collection(**args)
+        return RecipeIndex(collection, source, encoder or LocalEncoder(), client=client)
+    except Exception:
+        try:
+            client.close()
+        except Exception:
+            logging.getLogger(__name__).warning("Could not release the failed Chroma client.")
+        raise
 
 
 #========================
@@ -48,7 +56,8 @@ def open_index(source: str, *, create: bool = False, path: Path = ROOT, encoder=
 #========================
 
 class RecipeIndex:
-    def __init__(self, collection, source: str, encoder):
+    def __init__(self, collection, source: str, encoder, *, client=None):
+        self._client = client
         self.collection = collection
         self.source = source
         self.encoder = encoder
@@ -56,6 +65,11 @@ class RecipeIndex:
         if (collection.metadata != self.config
                 or (collection.configuration.get("hnsw") or {}).get("space") != "cosine"):
             raise IndexUnavailable("Collection configuration mismatch")
+
+    def close(self) -> None:
+        if self._client is not None:
+            self._client.close()
+            self._client = None
 
     def _changes(self, rows: list[StoredRecipe]):
         docs = {str(r.internal_id): document(r) for r in rows}
