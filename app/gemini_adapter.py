@@ -1,6 +1,7 @@
 """Native google-genai translation. The host supplies a configured client."""
 
 import json
+from dataclasses import replace
 from types import SimpleNamespace
 
 import httpx
@@ -45,6 +46,14 @@ def _contents(request: ModelRequest) -> list[types.Content]:
 
 
 def _decode(response: types.GenerateContentResponse) -> ModelReply:
+    reply = _decode_candidate(response)
+    candidates = response.candidates or []
+    content = candidates[0].content if len(candidates) == 1 else None
+    return replace(reply, candidate_count=len(candidates), part_count=len(content.parts or []) if content else 0,
+                   blocked=bool(response.prompt_feedback and response.prompt_feedback.block_reason))
+
+
+def _decode_candidate(response: types.GenerateContentResponse) -> ModelReply:
     counts = response.usage_metadata or types.GenerateContentResponseUsageMetadata()
     usage = TokenUsage(counts.prompt_token_count, counts.candidates_token_count,
                        counts.thoughts_token_count, counts.total_token_count)
@@ -70,6 +79,8 @@ def _decode(response: types.GenerateContentResponse) -> ModelReply:
 class GeminiAdapter:
     """Make exactly one SDK generation request per invocation."""
 
+    paid_provider = True
+
     def __init__(self, client, model_name: str, *, max_output_tokens: int | None = None) -> None:
         self._max_output_tokens = max_output_tokens
         self._client = client
@@ -77,11 +88,23 @@ class GeminiAdapter:
         self._tools = types.Tool(function_declarations=[_declaration(name) for name in TOOL_SCHEMAS])
 
     def _config(self, request: ModelRequest, timeout_seconds: float) -> types.GenerateContentConfig:
-        tools = (types.Tool(function_declarations=[_declaration(n) for n in SUBSTITUTION_SCHEMAS])
-                 if request.substitutions else self._tools)
+        if request.allowed_tools is None:
+            tools = (types.Tool(function_declarations=[_declaration(n) for n in SUBSTITUTION_SCHEMAS])
+                     if request.substitutions else self._tools)
+        else:
+            registry = SUBSTITUTION_SCHEMAS if request.substitutions else TOOL_SCHEMAS
+            if any(n not in registry for n in request.allowed_tools):
+                raise ModelError()
+            tools = (types.Tool(function_declarations=[_declaration(n) for n in request.allowed_tools])
+                     if request.allowed_tools else None)
         caps = [n for n in (self._max_output_tokens, request.max_output_tokens) if n is not None]
+        scoped = request.allowed_tools is not None
+        thinking = None
+        if scoped and self._model == "gemini-3.8-flash":
+            thinking = types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW, include_thoughts=False)
         return types.GenerateContentConfig(
-            system_instruction=request.system_instruction, tools=[tools],
+            thinking_config=thinking, temperature=0 if scoped else None,
+            system_instruction=request.system_instruction, tools=[tools] if tools else None,
             max_output_tokens=min(caps) if caps else None,
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
             automatic_continuation=False, candidate_count=1,
@@ -114,6 +137,13 @@ class GeminiAdapter:
             response = await self._client.aio.models.generate_content(
                 model=self._model, contents=_contents(request), config=config,
             )
+            if request.allowed_tools is not None:
+                if response is None:
+                    return ModelReply(candidate_count=0, part_count=0)
+                try:
+                    return _decode(response)
+                except (AttributeError, TypeError, ValueError):
+                    return ModelReply(finish_reason="INVALID")
             return _decode(response)
         except errors.APIError as exc:
             raise ModelError(exc.code in {408, 429, 500, 502, 503, 504}) from None

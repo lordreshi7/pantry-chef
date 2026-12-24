@@ -1,0 +1,37 @@
+# Pantry Chef roadmap
+
+Milestone 4 is closed for development progression. The next milestone is **5A — Streamlit application**. Unrestricted production release remains unapproved.
+
+## 0 — Baseline and cleanup · complete
+
+Fixed configuration example, dependency encoding, lazy database initialization, extractor cleanup and test cache isolation. The historical archive remains untouched.
+
+## 1 — MySQL persistence · complete for MVP
+
+- **1A** implemented relational models and lossless, ordered Pydantic mapping.
+- **1B** added the transactional repository, stable IDs, shared vocabulary reuse and rollback tests.
+- **1C** added Alembic and validated snapshots. Rehearsed upgrade, downgrade, re-upgrade, drift, privilege and integrity checks in isolated MySQL.
+- **Database completion** applied the application migration and completed repeatable ingestion. Preserved JSON and the separate demo. Verified 20 primary recipes and 21 total.
+
+## 2 — Structured recommendations · approved and committed
+
+Implemented quantity-aware matching, conversions, serving adjustments, hard restrictions, deterministic ranking and eight labelled profiles. Milestone 3 refined empty inventory, dietary intent and zero-overlap behavior.
+
+## 3 — Semantic and hybrid retrieval · complete
+
+Local MiniLM and persistent Chroma support source-specific indexing, incremental updates, stale detection and structured fallback. Completed mocked tests, temporary Chroma tests, local model demonstration and a 24-query comparison. See the [retrieval runbook](evaluation/RETRIEVAL.md). Keep the 60/40 hybrid weighting.
+
+## 4 — Bounded cooking assistant · closed
+
+- **4A–4D** introduced session state, validated tools, a bounded native Gemini loop, context strategies and a deterministic experimental substitution catalog. Profile edits and variations require host confirmation.
+- **4E** recorded 39/90 paired executions. 32 passed and seven failed. Success was 82.05% and both tool metrics were 86.59%. The 40% token reduction objective was not demonstrated. [Historical evidence](reports/4E-closure-review.md) is preserved.
+- **4F** added request-boundary checks, repeated-search prevention, local detail resolution, intent-specific tool declarations and generation controls. The S42 correction separates the substitution operation from the recipe reference. S42 is exposed. All 12 corrected mock tasks passed, with 16/16 for both tool metrics. Regression passed 612 tests with zero failures and three expected skips.
+- The [live series](reports/4F-final-review.md) stopped on C41. Two tasks passed, one was interrupted and nine never started. Live acceptance remains incomplete. Production-wide reliability and token savings remain unestablished.
+
+## 5A — Streamlit application · next
+
+Build the pantry, search, details, conversation and confirmation workflow. Keep provider telemetry separate from derived values and estimates. See [C41 accounting](EVALUATION.md#c41-accounting). Defer video import until after the local workflow is verified.
+
+## 6 — Evaluation and release · pending
+
+Retain both existing benchmarks. Add fresh labels for unsupported queries, preference tradeoffs and more varied inventories. Verify agent performance, clean setup, offline CI, Docker, README, ERD and secret exclusion. Publish measured limitations alongside results.

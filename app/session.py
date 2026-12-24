@@ -203,6 +203,7 @@ class ChefSession:
         """Copy confirmed state and omit stale, foreign or superseded selections."""
         with self._lock:
             task = deepcopy(self._task)
+            task.pop("presented", None)
             selection = task.get("selected")
             if selection:
                 try:

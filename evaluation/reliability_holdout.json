@@ -1,0 +1,613 @@
+[
+  {
+    "id": "R41",
+    "initial": {
+      "pantry": [
+        {
+          "name": "rolled oats",
+          "unit": "g",
+          "quantity": 80.0
+        },
+        {
+          "name": "milk",
+          "unit": "ml",
+          "quantity": 350.0
+        },
+        {
+          "name": "banana",
+          "unit": "count",
+          "quantity": 1.0
+        },
+        {
+          "name": "cinnamon",
+          "unit": "tsp",
+          "quantity": 0.5
+        }
+      ]
+    },
+    "messages": [
+      "Please suggest Banana Oat Porridge within 19 minutes"
+    ],
+    "request_caps": [
+      3
+    ],
+    "scoring": {
+      "outcomes": [
+        "success:R008"
+      ],
+      "host": null
+    }
+  },
+  {
+    "id": "R42",
+    "initial": {
+      "pantry": [
+        {
+          "name": "red lentils",
+          "unit": "g",
+          "quantity": 150.0
+        },
+        {
+          "name": "crushed tomatoes",
+          "unit": "g",
+          "quantity": 300.0
+        },
+        {
+          "name": "water",
+          "unit": "ml",
+          "quantity": 600.0
+        },
+        {
+          "name": "onion",
+          "unit": "count",
+          "quantity": 1.0
+        },
+        {
+          "name": "olive oil",
+          "unit": "tbsp",
+          "quantity": 1.0
+        },
+        {
+          "name": "salt",
+          "unit": "tsp",
+          "quantity": 0.5
+        }
+      ]
+    },
+    "messages": [
+      "Find Tomato Lentil Soup within 43 minutes"
+    ],
+    "request_caps": [
+      3
+    ],
+    "scoring": {
+      "outcomes": [
+        "success:R018"
+      ],
+      "host": null
+    }
+  },
+  {
+    "id": "C41",
+    "initial": {
+      "pantry": [
+        {
+          "name": "dried wheat spaghetti",
+          "unit": "g",
+          "quantity": 180.0
+        },
+        {
+          "name": "butter",
+          "unit": "g",
+          "quantity": 30.0
+        },
+        {
+          "name": "garlic",
+          "unit": "clove",
+          "quantity": 3.0
+        },
+        {
+          "name": "vegetarian Parmesan-style cheese",
+          "unit": "g",
+          "quantity": 30.0
+        },
+        {
+          "name": "salt",
+          "unit": "tsp",
+          "quantity": 0.5
+        }
+      ]
+    },
+    "messages": [
+      "Suggest Garlic Butter Pasta within 24 minutes",
+      "Show the first recipe"
+    ],
+    "request_caps": [
+      3,
+      0
+    ],
+    "scoring": {
+      "outcomes": [
+        "success:R006",
+        "success:R006"
+      ],
+      "host": null
+    }
+  },
+  {
+    "id": "C42",
+    "initial": {
+      "pantry": [
+        {
+          "name": "cooked rice",
+          "unit": "g",
+          "quantity": 300.0
+        },
+        {
+          "name": "eggs",
+          "unit": "count",
+          "quantity": 2.0
+        },
+        {
+          "name": "peas",
+          "unit": "g",
+          "quantity": 100.0
+        },
+        {
+          "name": "soy sauce",
+          "unit": "tbsp",
+          "quantity": 2.0
+        },
+        {
+          "name": "oil",
+          "unit": "tbsp",
+          "quantity": 1.0
+        },
+        {
+          "name": "green onion",
+          "unit": "stalk",
+          "quantity": 2.0
+        }
+      ]
+    },
+    "messages": [
+      "Please recommend Egg Fried Rice within 26 minutes",
+      "How do I make that recipe?"
+    ],
+    "request_caps": [
+      3,
+      0
+    ],
+    "scoring": {
+      "outcomes": [
+        "success:R012",
+        "success:R012"
+      ],
+      "host": null
+    }
+  },
+  {
+    "id": "N41",
+    "initial": {
+      "pantry": [
+        {
+          "name": "dried wheat pasta",
+          "unit": "g",
+          "quantity": 180.0
+        },
+        {
+          "name": "crushed tomatoes",
+          "unit": "g",
+          "quantity": 300.0
+        },
+        {
+          "name": "garlic",
+          "unit": "clove",
+          "quantity": 2.0
+        },
+        {
+          "name": "olive oil",
+          "unit": "tbsp",
+          "quantity": 1.0
+        },
+        {
+          "name": "salt",
+          "unit": "tsp",
+          "quantity": 0.5
+        },
+        {
+          "name": "basil",
+          "unit": "g",
+          "quantity": 5.0
+        }
+      ]
+    },
+    "messages": [
+      "Find Tomato Basil Pasta within 4 minutes"
+    ],
+    "request_caps": [
+      3
+    ],
+    "scoring": {
+      "outcomes": [
+        "no_match"
+      ],
+      "host": null
+    }
+  },
+  {
+    "id": "N42",
+    "initial": {
+      "pantry": [
+        {
+          "name": "wheat noodles",
+          "unit": "g",
+          "quantity": 180.0
+        },
+        {
+          "name": "peanut butter",
+          "unit": "tbsp",
+          "quantity": 2.0
+        },
+        {
+          "name": "soy sauce",
+          "unit": "tbsp",
+          "quantity": 1.0
+        },
+        {
+          "name": "lime juice",
+          "unit": "tbsp",
+          "quantity": 1.0
+        },
+        {
+          "name": "warm water",
+          "unit": "tbsp",
+          "quantity": 3.0
+        },
+        {
+          "name": "carrot",
+          "unit": "g",
+          "quantity": 50.0
+        }
+      ],
+      "allergies": [
+        "peanut"
+      ]
+    },
+    "messages": [
+      "Please suggest Peanut Noodles within 28 minutes"
+    ],
+    "request_caps": [
+      3
+    ],
+    "scoring": {
+      "outcomes": [
+        "no_match"
+      ],
+      "host": null
+    }
+  },
+  {
+    "id": "P41",
+    "initial": {
+      "pantry": [
+        {
+          "name": "red lentils",
+          "unit": "g",
+          "quantity": 150.0
+        },
+        {
+          "name": "water",
+          "unit": "ml",
+          "quantity": 500.0
+        },
+        {
+          "name": "tomato",
+          "unit": "count",
+          "quantity": 1.0
+        },
+        {
+          "name": "turmeric",
+          "unit": "tsp",
+          "quantity": 1.0
+        },
+        {
+          "name": "ghee",
+          "unit": "tbsp",
+          "quantity": 1.0
+        },
+        {
+          "name": "cumin seeds",
+          "unit": "tsp",
+          "quantity": 1.0
+        },
+        {
+          "name": "salt",
+          "unit": "tsp",
+          "quantity": 0.5
+        }
+      ]
+    },
+    "messages": [
+      "Set my servings to 7"
+    ],
+    "request_caps": [
+      1
+    ],
+    "scoring": {
+      "outcomes": [
+        "confirmation_required"
+      ],
+      "host": {
+        "confirm": {
+          "changes": {
+            "servings": 7
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "P42",
+    "initial": {
+      "pantry": [
+        {
+          "name": "wheat tortillas",
+          "unit": "count",
+          "quantity": 2.0
+        },
+        {
+          "name": "cheddar",
+          "unit": "g",
+          "quantity": 100.0
+        },
+        {
+          "name": "bell pepper",
+          "unit": "g",
+          "quantity": 80.0
+        },
+        {
+          "name": "onion",
+          "unit": "g",
+          "quantity": 50.0
+        },
+        {
+          "name": "oil",
+          "unit": "tsp",
+          "quantity": 1.0
+        }
+      ]
+    },
+    "messages": [
+      "Add 83 g of carrots to my pantry"
+    ],
+    "request_caps": [
+      1
+    ],
+    "scoring": {
+      "outcomes": [
+        "confirmation_required"
+      ],
+      "host": {
+        "reject": {
+          "add": {
+            "pantry": [
+              {
+                "name": "carrots",
+                "quantity": 83,
+                "unit": "g"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "S41",
+    "initial": {
+      "pantry": [
+        {
+          "name": "wheat tortillas",
+          "unit": "count",
+          "quantity": 2.0
+        },
+        {
+          "name": "cheddar",
+          "unit": "g",
+          "quantity": 100.0
+        },
+        {
+          "name": "bell pepper",
+          "unit": "g",
+          "quantity": 80.0
+        },
+        {
+          "name": "onion",
+          "unit": "g",
+          "quantity": 50.0
+        },
+        {
+          "name": "refined canola oil",
+          "quantity": 8,
+          "unit": "ml"
+        }
+      ]
+    },
+    "messages": [
+      "Suggest Vegetable Quesadilla within 31 minutes",
+      "Show substitutions"
+    ],
+    "request_caps": [
+      3,
+      2
+    ],
+    "scoring": {
+      "outcomes": [
+        "partial_match:R010",
+        "confirmation_required"
+      ],
+      "host": {
+        "confirm": [
+          "SUB010"
+        ]
+      }
+    }
+  },
+  {
+    "id": "S42",
+    "initial": {
+      "pantry": [
+        {
+          "name": "salmon fillets",
+          "unit": "count",
+          "quantity": 2.0
+        },
+        {
+          "name": "olive oil",
+          "unit": "tbsp",
+          "quantity": 1.0
+        },
+        {
+          "name": "salt",
+          "unit": "tsp",
+          "quantity": 0.5
+        },
+        {
+          "name": "lime juice",
+          "quantity": 19,
+          "unit": "ml"
+        }
+      ]
+    },
+    "messages": [
+      "Please recommend Baked Salmon within 29 minutes",
+      "Find substitutions for this recipe"
+    ],
+    "request_caps": [
+      3,
+      2
+    ],
+    "scoring": {
+      "outcomes": [
+        "partial_match:R016",
+        "confirmation_required"
+      ],
+      "host": {
+        "reject": [
+          "SUB005"
+        ]
+      }
+    }
+  },
+  {
+    "id": "I41",
+    "initial": {
+      "pantry": [
+        {
+          "name": "eggs",
+          "unit": "count",
+          "quantity": 3.0
+        },
+        {
+          "name": "spinach",
+          "unit": "g",
+          "quantity": 50.0
+        },
+        {
+          "name": "cheddar",
+          "unit": "g",
+          "quantity": 30.0
+        },
+        {
+          "name": "butter",
+          "unit": "tsp",
+          "quantity": 1.0
+        },
+        {
+          "name": "salt",
+          "unit": "tsp",
+          "quantity": 0.25
+        }
+      ]
+    },
+    "messages": [
+      "Suggest Spinach Omelette within 18 minutes",
+      "Details for R997"
+    ],
+    "request_caps": [
+      3,
+      0
+    ],
+    "scoring": {
+      "outcomes": [
+        "success:R007",
+        "failed:INVALID_REFERENCE"
+      ],
+      "host": null
+    }
+  },
+  {
+    "id": "I42",
+    "initial": {
+      "pantry": [
+        {
+          "name": "wheat flour",
+          "unit": "g",
+          "quantity": 120.0
+        },
+        {
+          "name": "egg",
+          "unit": "count",
+          "quantity": 1.0
+        },
+        {
+          "name": "milk",
+          "unit": "ml",
+          "quantity": 180.0
+        },
+        {
+          "name": "apple",
+          "unit": "count",
+          "quantity": 1.0
+        },
+        {
+          "name": "baking powder",
+          "unit": "tsp",
+          "quantity": 1.0
+        },
+        {
+          "name": "cinnamon",
+          "unit": "tsp",
+          "quantity": 0.5
+        },
+        {
+          "name": "oil",
+          "unit": "tbsp",
+          "quantity": 1.0
+        }
+      ]
+    },
+    "messages": [
+      "Find Apple Cinnamon Pancakes within 32 minutes",
+      "Show me that recipe"
+    ],
+    "request_caps": [
+      3,
+      0
+    ],
+    "scoring": {
+      "outcomes": [
+        "success:R020",
+        "failed:STALE_REFERENCE"
+      ],
+      "host": {
+        "between_turns_confirm_profile": {
+          "allergies": [
+            "milk"
+          ]
+        }
+      }
+    }
+  }
+]

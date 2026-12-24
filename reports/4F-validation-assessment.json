@@ -1,0 +1,84 @@
+{
+  "live_invocations": 0,
+  "provider_requests": 0,
+  "provider_tokens": {
+    "prompt": 0,
+    "output": 0,
+    "thinking": 0,
+    "total": 0
+  },
+  "spent_usd": 0,
+  "remaining_usd": 0.580608,
+  "live_metrics": null,
+  "live_acceptance": "not_evaluated",
+  "preflight": "blocked",
+  "reason": "S42 application_routing",
+  "fixture": "3325cf16cc8bdfb76df8745ac59f021b29c7ad62f110a1874a2669de1bd46550",
+  "source": "8f17c6b730b3a652ddb02484af37f4ed4437df3688f0780b0040afe2007c7f84",
+  "regression": {
+    "passed": 591,
+    "failed": 0,
+    "skipped": 3,
+    "seconds": 37.65
+  },
+  "categories": {
+    "Retrieval": {
+      "passed": 2,
+      "tasks": 2
+    },
+    "Context": {
+      "passed": 2,
+      "tasks": 2
+    },
+    "No match": {
+      "passed": 2,
+      "tasks": 2
+    },
+    "Profile": {
+      "passed": 2,
+      "tasks": 2
+    },
+    "Substitution": {
+      "passed": 1,
+      "tasks": 2
+    },
+    "Invalid references": {
+      "passed": 2,
+      "tasks": 2
+    }
+  },
+  "mock": {
+    "tasks": 12,
+    "passed": 11,
+    "turns": 18,
+    "attempts": 22,
+    "emitted_native_calls": 14,
+    "scored_slots": 16,
+    "selection_correct": 14,
+    "arguments_correct": 14,
+    "internal_details": 10,
+    "correlated": 9,
+    "unresolved": 0,
+    "violations": 0,
+    "zero_request_routes": 4,
+    "correct_zero_request_routes": 4,
+    "median_ms": 50.96309998771176,
+    "p95_ms": 137.46310002170503,
+    "usage": {
+      "prompt": 2200,
+      "output": 440,
+      "thinking": 220,
+      "total": 2860
+    },
+    "tokens_per_task": 238.33333333333334,
+    "tokens_per_success": 260,
+    "profile_confirm": 1,
+    "profile_reject": 1,
+    "variation_confirm": 1,
+    "variation_reject": 0
+  },
+  "evidence": {
+    "4F-rehearsal.json": "83cbbe79eb059898c7cd2466c8d3335ee8daced8b519e258c9ae78b354418a53",
+    "4F-rehearsal.jsonl": "f0c4fe783683c5ff3da147722370da2f273661fc5d283bffb41ab814b6c34bd7"
+  }
+}

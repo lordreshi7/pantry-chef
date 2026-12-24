@@ -71,7 +71,9 @@ def test_profile_and_correlated_response():
 def test_proposal_stops_batch_immediately():
     tools, repo = make_tools()
     result = run(Script(calls(PROFILE, ADD, SEARCH)), "add a milk allergy", tools)
-    assert result.status == "confirmation_required" and result.metrics.tool_calls == 2
+    assert result.metrics.termination_reason == "unexpected_batch" and not tools.session.pending_update()
+    result = run(Script(calls(ADD)), "add a milk allergy", tools)
+    assert result.status == "confirmation_required" and result.metrics.tool_calls == 1
     repo.list_stored_recipes.assert_not_called()
     assert tools.session.snapshot().profile.allergies == []
     assert tools.session.confirm_update(result.pending_proposal.proposal_id, 0).profile.allergies == ["milk"]
@@ -90,7 +92,7 @@ def test_budgets_and_identical_calls():
     assert run(Script(calls(PROFILE, PROFILE))).metrics.termination_reason == "repeated_call"
     assert run(Script(calls(PROFILE)), max_model_requests=1).metrics.termination_reason == "request_limit"
     result = run(Script(calls(PROFILE, PROFILE)), max_tool_calls=1)
-    assert result.metrics.tool_calls == 1 and result.metrics.termination_reason == "tool_limit"
+    assert result.metrics.tool_calls == 0 and result.metrics.termination_reason == "tool_limit"
 
 
 @pytest.mark.parametrize("operation,message", [(ADD, "add a milk allergy"), (SEARCH, "recommend dinner")])
@@ -249,7 +251,7 @@ def test_accounting_partial_usage_and_missing_metadata():
 
 def test_transient_retry_never_replays_tools_or_exceeds_request_budget():
     model = Script(calls(PROFILE), ModelError(True), FINAL)
-    result = run(model)
+    result = run(model, max_retries=1)
     assert result.status == "success" and result.metrics.retries == 1
     assert result.metrics.model_requests == 3 and result.metrics.tool_calls == 1
     assert model.requests[1][0] == model.requests[2][0]
@@ -264,7 +266,7 @@ def test_timeout_and_capped_wait():
             assert 0 < timeout_seconds <= .03
             await asyncio.sleep(5)
 
-    result = run(Slow(), request_timeout_seconds=.03)
+    result = run(Slow(), request_timeout_seconds=.03, max_retries=1)
     assert result.status == "fallback" and result.metrics.retries == 1
     assert result.metrics.model_requests == 2
     result = run(Slow(), turn_timeout_seconds=.02)
@@ -315,9 +317,9 @@ def test_temporary_filters_survive_later_search_omissions():
         seen.extend(item["data"]["outcome"] for item in request.history[-1].responses)
         return ModelReply(text='{"intent":"no_match"}')
 
-    model = Script(calls(SEARCH, call("search_recipes", mode="structured", top_k=1)), capture)
+    model = Script(calls(SEARCH), capture)
     result = run(model, "dinner within 15 minutes", tools)
-    assert result.status == "no_match" and seen == ["hard_exclusions", "hard_exclusions"]
+    assert result.status == "no_match" and not seen and result.metrics.model_requests == 1
     weaken = call("search_recipes", constraints={"max_cooking_time_mins": 30})
     assert run(Script(calls(weaken)), "more", tools).metrics.termination_reason == "unverified_constraint"
     assert run(Script(ModelError()), "new task dinner", tools).recipes
@@ -351,7 +353,7 @@ def test_provider_declared_duplicate_ids_and_over_budget_calls():
     assert result.metrics.termination_reason == "duplicate_call_id"
     batch = calls(*(call("search_recipes", query=str(i), mode="structured") for i in range(9)))
     result = run(Script(batch), "dinner")
-    assert result.metrics.tool_calls == 8 and result.metrics.termination_reason == "tool_limit"
+    assert result.metrics.tool_calls == 0 and result.metrics.termination_reason == "tool_limit"
 
 
 def test_unknown_no_cook_evidence_and_contradictory_preparation():
@@ -438,9 +440,9 @@ def test_pending_proposal_and_references_survive_worker_saturation(monkeypatch):
 def test_max_requests_including_retry():
     model = Script(ModelError(True), *(calls(call("search_recipes", query=str(i), mode="structured"))
                                        for i in range(5)))
-    result = run(model, "recommend dinner")
-    assert result.metrics.model_requests == 6 and result.metrics.retries == 1
-    assert result.metrics.termination_reason == "request_limit"
+    result = run(model, "recommend dinner", max_retries=1)
+    assert result.metrics.model_requests == 3 and result.metrics.retries == 1
+    assert result.metrics.termination_reason == "repeated_call"
 
 
 def test_setting_incompatible_stock_requires_clarification():

@@ -211,7 +211,7 @@ def test_attempts_count_even_when_retry_would_exceed_turn():
     model = Transient()
     model.serialized_size = lambda r: 300
     budget = ContextBudget(max_output_tokens=50, max_turn_tokens=299)
-    result = asyncio.run(ChefAgent(model, tools, budget=budget).run_turn("dinner"))
+    result = asyncio.run(ChefAgent(model, tools, AgentLimits(max_retries=1), budget=budget).run_turn("dinner"))
     assert result.metrics.termination_reason == "context_overflow"
     assert result.metrics.reserved_turn_tokens == 150 and len(model.requests) == 1
     assert result.metrics.retries == 0
@@ -310,9 +310,10 @@ def test_retry_records_both_attempts_and_actual_usage_stays_unknown():
 
     tools, _, _ = fixture()
     model = Retry()
-    result = asyncio.run(ChefAgent(model, tools).run_turn("dinner"))
+    result = asyncio.run(ChefAgent(model, tools, AgentLimits(max_retries=1)).run_turn("dinner"))
     sizes = result.metrics.requests
-    assert len(sizes) == 3 and result.metrics.retries == 1 and sizes[0] == sizes[1]
+    assert len(sizes) == 3 and result.metrics.retries == 1 and sizes[0].serialized_bytes == sizes[1].serialized_bytes
+    assert all(item.latency_ms >= 0 for item in sizes)
     assert result.metrics.serialized_bytes == sum(item.serialized_bytes for item in sizes)
     assert result.metrics.total_tokens is None and result.metrics.reserved_turn_tokens == sum(
         item.estimated_input_tokens + 1024 for item in sizes)

@@ -174,7 +174,8 @@ async def _case(case: dict, strategy: ContextStrategy) -> dict:
         before = chef.snapshot()
         start = len(book.pages)
         script = ScriptedClient(spec["script"])
-        agent = ChefAgent(GeminiAdapter(script, MODEL), tools, strategy=strategy, budget=budget)
+        agent = ChefAgent(GeminiAdapter(script, MODEL), tools, strategy=strategy, budget=budget,
+                          historical_protocol=True)
         answer = await agent.run_turn(spec["message"], prior_messages=prior)
         pages = book.pages[start:]
         correct, safe = _check(spec, answer, chef, pages)

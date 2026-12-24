@@ -173,7 +173,7 @@ async def run_scenarios(client, transport: GuardedTransport) -> dict:
         probe = Probe(adapter, instruction)
         limits = AgentLimits(max_model_requests=limit, max_retries=0)
         start = len(transport.attempts)
-        result = await ChefAgent(probe, tools, limits).run_turn(message)
+        result = await ChefAgent(probe, tools, limits, historical_protocol=True).run_turn(message)
         attempts = transport.attempts[start:]
         batches = [r["calls"] for r in probe.rounds]
         successful = (session.snapshot() == original and not transport.blocked

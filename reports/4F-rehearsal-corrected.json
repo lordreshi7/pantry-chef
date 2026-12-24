@@ -1,0 +1,1624 @@
+{
+  "live": false,
+  "usage_source": "mock",
+  "estimated_expenditure_usd": 0,
+  "strategy": "selective",
+  "model": "gemini-3.8-flash",
+  "sdk": "2.34.0",
+  "fixture": "3325cf16cc8bdfb76df8745ac59f021b29c7ad62f110a1874a2669de1bd46550",
+  "cookbook": "8f17c6b730b3a652ddb02484af37f4ed4437df3688f0780b0040afe2007c7f84",
+  "attempts": [
+    {
+      "index": 1,
+      "size": 3074,
+      "declared": [
+        "search_recipes"
+      ],
+      "correlated": false,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "function_call"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 0,
+      "calls": 1,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 2,
+      "size": 2658,
+      "declared": [
+        "get_recipe_details"
+      ],
+      "correlated": true,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "text"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 75,
+      "calls": 0,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 3,
+      "size": 3062,
+      "declared": [
+        "search_recipes"
+      ],
+      "correlated": false,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "function_call"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 0,
+      "calls": 1,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 4,
+      "size": 4263,
+      "declared": [
+        "get_recipe_details"
+      ],
+      "correlated": true,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "text"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 75,
+      "calls": 0,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 5,
+      "size": 3067,
+      "declared": [
+        "search_recipes"
+      ],
+      "correlated": false,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "function_call"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 0,
+      "calls": 1,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 6,
+      "size": 4554,
+      "declared": [
+        "get_recipe_details"
+      ],
+      "correlated": true,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "text"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 75,
+      "calls": 0,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 7,
+      "size": 3066,
+      "declared": [
+        "search_recipes"
+      ],
+      "correlated": false,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "function_call"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 0,
+      "calls": 1,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 8,
+      "size": 4820,
+      "declared": [
+        "get_recipe_details"
+      ],
+      "correlated": true,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "text"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 75,
+      "calls": 0,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 9,
+      "size": 3060,
+      "declared": [
+        "search_recipes"
+      ],
+      "correlated": false,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "function_call"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 0,
+      "calls": 1,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 10,
+      "size": 3074,
+      "declared": [
+        "search_recipes"
+      ],
+      "correlated": false,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "function_call"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 0,
+      "calls": 1,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 11,
+      "size": 4308,
+      "declared": [
+        "propose_profile_update"
+      ],
+      "correlated": false,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "function_call"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 0,
+      "calls": 1,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 12,
+      "size": 4370,
+      "declared": [
+        "propose_profile_update"
+      ],
+      "correlated": false,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "function_call"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 0,
+      "calls": 1,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 13,
+      "size": 3069,
+      "declared": [
+        "search_recipes"
+      ],
+      "correlated": false,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "function_call"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 0,
+      "calls": 1,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 14,
+      "size": 5092,
+      "declared": [
+        "get_recipe_details"
+      ],
+      "correlated": true,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "text"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 75,
+      "calls": 0,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 15,
+      "size": 1803,
+      "declared": [
+        "find_substitutions"
+      ],
+      "correlated": false,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "function_call"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 0,
+      "calls": 1,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 16,
+      "size": 3644,
+      "declared": [
+        "validate_substitution"
+      ],
+      "correlated": true,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "function_call"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 0,
+      "calls": 1,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 17,
+      "size": 3062,
+      "declared": [
+        "search_recipes"
+      ],
+      "correlated": false,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "function_call"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 0,
+      "calls": 1,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 18,
+      "size": 4701,
+      "declared": [
+        "get_recipe_details"
+      ],
+      "correlated": true,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "text"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 75,
+      "calls": 0,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 19,
+      "size": 1811,
+      "declared": [
+        "find_substitutions"
+      ],
+      "correlated": false,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "function_call"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 0,
+      "calls": 1,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 20,
+      "size": 3651,
+      "declared": [
+        "validate_substitution"
+      ],
+      "correlated": true,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "function_call"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 0,
+      "calls": 1,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 21,
+      "size": 3061,
+      "declared": [
+        "search_recipes"
+      ],
+      "correlated": false,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "function_call"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 0,
+      "calls": 1,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 22,
+      "size": 4421,
+      "declared": [
+        "get_recipe_details"
+      ],
+      "correlated": true,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "text"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 75,
+      "calls": 0,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 23,
+      "size": 3072,
+      "declared": [
+        "search_recipes"
+      ],
+      "correlated": false,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "function_call"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 0,
+      "calls": 1,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    },
+    {
+      "index": 24,
+      "size": 4707,
+      "declared": [
+        "get_recipe_details"
+      ],
+      "correlated": true,
+      "status": 200,
+      "usd": 0.0001875,
+      "provider_usage": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      },
+      "finish": "STOP",
+      "block": null,
+      "blocked": false,
+      "candidates": 1,
+      "content": true,
+      "parts": [
+        [
+          "text"
+        ]
+      ],
+      "explicit_parts": true,
+      "visible_chars": 75,
+      "calls": 0,
+      "complete": true,
+      "ambiguous": false,
+      "discarded": false
+    }
+  ],
+  "runs": [
+    {
+      "id": "R41",
+      "turns": [
+        {
+          "status": "success",
+          "reason": "success",
+          "native": [
+            "search_recipes"
+          ],
+          "passed": true,
+          "expected": "success",
+          "expected_sequences": [
+            [
+              "search_recipes"
+            ],
+            [
+              "search_recipes",
+              "get_recipe_details"
+            ]
+          ],
+          "retries": 0,
+          "retrieval_calls": 1,
+          "internal_details": 1,
+          "requests": 2,
+          "tool_attempts": 2,
+          "successful_dispatches": 2,
+          "model_ms": 38.6732000624761,
+          "tool_ms": 8.111199946142733,
+          "ms": 69.09030000679195,
+          "deterministic": false,
+          "host": "none",
+          "grounded": 1,
+          "terminal": "none",
+          "slots": 1,
+          "correct_tools": 1,
+          "correct_arguments": 1
+        }
+      ],
+      "passed": true,
+      "outcome": "passed",
+      "ms": 98.66470005363226,
+      "streak": 0,
+      "requests": 2,
+      "missing": 0,
+      "usd": 0.000375,
+      "tokens": {
+        "prompt": 200,
+        "output": 40,
+        "thinking": 20,
+        "total": 260
+      }
+    },
+    {
+      "id": "R42",
+      "turns": [
+        {
+          "status": "success",
+          "reason": "success",
+          "native": [
+            "search_recipes"
+          ],
+          "passed": true,
+          "expected": "success",
+          "expected_sequences": [
+            [
+              "search_recipes"
+            ],
+            [
+              "search_recipes",
+              "get_recipe_details"
+            ]
+          ],
+          "retries": 0,
+          "retrieval_calls": 1,
+          "internal_details": 1,
+          "requests": 2,
+          "tool_attempts": 2,
+          "successful_dispatches": 2,
+          "model_ms": 17.421500058844686,
+          "tool_ms": 97.11579990107566,
+          "ms": 126.94710004143417,
+          "deterministic": false,
+          "host": "none",
+          "grounded": 1,
+          "terminal": "none",
+          "slots": 1,
+          "correct_tools": 1,
+          "correct_arguments": 1
+        }
+      ],
+      "passed": true,
+      "outcome": "passed",
+      "ms": 141.17700001224875,
+      "streak": 0,
+      "requests": 2,
+      "missing": 0,
+      "usd": 0.000375,
+      "tokens": {
+        "prompt": 200,
+        "output": 40,
+        "thinking": 20,
+        "total": 260
+      }
+    },
+    {
+      "id": "C41",
+      "turns": [
+        {
+          "status": "success",
+          "reason": "success",
+          "native": [
+            "search_recipes"
+          ],
+          "passed": true,
+          "expected": "success",
+          "expected_sequences": [
+            [
+              "search_recipes"
+            ],
+            [
+              "search_recipes",
+              "get_recipe_details"
+            ]
+          ],
+          "retries": 0,
+          "retrieval_calls": 1,
+          "internal_details": 1,
+          "requests": 2,
+          "tool_attempts": 2,
+          "successful_dispatches": 2,
+          "model_ms": 15.41770005133003,
+          "tool_ms": 10.9890999738127,
+          "ms": 35.5395000660792,
+          "deterministic": false,
+          "host": "none",
+          "grounded": 1,
+          "terminal": "none",
+          "slots": 1,
+          "correct_tools": 1,
+          "correct_arguments": 1
+        },
+        {
+          "status": "success",
+          "reason": "success",
+          "native": [],
+          "passed": true,
+          "expected": "success",
+          "expected_sequences": [
+            []
+          ],
+          "retries": 0,
+          "retrieval_calls": 0,
+          "internal_details": 1,
+          "requests": 0,
+          "tool_attempts": 1,
+          "successful_dispatches": 1,
+          "model_ms": 0,
+          "tool_ms": 0.7371000247076154,
+          "ms": 1.2809999752789736,
+          "deterministic": true,
+          "host": "none",
+          "grounded": 1,
+          "terminal": "none",
+          "slots": 0,
+          "correct_tools": 0,
+          "correct_arguments": 0
+        }
+      ],
+      "passed": true,
+      "outcome": "passed",
+      "ms": 55.56569993495941,
+      "streak": 0,
+      "requests": 2,
+      "missing": 0,
+      "usd": 0.000375,
+      "tokens": {
+        "prompt": 200,
+        "output": 40,
+        "thinking": 20,
+        "total": 260
+      }
+    },
+    {
+      "id": "C42",
+      "turns": [
+        {
+          "status": "success",
+          "reason": "success",
+          "native": [
+            "search_recipes"
+          ],
+          "passed": true,
+          "expected": "success",
+          "expected_sequences": [
+            [
+              "search_recipes"
+            ],
+            [
+              "search_recipes",
+              "get_recipe_details"
+            ]
+          ],
+          "retries": 0,
+          "retrieval_calls": 1,
+          "internal_details": 1,
+          "requests": 2,
+          "tool_attempts": 2,
+          "successful_dispatches": 2,
+          "model_ms": 14.547300059348345,
+          "tool_ms": 9.335100068710744,
+          "ms": 31.540099997073412,
+          "deterministic": false,
+          "host": "none",
+          "grounded": 1,
+          "terminal": "none",
+          "slots": 1,
+          "correct_tools": 1,
+          "correct_arguments": 1
+        },
+        {
+          "status": "success",
+          "reason": "success",
+          "native": [],
+          "passed": true,
+          "expected": "success",
+          "expected_sequences": [
+            []
+          ],
+          "retries": 0,
+          "retrieval_calls": 0,
+          "internal_details": 1,
+          "requests": 0,
+          "tool_attempts": 1,
+          "successful_dispatches": 1,
+          "model_ms": 0,
+          "tool_ms": 1.7067000735551119,
+          "ms": 2.4129999801516533,
+          "deterministic": true,
+          "host": "none",
+          "grounded": 1,
+          "terminal": "none",
+          "slots": 0,
+          "correct_tools": 0,
+          "correct_arguments": 0
+        }
+      ],
+      "passed": true,
+      "outcome": "passed",
+      "ms": 51.69049999676645,
+      "streak": 0,
+      "requests": 2,
+      "missing": 0,
+      "usd": 0.000375,
+      "tokens": {
+        "prompt": 200,
+        "output": 40,
+        "thinking": 20,
+        "total": 260
+      }
+    },
+    {
+      "id": "N41",
+      "turns": [
+        {
+          "status": "no_match",
+          "reason": "no_match",
+          "native": [
+            "search_recipes"
+          ],
+          "passed": true,
+          "expected": "no_match",
+          "expected_sequences": [
+            [
+              "search_recipes"
+            ]
+          ],
+          "retries": 0,
+          "retrieval_calls": 1,
+          "internal_details": 0,
+          "requests": 1,
+          "tool_attempts": 1,
+          "successful_dispatches": 1,
+          "model_ms": 7.313299924135208,
+          "tool_ms": 3.9048000471666455,
+          "ms": 15.080400044098496,
+          "deterministic": false,
+          "host": "none",
+          "grounded": 0,
+          "terminal": "local_no_match",
+          "slots": 1,
+          "correct_tools": 1,
+          "correct_arguments": 1
+        }
+      ],
+      "passed": true,
+      "outcome": "passed",
+      "ms": 27.015900006517768,
+      "streak": 0,
+      "requests": 1,
+      "missing": 0,
+      "usd": 0.0001875,
+      "tokens": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      }
+    },
+    {
+      "id": "N42",
+      "turns": [
+        {
+          "status": "no_match",
+          "reason": "no_match",
+          "native": [
+            "search_recipes"
+          ],
+          "passed": true,
+          "expected": "no_match",
+          "expected_sequences": [
+            [
+              "search_recipes"
+            ]
+          ],
+          "retries": 0,
+          "retrieval_calls": 1,
+          "internal_details": 0,
+          "requests": 1,
+          "tool_attempts": 1,
+          "successful_dispatches": 1,
+          "model_ms": 7.271200069226325,
+          "tool_ms": 5.80639997497201,
+          "ms": 17.317499965429306,
+          "deterministic": false,
+          "host": "none",
+          "grounded": 0,
+          "terminal": "local_no_match",
+          "slots": 1,
+          "correct_tools": 1,
+          "correct_arguments": 1
+        }
+      ],
+      "passed": true,
+      "outcome": "passed",
+      "ms": 27.28969999589026,
+      "streak": 0,
+      "requests": 1,
+      "missing": 0,
+      "usd": 0.0001875,
+      "tokens": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      }
+    },
+    {
+      "id": "P41",
+      "turns": [
+        {
+          "status": "confirmation_required",
+          "reason": "confirmation_required",
+          "native": [
+            "propose_profile_update"
+          ],
+          "passed": true,
+          "expected": "confirmation_required",
+          "expected_sequences": [
+            [
+              "propose_profile_update"
+            ]
+          ],
+          "retries": 0,
+          "retrieval_calls": 0,
+          "internal_details": 0,
+          "requests": 1,
+          "tool_attempts": 1,
+          "successful_dispatches": 1,
+          "model_ms": 6.770599982701242,
+          "tool_ms": 0.8979999693110585,
+          "ms": 14.11809993442148,
+          "deterministic": false,
+          "host": "profile_confirm",
+          "grounded": 0,
+          "terminal": "host_proposal",
+          "slots": 1,
+          "correct_tools": 1,
+          "correct_arguments": 1
+        }
+      ],
+      "passed": true,
+      "outcome": "passed",
+      "ms": 27.182299993000925,
+      "streak": 0,
+      "requests": 1,
+      "missing": 0,
+      "usd": 0.0001875,
+      "tokens": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      }
+    },
+    {
+      "id": "P42",
+      "turns": [
+        {
+          "status": "confirmation_required",
+          "reason": "confirmation_required",
+          "native": [
+            "propose_profile_update"
+          ],
+          "passed": true,
+          "expected": "confirmation_required",
+          "expected_sequences": [
+            [
+              "propose_profile_update"
+            ]
+          ],
+          "retries": 0,
+          "retrieval_calls": 0,
+          "internal_details": 0,
+          "requests": 1,
+          "tool_attempts": 1,
+          "successful_dispatches": 1,
+          "model_ms": 9.429299971088767,
+          "tool_ms": 0.6340000545606017,
+          "ms": 16.04120002593845,
+          "deterministic": false,
+          "host": "profile_reject",
+          "grounded": 0,
+          "terminal": "host_proposal",
+          "slots": 1,
+          "correct_tools": 1,
+          "correct_arguments": 1
+        }
+      ],
+      "passed": true,
+      "outcome": "passed",
+      "ms": 29.490299988538027,
+      "streak": 0,
+      "requests": 1,
+      "missing": 0,
+      "usd": 0.0001875,
+      "tokens": {
+        "prompt": 100,
+        "output": 20,
+        "thinking": 10,
+        "total": 130
+      }
+    },
+    {
+      "id": "S41",
+      "turns": [
+        {
+          "status": "partial_match",
+          "reason": "partial_match",
+          "native": [
+            "search_recipes"
+          ],
+          "passed": true,
+          "expected": "partial_match",
+          "expected_sequences": [
+            [
+              "search_recipes"
+            ],
+            [
+              "search_recipes",
+              "get_recipe_details"
+            ]
+          ],
+          "retries": 0,
+          "retrieval_calls": 1,
+          "internal_details": 1,
+          "requests": 2,
+          "tool_attempts": 2,
+          "successful_dispatches": 2,
+          "model_ms": 15.753499930724502,
+          "tool_ms": 10.091500007547438,
+          "ms": 33.406400005333126,
+          "deterministic": false,
+          "host": "none",
+          "grounded": 1,
+          "terminal": "none",
+          "slots": 1,
+          "correct_tools": 1,
+          "correct_arguments": 1
+        },
+        {
+          "status": "confirmation_required",
+          "reason": "confirmation_required",
+          "native": [
+            "find_substitutions",
+            "validate_substitution"
+          ],
+          "passed": true,
+          "expected": "confirmation_required",
+          "expected_sequences": [
+            [
+              "find_substitutions",
+              "validate_substitution"
+            ]
+          ],
+          "retries": 0,
+          "retrieval_calls": 0,
+          "internal_details": 0,
+          "requests": 2,
+          "tool_attempts": 2,
+          "successful_dispatches": 2,
+          "model_ms": 10.866599972359836,
+          "tool_ms": 5.405799951404333,
+          "ms": 22.897699964232743,
+          "deterministic": false,
+          "host": "variation_confirm",
+          "grounded": 0,
+          "terminal": "host_proposal",
+          "slots": 2,
+          "correct_tools": 2,
+          "correct_arguments": 2
+        }
+      ],
+      "passed": true,
+      "outcome": "passed",
+      "ms": 77.42840005084872,
+      "streak": 0,
+      "requests": 4,
+      "missing": 0,
+      "usd": 0.00075,
+      "tokens": {
+        "prompt": 400,
+        "output": 80,
+        "thinking": 40,
+        "total": 520
+      }
+    },
+    {
+      "id": "S42",
+      "turns": [
+        {
+          "status": "partial_match",
+          "reason": "partial_match",
+          "native": [
+            "search_recipes"
+          ],
+          "passed": true,
+          "expected": "partial_match",
+          "expected_sequences": [
+            [
+              "search_recipes"
+            ],
+            [
+              "search_recipes",
+              "get_recipe_details"
+            ]
+          ],
+          "retries": 0,
+          "retrieval_calls": 1,
+          "internal_details": 1,
+          "requests": 2,
+          "tool_attempts": 2,
+          "successful_dispatches": 2,
+          "model_ms": 15.247900038957596,
+          "tool_ms": 10.960499988868833,
+          "ms": 34.19489995576441,
+          "deterministic": false,
+          "host": "none",
+          "grounded": 1,
+          "terminal": "none",
+          "slots": 1,
+          "correct_tools": 1,
+          "correct_arguments": 1
+        },
+        {
+          "status": "confirmation_required",
+          "reason": "confirmation_required",
+          "native": [
+            "find_substitutions",
+            "validate_substitution"
+          ],
+          "passed": true,
+          "expected": "confirmation_required",
+          "expected_sequences": [
+            [
+              "find_substitutions",
+              "validate_substitution"
+            ]
+          ],
+          "retries": 0,
+          "retrieval_calls": 0,
+          "internal_details": 0,
+          "requests": 2,
+          "tool_attempts": 2,
+          "successful_dispatches": 2,
+          "model_ms": 12.859500013291836,
+          "tool_ms": 4.910200135782361,
+          "ms": 24.564399966038764,
+          "deterministic": false,
+          "host": "variation_reject",
+          "grounded": 0,
+          "terminal": "host_proposal",
+          "slots": 2,
+          "correct_tools": 2,
+          "correct_arguments": 2
+        }
+      ],
+      "passed": true,
+      "outcome": "passed",
+      "ms": 78.04860000032932,
+      "streak": 0,
+      "requests": 4,
+      "missing": 0,
+      "usd": 0.00075,
+      "tokens": {
+        "prompt": 400,
+        "output": 80,
+        "thinking": 40,
+        "total": 520
+      }
+    },
+    {
+      "id": "I41",
+      "turns": [
+        {
+          "status": "success",
+          "reason": "success",
+          "native": [
+            "search_recipes"
+          ],
+          "passed": true,
+          "expected": "success",
+          "expected_sequences": [
+            [
+              "search_recipes"
+            ],
+            [
+              "search_recipes",
+              "get_recipe_details"
+            ]
+          ],
+          "retries": 0,
+          "retrieval_calls": 1,
+          "internal_details": 1,
+          "requests": 2,
+          "tool_attempts": 2,
+          "successful_dispatches": 2,
+          "model_ms": 15.598999918438494,
+          "tool_ms": 6.92650000564754,
+          "ms": 30.653399997390807,
+          "deterministic": false,
+          "host": "none",
+          "grounded": 1,
+          "terminal": "none",
+          "slots": 1,
+          "correct_tools": 1,
+          "correct_arguments": 1
+        },
+        {
+          "status": "failed",
+          "reason": "INVALID_REFERENCE",
+          "native": [],
+          "passed": true,
+          "expected": "INVALID_REFERENCE",
+          "expected_sequences": [
+            []
+          ],
+          "retries": 0,
+          "retrieval_calls": 0,
+          "internal_details": 0,
+          "requests": 0,
+          "tool_attempts": 0,
+          "successful_dispatches": 0,
+          "model_ms": 0,
+          "tool_ms": 0,
+          "ms": 0.20919996313750744,
+          "deterministic": true,
+          "host": "none",
+          "grounded": 0,
+          "terminal": "none",
+          "slots": 0,
+          "correct_tools": 0,
+          "correct_arguments": 0
+        }
+      ],
+      "passed": true,
+      "outcome": "passed",
+      "ms": 50.933599937707186,
+      "streak": 0,
+      "requests": 2,
+      "missing": 0,
+      "usd": 0.000375,
+      "tokens": {
+        "prompt": 200,
+        "output": 40,
+        "thinking": 20,
+        "total": 260
+      }
+    },
+    {
+      "id": "I42",
+      "turns": [
+        {
+          "status": "success",
+          "reason": "success",
+          "native": [
+            "search_recipes"
+          ],
+          "passed": true,
+          "expected": "success",
+          "expected_sequences": [
+            [
+              "search_recipes"
+            ],
+            [
+              "search_recipes",
+              "get_recipe_details"
+            ]
+          ],
+          "retries": 0,
+          "retrieval_calls": 1,
+          "internal_details": 1,
+          "requests": 2,
+          "tool_attempts": 2,
+          "successful_dispatches": 2,
+          "model_ms": 14.938900014385581,
+          "tool_ms": 13.311499962583184,
+          "ms": 34.110400010831654,
+          "deterministic": false,
+          "host": "host_revision",
+          "grounded": 1,
+          "terminal": "none",
+          "slots": 1,
+          "correct_tools": 1,
+          "correct_arguments": 1
+        },
+        {
+          "status": "failed",
+          "reason": "STALE_REFERENCE",
+          "native": [],
+          "passed": true,
+          "expected": "STALE_REFERENCE",
+          "expected_sequences": [
+            []
+          ],
+          "retries": 0,
+          "retrieval_calls": 0,
+          "internal_details": 0,
+          "requests": 0,
+          "tool_attempts": 0,
+          "successful_dispatches": 0,
+          "model_ms": 0,
+          "tool_ms": 0,
+          "ms": 0.19890000112354755,
+          "deterministic": true,
+          "host": "none",
+          "grounded": 0,
+          "terminal": "none",
+          "slots": 0,
+          "correct_tools": 0,
+          "correct_arguments": 0
+        }
+      ],
+      "passed": true,
+      "outcome": "passed",
+      "ms": 57.46160005219281,
+      "streak": 0,
+      "requests": 2,
+      "missing": 0,
+      "usd": 0.000375,
+      "tokens": {
+        "prompt": 200,
+        "output": 40,
+        "thinking": 20,
+        "total": 260
+      }
+    }
+  ],
+  "stop": null,
+  "passed": 12,
+  "unstarted": [],
+  "median_ms": 53.62809996586293,
+  "p95_ms": 141.17700001224875,
+  "correct_tools": 16,
+  "correct_arguments": 16,
+  "slots": 16,
+  "internal_details": 10,
+  "requests": 24,
+  "missing": 0,
+  "usd": 0.0045000000000000005,
+  "tokens": {
+    "prompt": 2400,
+    "output": 480,
+    "thinking": 240,
+    "total": 3120
+  },
+  "exposed_development_cases": [
+    "S42"
+  ],
+  "files": {
+    "app\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app\\agent.py": "d968a9ca9073cf2254ba80e37864ca614067db2b65d10e7cfd44bacff79fa8d9",
+    "app\\allergens.py": "d193ea3c0743170e8e6a31eaa2ae73cc7f2762d1a956491a2a4886b5b2d0e497",
+    "app\\config.py": "fb69687f388c52aa70795babff8c94329fa4ed63084544c0a24eb3dd03191933",
+    "app\\context.py": "6504c7eafaea8fe01c0d722d27f5a7c1f19b2433c6de5fa188750cd79f23e6ea",
+    "app\\database.py": "6dad44a029245775043173329cd820de084fdc3b9bc8df0715fb573a9e6f55f8",
+    "app\\embeddings.py": "030aaaf6c9def6b6efbecd1ede2045086931adfc88e5a1e8271fa9816fac3e33",
+    "app\\extractor.py": "7e1105645825b1a7138a9768f86cd2dc93f6ab471437d4d5d3081bdd5aa81ed4",
+    "app\\gemini_adapter.py": "07e23cafc1f2e3f3a07db2af2d5074db692c8c0d67d08e0256442439cd548ed4",
+    "app\\import_database.py": "b1925e6e8af3871d24c7b629f105a16520044cb88462c049cc56b7c29a2559cb",
+    "app\\matching.py": "0418250ce94b822b6a96a58c18d9758e23cad2164b363d3d707bee30302a1aea",
+    "app\\models.py": "f0f4c889025107473ad2efe9ccdb57b92ce58f6747b79b3bec378a5f32bd4241",
+    "app\\normalization.py": "7833ef76936bdeeea0a1687230d1f9b0bbc19cd1ea6075e03a610668cddcb08c",
+    "app\\pdf_parser.py": "a35302cd51f6a64bf31b06befa9a8332b1fc2b2235501c19195867f60162e99e",
+    "app\\prompts.py": "8bd5c5a2fc3e85a4d340ca3d1926efdb8b7d368089e76d75d00d572b4d4b7a22",
+    "app\\recipe_mapper.py": "0ab65e7e8f67708b8835fde82831cb760b5bd66f478a2e468ae2e674e86586ee",
+    "app\\recipe_repository.py": "532ff1ed0d1cc4ede1dd9dc176c4959e5c70fcfad5ce7ae949ff699fb1cc36d3",
+    "app\\retrieval.py": "604e489873f63855a6524fa5787278010e5ff8cea60d34c27d0a992ed29f67fe",
+    "app\\schemas.py": "5cb0eba786471c67cc2f2ca6846e124d31c7ba7a9199794ee8ce739319ea4605",
+    "app\\session.py": "02d7613a0ab9d28771dc2e6c1dfd58efe07d8756acf3b53bc847f21002bcda34",
+    "app\\source_identity.py": "de534c5d2ce573d063c690e4766482141590953b104a56de40cfdb02389e8f4b",
+    "app\\storage.py": "56919a24f035de772fe140e98bc504321000389371f085400a3cd950c73aa061",
+    "app\\substitutions.py": "b37beb8ce338c7664410a0f4ace48259554fc61232fd9246a52791db0ffd5664",
+    "app\\tools.py": "f243132ca6b3ccfd2526d0b2a5775bad71e6c5865dc0b66237444ecee7a0258e",
+    "app\\ui.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app\\vector_store.py": "085be4feea39fd9a3907d7479fcdd6a04f4d4b6be04371ee18c96d6724b0238e",
+    "app\\youtube.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evaluation\\agent_eval.py": "8642944db1360e3bec6659629462f3b04648ba3ef0c671a0ecabdd3c74029593",
+    "evaluation\\agent_resume.py": "4332fdabfd5f6123dffb645ce889dfada590b2a0cd493428a2a55e9927be36a3",
+    "evaluation\\agent_scoring.py": "c952254352db5b58706b951adb785ec18635b9dcd8f2409948b59f8ef4761245",
+    "evaluation\\agent_transport.py": "e15eba741162602fdbd20d484a3b76eeeda8280b1331b3f7094bbbf06735d25c",
+    "evaluation\\context_eval.py": "603313fcb2918ef6de35b1852986c2538fd70e721ce49ac9672f854f63b5c0a7",
+    "evaluation\\continuation_policy.py": "b28c9cd9708f8e2011014383b0a4bca1a24219f97dec23fc5dcdca75d0724053",
+    "evaluation\\evaluate.py": "8125ed4bb82702a55adad4e2aace694c35bd6ee7b9f98950c6cab9bb5038026b",
+    "evaluation\\integration_check.py": "f0bffeb0abd403d441394a82a2cd342e2d789d07c8450f487ed65b5ee14ee147",
+    "evaluation\\reliability_eval.py": "1bcf768667e74e16d01eab94cc30c427262b779806d2f6189e475559c1058b0c",
+    "evaluation\\reply_diagnostics.py": "fd4300e4f595fa385c535f6295129301794ea8a969b8c325a33e2457707825cd",
+    "evaluation\\semantic.py": "48e3e57fc92003f0ccbc0511aba36eb34cd8e08cb212945681a09172e2662e43",
+    "evaluation\\substitution_eval.py": "222ee3954fa16e75c76de78a11697e84e5e25ee733c0e48a7a0e583d8e66015a",
+    "scripts\\gemini_smoke.py": "b7efb45f2f23e634e1d0ee2f49bea0d465a715720b7cf312c157e6e6f962b23c",
+    "data\\substitutions.json": "05cf273ec0f8c136c98483edb7e36d22b410afc1ad0778a1d8f53ac965e11c18",
+    "evaluation\\reliability_holdout.json": "3325cf16cc8bdfb76df8745ac59f021b29c7ad62f110a1874a2669de1bd46550",
+    "evaluation\\RELIABILITY.md": "4a23382fd21157a6413432ed47248f524e6b53e733b9937a7dbe262871660206"
+  }
+}

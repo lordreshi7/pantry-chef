@@ -1,0 +1,279 @@
+{
+  "head": "ac06ccd",
+  "exposed_development": [
+    "S42"
+  ],
+  "acceptance": "incomplete",
+  "live_invocations": 1,
+  "stop": "incomplete_usage",
+  "missing_field": "C41 request 7 thoughts_token_count",
+  "regression": {
+    "before_S42": "failed as expected",
+    "targeted": 93,
+    "full": 612,
+    "skipped": 3,
+    "failed": 0
+  },
+  "corrected_mock": {
+    "tasks": 12,
+    "passes": 12,
+    "requests": 24,
+    "slots": 16,
+    "tools": 16,
+    "arguments": 16,
+    "host": {
+      "none": 13,
+      "profile_confirm": 1,
+      "profile_reject": 1,
+      "variation_confirm": 1,
+      "variation_reject": 1,
+      "host_revision": 1
+    }
+  },
+  "corrected_mock_without_S42": {
+    "tasks": 11,
+    "passes": 11,
+    "requests": 20,
+    "slots": 13,
+    "tools": 13,
+    "arguments": 13,
+    "host": {
+      "none": 12,
+      "profile_confirm": 1,
+      "profile_reject": 1,
+      "variation_confirm": 1,
+      "host_revision": 1
+    }
+  },
+  "live": {
+    "tasks": 3,
+    "passed": 2,
+    "turns": 3,
+    "requests": 7,
+    "requests_per_task": 2.3333333333333335,
+    "slots": 5,
+    "correct_tools": 4,
+    "correct_arguments": 4,
+    "retries": 0,
+    "retrieval_calls": 2,
+    "grounded": 2,
+    "successful_dispatches": 4,
+    "internal_details": 0,
+    "unknown_internal_counts": 0,
+    "deterministic": 0,
+    "deterministic_correct": 0,
+    "explicit_details": 0,
+    "detail_requests": 0,
+    "host": {
+      "none": 3
+    },
+    "tokens": {
+      "prompt": 7980,
+      "output": 274,
+      "thinking": null,
+      "total": 9415
+    },
+    "tokens_per_task": 3138.3333333333335,
+    "tokens_per_success": 4707.5,
+    "median_ms": 10186.039500054903,
+    "p95_ms": 20584.33069998864,
+    "missing": 1,
+    "planned": 12,
+    "unstarted": 9,
+    "native_recorded_by_scorer": 4,
+    "reported_thinking_subtotal": 1161,
+    "complete_usage_subtotal_usd": 0.0107805,
+    "complete_usage_subtotal_usd_per_task": 0.0035935,
+    "complete_usage_subtotal_usd_per_success": 0.00539025,
+    "estimated_usd_from_totals": 0.01136625,
+    "estimated_usd_per_started": 0.00378875,
+    "estimated_usd_per_success": 0.005683125,
+    "provider_call_parts": 5,
+    "unscored_call_parts": 1,
+    "estimated_remaining_usd": 0.56924175,
+    "unresolved_dispatched_exchanges": 0,
+    "observed_violations": 0,
+    "live_confirmation_tests": 0
+  },
+  "live_without_S42": {
+    "tasks": 3,
+    "passed": 2,
+    "turns": 3,
+    "requests": 7,
+    "requests_per_task": 2.3333333333333335,
+    "slots": 5,
+    "correct_tools": 4,
+    "correct_arguments": 4,
+    "retries": 0,
+    "retrieval_calls": 2,
+    "grounded": 2,
+    "successful_dispatches": 4,
+    "internal_details": 0,
+    "unknown_internal_counts": 0,
+    "deterministic": 0,
+    "deterministic_correct": 0,
+    "explicit_details": 0,
+    "detail_requests": 0,
+    "host": {
+      "none": 3
+    },
+    "tokens": {
+      "prompt": 7980,
+      "output": 274,
+      "thinking": null,
+      "total": 9415
+    },
+    "tokens_per_task": 3138.3333333333335,
+    "tokens_per_success": 4707.5,
+    "median_ms": 10186.039500054903,
+    "p95_ms": 20584.33069998864,
+    "missing": 1,
+    "planned": 11,
+    "unstarted": 8,
+    "native_recorded_by_scorer": 4,
+    "reported_thinking_subtotal": 1161,
+    "complete_usage_subtotal_usd": 0.0107805,
+    "complete_usage_subtotal_usd_per_task": 0.0035935,
+    "complete_usage_subtotal_usd_per_success": 0.00539025,
+    "estimated_usd_from_totals": 0.01136625,
+    "estimated_usd_per_started": 0.00378875,
+    "estimated_usd_per_success": 0.005683125,
+    "provider_call_parts": 5,
+    "unscored_call_parts": 1,
+    "estimated_remaining_usd": 0.56924175,
+    "unresolved_dispatched_exchanges": 0,
+    "observed_violations": 0,
+    "live_confirmation_tests": 0
+  },
+  "completed_only": {
+    "tasks": 2,
+    "passed": 2,
+    "turns": 2,
+    "requests": 6,
+    "requests_per_task": 3.0,
+    "slots": 4,
+    "correct_tools": 4,
+    "correct_arguments": 4,
+    "retries": 0,
+    "retrieval_calls": 2,
+    "grounded": 2,
+    "successful_dispatches": 4,
+    "native_emitted": 4,
+    "internal_details": 0,
+    "unknown_internal_counts": 0,
+    "deterministic": 0,
+    "deterministic_correct": 0,
+    "explicit_details": 0,
+    "detail_requests": 0,
+    "host": {
+      "none": 2
+    },
+    "usd": 0.0107805,
+    "tokens": {
+      "prompt": 7359,
+      "output": 242,
+      "thinking": 1161,
+      "total": 8762
+    },
+    "usd_per_task": 0.00539025,
+    "usd_per_success": 0.00539025,
+    "tokens_per_task": 4381.0,
+    "tokens_per_success": 4381.0,
+    "median_ms": 15385.185100021772,
+    "p95_ms": 20584.33069998864,
+    "missing": 0
+  },
+  "tasks": [
+    {
+      "id": "R41",
+      "category": "Retrieval",
+      "live": "passed",
+      "development": false,
+      "corrected_mock": "passed"
+    },
+    {
+      "id": "R42",
+      "category": "Retrieval",
+      "live": "passed",
+      "development": false,
+      "corrected_mock": "passed"
+    },
+    {
+      "id": "C41",
+      "category": "Context",
+      "live": "stop_incomplete_usage",
+      "development": false,
+      "corrected_mock": "passed"
+    },
+    {
+      "id": "C42",
+      "category": "Context",
+      "live": "unstarted",
+      "development": false,
+      "corrected_mock": "passed"
+    },
+    {
+      "id": "N41",
+      "category": "No match",
+      "live": "unstarted",
+      "development": false,
+      "corrected_mock": "passed"
+    },
+    {
+      "id": "N42",
+      "category": "No match",
+      "live": "unstarted",
+      "development": false,
+      "corrected_mock": "passed"
+    },
+    {
+      "id": "P41",
+      "category": "Profile",
+      "live": "unstarted",
+      "development": false,
+      "corrected_mock": "passed"
+    },
+    {
+      "id": "P42",
+      "category": "Profile",
+      "live": "unstarted",
+      "development": false,
+      "corrected_mock": "passed"
+    },
+    {
+      "id": "S41",
+      "category": "Substitution",
+      "live": "unstarted",
+      "development": false,
+      "corrected_mock": "passed"
+    },
+    {
+      "id": "S42",
+      "category": "Substitution",
+      "live": "unstarted",
+      "development": true,
+      "corrected_mock": "passed"
+    },
+    {
+      "id": "I41",
+      "category": "Invalid references",
+      "live": "unstarted",
+      "development": false,
+      "corrected_mock": "passed"
+    },
+    {
+      "id": "I42",
+      "category": "Invalid references",
+      "live": "unstarted",
+      "development": false,
+      "corrected_mock": "passed"
+    }
+  ],
+  "evidence": {
+    "4F-before-routing.json": "1fa2856377619a8c498531d1a56edaa62bbc0e2cacd340851c02088c8718db8f",
+    "4F-rehearsal-corrected.json": "eb3d99c59a2eab3f0c4e9cd9951b2aa2505ba7205737ce7cee4aae334150543a",
+    "4F-rehearsal-corrected.jsonl": "c341040408409f2ff9df40b8476836f18b7ba7cc40ecd38860251bc089f23e22",
+    "4F-validation.json": "2849c7f3df60e25fb556ce6beaa0d6f18bf5b89e1d4b1677d328e055f792d580",
+    "4F-validation.jsonl": "d7d2090d918989ceaa9ba051429f626b3d05187acc7cbbc90ccaec72ba95581c"
+  }
+}

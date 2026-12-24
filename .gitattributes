@@ -9,3 +9,12 @@
 /evaluation/continuation_policy.py text eol=lf
 /evaluation/integration_check.py text eol=lf
 /evaluation/reply_diagnostics.py text eol=lf
+/evaluation/reliability_holdout.json text eol=lf
+/evaluation/reliability_eval.py text eol=crlf
+/evaluation/RELIABILITY.md text eol=crlf
+# These existing inputs also use LF in the sealed Windows checkout.
+/app/context.py text eol=lf
+/app/substitutions.py text eol=lf
+/app/tools.py text eol=lf
+/evaluation/substitution_eval.py text eol=lf
+/data/substitutions.json text eol=lf

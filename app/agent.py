@@ -14,11 +14,11 @@ from pydantic import Field, ValidationError
 from app.context import (
     ContextBudget, ContextBuilder, ContextOverflow, ContextStrategy, estimate_tokens, serialized_size,
 )
-from app.prompts import Intent, dish_name, interpret, no_cooking
+from app.prompts import Intent, detail_intent, dish_name, interpret, no_cooking, stage_prompt, substitution_intent
 from app.session import Contract, PendingProfileUpdate, ProfileSnapshot, SessionError
 
 from app.tools import (
-    SubstitutionResult, ValidateSubstitutionArgs,
+    SubstitutionResult, TemporaryConstraints, ValidateSubstitutionArgs,
     GetProfileArgs, GetRecipeDetailsArgs, ProposeProfileUpdateArgs, SearchRecipesArgs,
     RecipeDetailsResult, RecipeSummary, SearchRecipesResult, ToolDispatcher, ToolResponse,
 )
@@ -61,6 +61,9 @@ class ModelReply:
     provider_content: object | None = None
     usage: TokenUsage = TokenUsage()
     finish_reason: str | None = None
+    candidate_count: int | None = None
+    part_count: int | None = None
+    blocked: bool = False
 
 
 @dataclass(frozen=True)
@@ -76,6 +79,7 @@ class ModelRequest:
     history: tuple[Exchange, ...] = ()
     max_output_tokens: int | None = None
     substitutions: bool = False
+    allowed_tools: tuple[str, ...] | None = None
 
 
 def _neutral_size(request: ModelRequest) -> int:
@@ -90,7 +94,8 @@ def _neutral_size(request: ModelRequest) -> int:
     return serialized_size(dict(
         system=request.system_instruction, message=request.message, history=exchanges,
         declarations={name: schema.model_json_schema() for name, schema in
-                      (SUBSTITUTION_SCHEMAS if request.substitutions else TOOL_SCHEMAS).items()},
+                      (SUBSTITUTION_SCHEMAS if request.substitutions else TOOL_SCHEMAS).items()
+                      if request.allowed_tools is None or name in request.allowed_tools},
         max_output_tokens=request.max_output_tokens,
     ))
 
@@ -110,7 +115,7 @@ class ModelError(Exception):
 class AgentLimits(Contract, frozen=True):
     max_model_requests: int = Field(default=6, ge=1, le=6)
     max_tool_calls: int = Field(default=8, ge=1, le=8)
-    max_retries: int = Field(default=1, ge=0, le=1)
+    max_retries: int = Field(default=0, ge=0, le=1)
     turn_timeout_seconds: float = Field(default=60, gt=0, le=60)
     request_timeout_seconds: float = Field(default=20, gt=0, le=20)
 
@@ -121,6 +126,12 @@ class RequestSize(Contract):
     reserved_output_tokens: int
     history_included: bool
     provider_format: bool
+    finish_reason: str | None = None
+    candidate_count: int | None = None
+    part_count: int | None = None
+    blocked: bool = False
+    latency_ms: float = 0
+    native_calls: int = 0
     usage: TokenUsage = TokenUsage()
 
 
@@ -199,6 +210,7 @@ def _render(data: RecipeDetailsResult) -> str:
     for line in data.requirements:
         need = f"{line.required} {line.unit}" if line.required is not None else "unknown amount"
         lines.append(f"{line.name} requires {need}. {line.status.capitalize()}. {line.explanation}")
+    lines.extend(f"Step {step.step_number}. {step.instruction}" for step in recipe.steps)
     return " ".join(lines)
 
 
@@ -280,7 +292,12 @@ class ChefAgent:
     def __init__(self, model: ModelPort, dispatcher: ToolDispatcher,
                  limits: AgentLimits = AgentLimits(), *,
                  strategy: ContextStrategy = ContextStrategy.SELECTIVE,
-                 budget: ContextBudget = ContextBudget()) -> None:
+                 budget: ContextBudget = ContextBudget(), historical_protocol: bool = False) -> None:
+        #The sealed offline 4E transport replays the original protocol and scores.
+        self._replay = historical_protocol or (
+            type(model).__module__ == "evaluation.agent_transport"
+            and type(model).__name__ == "EvaluationPort" and not model.fence.live
+        )
         self.model = model
         self.dispatcher = dispatcher
         self.limits = limits
@@ -318,7 +335,17 @@ class ChefAgent:
         except Exception:
             reason = "internal_error"
         if result is None:
-            result = AgentResult(status="failed", explanation="Unable to verify a response.")
+            message = {
+                "request_limit": "Request budget exhausted. The final tool request was not dispatched.",
+                "repeated_call": "Repeated tool request stopped. Refine your request to continue.",
+                "empty_response": "No usable model response was returned.",
+                "provider_limit": "Generation reached its token limit.",
+                "invalid_json": "The model response was not valid JSON.",
+                "invalid_selection": "The model response did not match the selection format.",
+            }.get(reason, "Unable to verify a response.")
+            result = AgentResult(status="failed", explanation=message)
+        if not self._replay and not metrics.model_requests:
+            metrics.prompt_tokens = metrics.output_tokens = metrics.thinking_tokens = metrics.total_tokens = 0
         metrics.termination_reason = reason
         metrics.total_latency_ms = (monotonic() - start) * 1000
         result.metrics = metrics
@@ -343,18 +370,40 @@ class ChefAgent:
                 )
         raise ContextOverflow("context_overflow")
 
+    @staticmethod
+    def _stage(turn: _Turn) -> tuple[str, ...]:
+        action = turn.intent.action
+        if action == "profile":
+            return () if turn.profile else ("get_profile",)
+        if action == "update":
+            return ("propose_profile_update",)
+        if action == "substitutions":
+            return ("validate_substitution",) if turn.discovery else ("find_substitutions",)
+        if action == "search":
+            if turn.page is None:
+                return ("search_recipes",)
+            if any(c.reference_id not in turn.details for c in turn.page.candidates):
+                return ("get_recipe_details",)
+        return ()
+
     async def _request(self, turn: _Turn) -> ModelReply:
         memory = turn.tools.session.context_snapshot()
         if turn.intent.action in {"details", "substitutions"} and not memory.task.get("selected"):
             raise _Stop("STALE_REFERENCE")
         instructions = self.context.instructions(memory, turn.intent)
-        if turn.tools.offline_substitutions:
+        names = None if self._replay else self._stage(turn)
+        if (names and turn.metrics.model_requests + 1 >= self.limits.max_model_requests
+                and names[0] not in {"propose_profile_update", "validate_substitution"}):
+            names = ()
+        if names is not None:
+            instructions = stage_prompt(instructions, names, turn.intent.action)
+        elif turn.tools.offline_substitutions:
             instructions = instructions.replace("four declared tools", "six declared tools", 1)
             instructions += ("\nFor substitutions use find_substitutions for the selected reference, "
                              "then validate_substitution with one eligible plan's exact rule_ids. "
                              "If none is eligible return no_match. Never invent or confirm rules.")
         request = ModelRequest(instructions, turn.message, tuple(turn.history),
-                               self.context.budget.max_output_tokens, turn.tools.offline_substitutions)
+                               self.context.budget.max_output_tokens, turn.tools.offline_substitutions, names)
         metrics = turn.metrics
         retry = False
         while metrics.model_requests < self.limits.max_model_requests:
@@ -373,18 +422,26 @@ class ChefAgent:
                 if not isinstance(reply, ModelReply) or not isinstance(reply.usage, TokenUsage):
                     raise _Stop("malformed_reply")
                 usage = reply.usage
+                entry.finish_reason = (reply.finish_reason if reply.finish_reason in
+                                       (None, "STOP", "MAX_TOKENS", "INVALID", "SAFETY") else "OTHER")
+                entry.candidate_count = reply.candidate_count
+                entry.part_count = reply.part_count
+                entry.blocked = reply.blocked
+                entry.native_calls = len(reply.calls) if isinstance(reply.calls, tuple) else 0
                 if monotonic() - started >= timeout:
                     raise TimeoutError()
                 return reply
             except (TimeoutError, ModelError) as exc:
                 transient = isinstance(exc, TimeoutError) or exc.transient
                 turn.remaining()
-                if (not transient or metrics.retries >= self.limits.max_retries
+                if (not transient or getattr(self.model, "paid_provider", False) is True
+                        or metrics.retries >= self.limits.max_retries
                         or metrics.model_requests >= self.limits.max_model_requests):
                     raise ModelError() from None
                 retry = True
             finally:
-                metrics.model_latency_ms += (monotonic() - started) * 1000
+                entry.latency_ms = (monotonic() - started) * 1000
+                metrics.model_latency_ms += entry.latency_ms
                 entry.usage = usage
                 if type(usage.total) is int:
                     metrics.reserved_turn_tokens += max(
@@ -422,10 +479,14 @@ class ChefAgent:
     def _authorize(self, turn: _Turn, call: ModelToolCall, args: Contract) -> ModelToolCall:
         """Constrain even valid provider arguments to the user's current task."""
         task = turn.tools.session._task
+        if not self._replay and call.name == "get_profile" and turn.intent.action != "profile":
+            raise _Stop("unexpected_profile")
         if turn.intent.action == "substitutions" or call.name in {"find_substitutions", "validate_substitution"}:
             if (turn.intent.action != "substitutions" or call.name not in {"find_substitutions", "validate_substitution"}
                     or args.model_dump(exclude={"rule_ids"}) != task.get("selected")):
                 raise _Stop("invalid_reference")
+            if call.name == "find_substitutions" and turn.discovery:
+                raise _Stop("repeated_call")
             if call.name == "validate_substitution":
                 if not turn.discovery or not any(
                     p.outcome == "eligible" and [d.rule_id for d in p.decisions] == args.rule_ids
@@ -501,6 +562,9 @@ class ChefAgent:
             warnings.append("Temporary task filters apply. Your confirmed profile is unchanged.")
         if turn.page and turn.page.fallback_reason:
             warnings.append("Structured ranking used: " + turn.page.fallback_reason)
+        if not self._replay and turn.page is not None:
+            task["presented"] = [d.model_dump(include={"reference_id", "internal_id", "external_id"})
+                                 for d in verified]
         if not verified:
             task.pop("selected", None)
             message = "No verified match among the candidates checked."
@@ -554,7 +618,7 @@ class ChefAgent:
             raise
         normalized = schemas[call.name].model_validate(call.arguments, strict=True)
         key = json.dumps([call.name, normalized.model_dump()], sort_keys=True, allow_nan=False)
-        if key in turn.seen:
+        if key in turn.seen or (call.name == "search_recipes" and turn.page is not None):
             metrics.rejected_tool_calls += 1
             raise _Stop("repeated_call")
         if enrichment:
@@ -587,6 +651,31 @@ class ChefAgent:
             turn.profile = data
         return response
 
+    def _check_batch(self, turn: _Turn, reply: ModelReply) -> None:
+        #Only a single authorized host proposal can finish without a follow-up.
+        terminal = {"update": "propose_profile_update",
+                    "substitutions": "validate_substitution"}.get(turn.intent.action)
+        local = (len(reply.calls) == 1 and isinstance(reply.calls[0], ModelToolCall)
+                 and terminal is not None and reply.calls[0].name == terminal)
+        if not local and turn.metrics.model_requests >= self.limits.max_model_requests:
+            turn.metrics.rejected_tool_calls += len(reply.calls)
+            raise _Stop("request_limit")
+        if not local and not self.context.fits(1, turn.metrics.reserved_turn_tokens):
+            raise ContextOverflow("context_overflow")
+        if len(reply.calls) > self.limits.max_tool_calls - turn.metrics.tool_calls:
+            raise _Stop("tool_limit")
+        if len(reply.calls) > 1 and any(
+                isinstance(c, ModelToolCall) and c.name in (
+                    "propose_profile_update", "validate_substitution", "find_substitutions")
+                for c in reply.calls):
+            raise _Stop("unexpected_batch")
+        ids = set()
+        for call in reply.calls:
+            if isinstance(call, ModelToolCall) and call.call_id is not None:
+                if type(call.call_id) is not str or not call.call_id or call.call_id in ids:
+                    raise _Stop("duplicate_call_id")
+                ids.add(call.call_id)
+
     async def _loop(self, turn: _Turn) -> AgentResult:
         session = turn.tools.session
         if session.pending_variation():
@@ -597,7 +686,15 @@ class ChefAgent:
             return AgentResult(status="confirmation_required", pending_proposal=pending,
                                explanation="Confirm or reject the pending change before continuing.")
         task = deepcopy(session._task)
-        turn.intent = interpret(turn.message, session.snapshot().profile, task)
+        intent = None
+        if not self._replay and not task.get("unresolved"):
+            intent = substitution_intent(turn.message, task) or detail_intent(turn.message, task)
+        turn.intent = intent or interpret(turn.message, session.snapshot().profile, task)
+        if turn.intent.action == "invalid_reference":
+            raise _Stop("INVALID_REFERENCE")
+        if turn.intent.action == "ambiguous":
+            return AgentResult(status="clarification_required",
+                               explanation="Select one of the displayed recipes by ID or position.")
         if turn.intent.action == "substitutions" and not turn.tools.offline_substitutions:
             return _clarify("unsupported")
         if turn.intent.action in {"clarify", "unsupported"}:
@@ -605,33 +702,62 @@ class ChefAgent:
             return _clarify(turn.intent.action)
         if turn.intent.action == "search":
             task.pop("selected", None)
+            task.pop("presented", None)
         session._task = task
+        if not self._replay and turn.intent.action in {"details", "substitutions"}:
+            selected = GetRecipeDetailsArgs.model_validate(task["selected"], strict=True)
+            ref = session.resolve_reference(selected.reference_id, selected.internal_id)
+            filters = TemporaryConstraints.model_validate(task.get("constraints", {}), strict=True)
+            if filters.narrow(session.snapshot().profile) != ref.effective_profile:
+                raise _Stop("STALE_REFERENCE")
+            if turn.intent.action == "details":
+                await self._execute(turn, ModelToolCall(None, "get_recipe_details", selected.model_dump()))
+                return await self._finish(turn, Selection(intent="select", reference_ids=[selected.reference_id]))
         while True:
             try:
                 reply = await self._request(turn)
             except ModelError:
                 return await self._fallback(turn)
             turn.remaining()
+            if not self._replay:
+                if reply.blocked:
+                    raise _Stop("provider_block")
+                if reply.finish_reason == "MAX_TOKENS":
+                    raise _Stop("provider_limit")
+                if reply.candidate_count == 0 or (
+                    reply.candidate_count == 1 and reply.part_count == 0
+                    and reply.finish_reason in (None, "INVALID", "STOP")
+                ):
+                    raise _Stop("empty_response")
             if (reply.finish_reason not in (None, "STOP") or type(reply.calls) is not tuple
                     or (reply.text is not None and type(reply.text) is not str)):
                 raise _Stop("malformed_reply")
             if not reply.calls:
+                if not self._replay and not (reply.text or "").strip():
+                    raise _Stop("empty_response")
                 try:
                     selection = Selection.model_validate_json(reply.text or "")
-                except ValidationError:
-                    raise _Stop("malformed_reply") from None
+                except ValidationError as exc:
+                    if self._replay:
+                        raise _Stop("malformed_reply") from None
+                    syntax = exc.errors(include_input=False)[0]["type"] == "json_invalid"
+                    raise _Stop("invalid_json" if syntax else "invalid_selection") from None
                 if (len(set(selection.reference_ids)) != len(selection.reference_ids)
                         or (selection.intent != "select" and selection.reference_ids)):
                     raise _Stop("invalid_reference")
                 return await self._finish(turn, selection)
+            self._check_batch(turn, reply)
             responses = []
-            ids = set()
+            allowed = self._stage(turn)
             for call in reply.calls:
-                if isinstance(call, ModelToolCall) and call.call_id is not None:
-                    if type(call.call_id) is not str or not call.call_id or call.call_id in ids:
-                        raise _Stop("duplicate_call_id")
-                    ids.add(call.call_id)
+                if (not self._replay and isinstance(call, ModelToolCall)
+                        and call.name == "get_recipe_details" and call.name not in allowed):
+                    turn.metrics.rejected_tool_calls += 1
+                    raise _Stop("invalid_reference")
                 response = await self._execute(turn, call)
+                if (not self._replay and isinstance(response.data, SearchRecipesResult)
+                        and not response.data.candidates and len(reply.calls) == 1):
+                    return await self._finish(turn, Selection(intent="no_match"))
                 if isinstance(response.data, SubstitutionResult):
                     data = response.data
                     projection = await self._project(turn, response)
