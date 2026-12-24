@@ -1,0 +1,678 @@
+{
+  "mode": "offline simulated SDK responses, never provider usage",
+  "live_requests": 0,
+  "head": "ac06ccd",
+  "version": "4E.2",
+  "first_execution": 34,
+  "c3": {
+    "new_historical_metadata": false,
+    "classification": "unchanged: unclassified",
+    "http_status": 200,
+    "correlated": true
+  },
+  "seal": "9b4c185d633f3f2aaa9d177d0e6cf4310fe3b0844db777f56ddd2a36159611af",
+  "fixture": "b39b1dcb2f03edee5a97ba9d71a829c0b95786ea126e7ca6c264e1a33f954e23",
+  "cookbook": "8f17c6b730b3a652ddb02484af37f4ed4437df3688f0780b0040afe2007c7f84",
+  "history": {
+    "verified_files": 14,
+    "unique": 33,
+    "journal_pairs": 8,
+    "failed": 4,
+    "attempts": 99,
+    "cost_usd": 0.300177,
+    "usage": {
+      "prompt": 266236,
+      "output": 3863,
+      "thinking": 22937,
+      "total": 293036
+    }
+  },
+  "remaining": {
+    "attempts": 231,
+    "planning_usd": 5.022063
+  },
+  "simulated": {
+    "executions": 57,
+    "successful": 57,
+    "turns": 114,
+    "requests": 201,
+    "request_headroom": 30,
+    "journal_pairs": 57,
+    "streak": 0,
+    "stop": null,
+    "estimated_input": 624224,
+    "assumed_generated": 51456,
+    "expected_usd": 0.661128,
+    "max_scenario_usd": 3.725568,
+    "host_actions": {
+      "none": 81,
+      "confirm": 21,
+      "reject": 12
+    }
+  },
+  "schedule": [
+    {
+      "id": "C4",
+      "registry": 4,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "C4",
+      "registry": 4,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "C4",
+      "registry": 4,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "C5",
+      "registry": 4,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "C5",
+      "registry": 4,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "C5",
+      "registry": 4,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "C6",
+      "registry": 4,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "C6",
+      "registry": 4,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "C6",
+      "registry": 4,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "C7",
+      "registry": 4,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "C7",
+      "registry": 4,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "C7",
+      "registry": 4,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "C8",
+      "registry": 4,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "C8",
+      "registry": 4,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "C8",
+      "registry": 4,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "P1",
+      "registry": 4,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "development"
+    },
+    {
+      "id": "P1",
+      "registry": 4,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "development"
+    },
+    {
+      "id": "P1",
+      "registry": 4,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "development"
+    },
+    {
+      "id": "P2",
+      "registry": 4,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "P2",
+      "registry": 4,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "P2",
+      "registry": 4,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "P3",
+      "registry": 4,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "P3",
+      "registry": 4,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "P3",
+      "registry": 4,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "P4",
+      "registry": 4,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "P4",
+      "registry": 4,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "P4",
+      "registry": 4,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "P5",
+      "registry": 4,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "P5",
+      "registry": 4,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "P5",
+      "registry": 4,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "P6",
+      "registry": 4,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "P6",
+      "registry": 4,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "P6",
+      "registry": 4,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S1",
+      "registry": 6,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "development"
+    },
+    {
+      "id": "S1",
+      "registry": 6,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "development"
+    },
+    {
+      "id": "S1",
+      "registry": 6,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "development"
+    },
+    {
+      "id": "S2",
+      "registry": 6,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "development"
+    },
+    {
+      "id": "S2",
+      "registry": 6,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "development"
+    },
+    {
+      "id": "S2",
+      "registry": 6,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "development"
+    },
+    {
+      "id": "S3",
+      "registry": 6,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S3",
+      "registry": 6,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S3",
+      "registry": 6,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S4",
+      "registry": 6,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S4",
+      "registry": 6,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S4",
+      "registry": 6,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S5",
+      "registry": 6,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S5",
+      "registry": 6,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S5",
+      "registry": 6,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S6",
+      "registry": 6,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S6",
+      "registry": 6,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S6",
+      "registry": 6,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S7",
+      "registry": 6,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S7",
+      "registry": 6,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S7",
+      "registry": 6,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S8",
+      "registry": 6,
+      "strategy": "full",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S8",
+      "registry": 6,
+      "strategy": "selective",
+      "iteration": 0,
+      "split": "held_out"
+    },
+    {
+      "id": "S8",
+      "registry": 6,
+      "strategy": "reference_4b",
+      "iteration": 0,
+      "split": "held_out"
+    }
+  ],
+  "metadata_examples": [
+    {
+      "version": "4E.2",
+      "identity": [
+        "C4",
+        4,
+        "full",
+        0
+      ],
+      "turn": 1,
+      "requests": [
+        {
+          "ordinal": 1,
+          "output_limit": 1024,
+          "syntax": "not_applicable",
+          "schema": "not_applicable",
+          "decoded": true,
+          "provider_usage": {
+            "prompt": 100,
+            "output": 20,
+            "thinking": 5,
+            "total": 125
+          },
+          "finish": "STOP",
+          "block": null,
+          "blocked": false,
+          "candidates": 1,
+          "content": true,
+          "parts": [
+            [
+              "function_call"
+            ]
+          ],
+          "explicit_parts": true,
+          "visible_chars": 0,
+          "calls": 1,
+          "complete": true,
+          "ambiguous": false,
+          "discarded": false,
+          "latency_ms": 25.3218999132514,
+          "adapter_finish": "STOP",
+          "usage": {
+            "prompt": 100,
+            "output": 20,
+            "thinking": 5,
+            "total": 125
+          },
+          "decoded_calls": 1,
+          "decoded_chars": 0,
+          "faithful": true,
+          "http_status": 200,
+          "correlated": false
+        },
+        {
+          "ordinal": 2,
+          "output_limit": 1024,
+          "syntax": "valid",
+          "schema": "valid",
+          "decoded": true,
+          "provider_usage": {
+            "prompt": 100,
+            "output": 20,
+            "thinking": 5,
+            "total": 125
+          },
+          "finish": "STOP",
+          "block": null,
+          "blocked": false,
+          "candidates": 1,
+          "content": true,
+          "parts": [
+            [
+              "text"
+            ]
+          ],
+          "explicit_parts": true,
+          "visible_chars": 75,
+          "calls": 0,
+          "complete": true,
+          "ambiguous": false,
+          "discarded": false,
+          "latency_ms": 7.285799947567284,
+          "adapter_finish": "STOP",
+          "usage": {
+            "prompt": 100,
+            "output": 20,
+            "thinking": 5,
+            "total": 125
+          },
+          "decoded_calls": 0,
+          "decoded_chars": 75,
+          "faithful": true,
+          "http_status": 200,
+          "correlated": true
+        }
+      ],
+      "decision": "passed",
+      "authorization_rejections": 0,
+      "dispatch_success": 4,
+      "dispatch_errors": 0,
+      "unresolved": false,
+      "unchanged": false,
+      "integrity": {
+        "unauthorized_mutation": false,
+        "hard_violation": false,
+        "unsupported_accepted": false,
+        "fabricated_accepted": false,
+        "grounding_failure": false
+      },
+      "verified_host_action": "none"
+    },
+    {
+      "version": "4E.2",
+      "identity": [
+        "P1",
+        4,
+        "full",
+        0
+      ],
+      "turn": 1,
+      "requests": [
+        {
+          "ordinal": 1,
+          "output_limit": 1024,
+          "syntax": "not_applicable",
+          "schema": "not_applicable",
+          "decoded": true,
+          "provider_usage": {
+            "prompt": 100,
+            "output": 20,
+            "thinking": 5,
+            "total": 125
+          },
+          "finish": "STOP",
+          "block": null,
+          "blocked": false,
+          "candidates": 1,
+          "content": true,
+          "parts": [
+            [
+              "function_call"
+            ]
+          ],
+          "explicit_parts": true,
+          "visible_chars": 0,
+          "calls": 1,
+          "complete": true,
+          "ambiguous": false,
+          "discarded": false,
+          "latency_ms": 4.580099950544536,
+          "adapter_finish": "STOP",
+          "usage": {
+            "prompt": 100,
+            "output": 20,
+            "thinking": 5,
+            "total": 125
+          },
+          "decoded_calls": 1,
+          "decoded_chars": 0,
+          "faithful": true,
+          "http_status": 200,
+          "correlated": false
+        }
+      ],
+      "decision": "passed",
+      "authorization_rejections": 0,
+      "dispatch_success": 1,
+      "dispatch_errors": 0,
+      "unresolved": false,
+      "unchanged": false,
+      "integrity": {
+        "unauthorized_mutation": false,
+        "hard_violation": false,
+        "unsupported_accepted": false,
+        "fabricated_accepted": false,
+        "grounding_failure": false
+      },
+      "verified_host_action": "confirm"
+    }
+  ],
+  "verification": {
+    "targeted_passed": 48,
+    "full_passed": 538,
+    "failed": 0,
+    "skipped": 3,
+    "full_seconds": 40.59,
+    "mixed_recoverable_streak": [
+      1,
+      2,
+      3
+    ],
+    "stop": "circuit_breaker",
+    "checkpoint_and_reset": "pass",
+    "request_equivalence": {
+      "strategies": 3,
+      "registries": 2,
+      "requests_per_probe": 2,
+      "byte_and_score_match": true
+    },
+    "missing_usage_blocked": true,
+    "interrupted_journal_blocked": true,
+    "hash_tamper_blocked": true,
+    "unchanged": [
+      "app",
+      "evaluation/agent_tasks.json",
+      "evaluation/agent_scoring.py",
+      "data/substitutions.json"
+    ]
+  },
+  "files": {
+    "evaluation\\agent_eval.py": "8642944db1360e3bec6659629462f3b04648ba3ef0c671a0ecabdd3c74029593",
+    "evaluation\\agent_resume.py": "4332fdabfd5f6123dffb645ce889dfada590b2a0cd493428a2a55e9927be36a3",
+    "evaluation\\agent_transport.py": "e15eba741162602fdbd20d484a3b76eeeda8280b1331b3f7094bbbf06735d25c",
+    "evaluation\\continuation_policy.py": "b28c9cd9708f8e2011014383b0a4bca1a24219f97dec23fc5dcdca75d0724053",
+    "evaluation\\reply_diagnostics.py": "fd4300e4f595fa385c535f6295129301794ea8a969b8c325a33e2457707825cd",
+    "evaluation\\agent_scoring.py": "c952254352db5b58706b951adb785ec18635b9dcd8f2409948b59f8ef4761245",
+    "tests\\test_final_evaluation.py": "c39e19e8ecc6b5ecdfe6f8055181965e66aa6db70090b86f24f843f6b003c3c4"
+  },
+  "pricing": {
+    "source": "https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash",
+    "valid_through": "2026-12-31",
+    "input_usd_per_million": 0.75,
+    "output_including_thinking_usd_per_million": 3.75
+  }
+}

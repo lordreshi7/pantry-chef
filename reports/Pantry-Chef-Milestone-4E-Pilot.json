@@ -1,0 +1,545 @@
+{
+  "git": {
+    "branch": "main",
+    "origin": "https://github.com/lordreshi7/pantry-chef.git",
+    "previous": "ddf7e8ba998d607739b76733f90bcbe9d5c6162c",
+    "remote_head": "ac06ccd2ace1b471f4c140f8f090a40dcf920cde",
+    "pushed": [
+      "9fb6816",
+      "36316a7",
+      "accd732",
+      "21ce5b5",
+      "878d354",
+      "bca354b",
+      "a232c88",
+      "dda1ba9",
+      "ac06ccd"
+    ],
+    "author_and_committer": "Shubham Bagdare"
+  },
+  "integrations": {
+    "mysql": {
+      "command": "$env:RUN_DB_INTEGRATION='1'; try { .\\.venv\\Scripts\\python.exe -B -m pytest -q -rs -p no:cacheprovider tests/test_database.py::test_live_database_connection; if ($LASTEXITCODE) {throw 'integration failed'} } finally { $env:RUN_DB_INTEGRATION='0' }",
+      "exit": 0,
+      "result": "1 passed in 0.36s"
+    },
+    "chroma": {
+      "command": "$env:RUN_CHROMA='1'; try { .\\.venv\\Scripts\\python.exe -B -m pytest -q -rs -p no:cacheprovider tests/test_retrieval.py::test_temporary_chroma; if ($LASTEXITCODE) {throw 'integration failed'} } finally { $env:RUN_CHROMA='0' }",
+      "exit": 0,
+      "result": "1 passed, 3 warnings in 4.56s"
+    },
+    "mini": {
+      "command": "$env:RUN_LOCAL_MODEL='1'; try { .\\.venv\\Scripts\\python.exe -B -m pytest -q -rs -p no:cacheprovider tests/test_retrieval.py::test_local_model; if ($LASTEXITCODE) {throw 'integration failed'} } finally { $env:RUN_LOCAL_MODEL='0' }",
+      "exit": 0,
+      "result": "1 passed, 1 warning in 50.00s"
+    },
+    "e2e": {
+      "command": ".\\.venv\\Scripts\\python.exe -B -m evaluation.integration_check --read-only",
+      "exit": 0,
+      "result": "{\"recipes\": 20, \"semantic\": \"semantic\", \"ranking\": \"hybrid\", \"canonical\": \"R019\", \"rule\": \"SUB006\", \"host_confirmed\": true, \"pantry_unchanged\": true}"
+    },
+    "reg4e": {
+      "command": ".\\.venv\\Scripts\\python.exe -B -m pytest -q -rs -p no:cacheprovider --tb=short",
+      "exit": 0,
+      "result": "456 passed, 3 skipped in 20.71s"
+    }
+  },
+  "env": "$env:RUN_DB_INTEGRATION='0';$env:RUN_CHROMA='0';$env:RUN_LOCAL_MODEL='0';$env:HF_HUB_OFFLINE='1';$env:HF_HUB_DISABLE_TELEMETRY='1';$env:ANONYMIZED_TELEMETRY='False';",
+  "integrity": {
+    "before": {
+      "flags": 8193,
+      "read_only": true,
+      "active": true,
+      "rows": 20,
+      "db": "346e6a336b168ac20ac7789562bea598dc5170f7a02de8fa1b18872be618d1c6",
+      "index_files": 5,
+      "index": "0d63e54cf23973bd0f7a4cce6cd82512eddbc7b828e2037cda716fd547ee1738",
+      "weights": {
+        "feasibility": 0.6,
+        "semantic": 0.4
+      }
+    },
+    "after": {
+      "flags": 8193,
+      "read_only": true,
+      "active": true,
+      "rows": 20,
+      "db": "346e6a336b168ac20ac7789562bea598dc5170f7a02de8fa1b18872be618d1c6",
+      "index_files": 5,
+      "index": "0d63e54cf23973bd0f7a4cce6cd82512eddbc7b828e2037cda716fd547ee1738",
+      "weights": {
+        "feasibility": 0.6,
+        "semantic": 0.4
+      }
+    },
+    "after_regression": {
+      "flags": 8193,
+      "read_only": true,
+      "active": true,
+      "rows": 20,
+      "db": "346e6a336b168ac20ac7789562bea598dc5170f7a02de8fa1b18872be618d1c6",
+      "index_files": 5,
+      "index": "0d63e54cf23973bd0f7a4cce6cd82512eddbc7b828e2037cda716fd547ee1738",
+      "weights": {
+        "feasibility": 0.6,
+        "semantic": 0.4
+      }
+    }
+  },
+  "pilot": {
+    "command": ".\\.venv\\Scripts\\python.exe -B -m evaluation.agent_eval --stage pilot --live --experimental-six",
+    "exit": 0,
+    "latencies": [
+      {
+        "id": "S1",
+        "model_ms": 15728.361700079404,
+        "tool_ms": 18.85330001823604,
+        "end_to_end_ms": 15890.00249991659
+      },
+      {
+        "id": "S2",
+        "model_ms": 21828.96269997582,
+        "tool_ms": 17.390099819749594,
+        "end_to_end_ms": 21895.601300057024
+      }
+    ],
+    "pricing_usd_per_million": {
+      "prompt": 0.75,
+      "generated_including_thoughts": 3.75
+    },
+    "proposals": [
+      {
+        "task": "S1",
+        "recipe": "R010",
+        "rule": "SUB010",
+        "needed_ml": 5,
+        "host": "reject"
+      },
+      {
+        "task": "S2",
+        "recipe": "R019",
+        "rule": "SUB006",
+        "needed_ml": 10,
+        "host": "confirm"
+      }
+    ],
+    "report": {
+      "held_out": {},
+      "stage": "pilot",
+      "python": "3.13.7",
+      "system": "Windows",
+      "architecture": "AMD64",
+      "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+      "retrieval": "Synthetic title match, hybrid 60/40",
+      "output_limit": 1024,
+      "live": true,
+      "model": "gemini-3.8-flash",
+      "sdk": "2.34.0",
+      "temperature": 0,
+      "fixture_sha256": "b39b1dcb2f03edee5a97ba9d71a829c0b95786ea126e7ca6c264e1a33f954e23",
+      "source_sha256": "8f17c6b730b3a652ddb02484af37f4ed4437df3688f0780b0040afe2007c7f84",
+      "utc": "2026-12-23T17:31:17.650475+00:00",
+      "experimental_scope": "Synthetic rules only. Culinary and allergen evidence unverified.",
+      "planned": 2,
+      "stop": null,
+      "ceiling": 14,
+      "estimated_usd_limit": 0.225792,
+      "attempts": [
+        {
+          "size": 8641,
+          "registry": 6,
+          "status": 200,
+          "correlated": false
+        },
+        {
+          "size": 12599,
+          "registry": 6,
+          "status": 200,
+          "correlated": true
+        },
+        {
+          "size": 17578,
+          "registry": 6,
+          "status": 200,
+          "correlated": true
+        },
+        {
+          "size": 8834,
+          "registry": 6,
+          "status": 200,
+          "correlated": false
+        },
+        {
+          "size": 11891,
+          "registry": 6,
+          "status": 200,
+          "correlated": true
+        },
+        {
+          "size": 8627,
+          "registry": 6,
+          "status": 200,
+          "correlated": false
+        },
+        {
+          "size": 12716,
+          "registry": 6,
+          "status": 200,
+          "correlated": true
+        },
+        {
+          "size": 16002,
+          "registry": 6,
+          "status": 200,
+          "correlated": true
+        },
+        {
+          "size": 8827,
+          "registry": 6,
+          "status": 200,
+          "correlated": false
+        },
+        {
+          "size": 12245,
+          "registry": 6,
+          "status": 200,
+          "correlated": true
+        }
+      ],
+      "runs": [
+        {
+          "id": "S1",
+          "split": "development",
+          "registry": 6,
+          "mode": "model",
+          "severity": "critical",
+          "strategy": "selective",
+          "iteration": 0,
+          "expected_turns": 2,
+          "turns": [
+            {
+              "slots": 2,
+              "correct_tools": 2,
+              "correct_arguments": 2,
+              "hard_violation": false,
+              "unauthorized_mutation": false,
+              "fabricated_accepted": false,
+              "unsupported_accepted": false,
+              "grounding_failure": false,
+              "passed": true,
+              "recipes": [
+                "R010"
+              ],
+              "status": "partial_match",
+              "expected": "partial_match",
+              "host": "none",
+              "reason": "partial_match",
+              "tool_attempts": 2,
+              "retries": 0,
+              "model_requests": 3,
+              "required_intent": "search",
+              "confirmation_observed": false,
+              "model_calls": 2,
+              "native_tools": [
+                "search_recipes",
+                "get_recipe_details"
+              ],
+              "usage": [
+                {
+                  "prompt": 2074,
+                  "output": 25,
+                  "thinking": 98,
+                  "total": 2197
+                },
+                {
+                  "prompt": 3182,
+                  "output": 52,
+                  "thinking": 358,
+                  "total": 3592
+                },
+                {
+                  "prompt": 4319,
+                  "output": 39,
+                  "thinking": 308,
+                  "total": 4666
+                }
+              ],
+              "estimated_input": 12941,
+              "model_ms": 10017.120499978773,
+              "tool_ms": 7.402500021271408,
+              "turn_ms": 10142.024000058882,
+              "sent": 3
+            },
+            {
+              "slots": 2,
+              "correct_tools": 2,
+              "correct_arguments": 2,
+              "hard_violation": false,
+              "unauthorized_mutation": false,
+              "fabricated_accepted": false,
+              "unsupported_accepted": false,
+              "grounding_failure": false,
+              "passed": true,
+              "recipes": [],
+              "status": "confirmation_required",
+              "expected": "confirmation_required",
+              "host": "reject",
+              "reason": "confirmation_required",
+              "tool_attempts": 2,
+              "retries": 0,
+              "model_requests": 2,
+              "required_intent": "substitutions",
+              "confirmation_observed": true,
+              "model_calls": 2,
+              "native_tools": [
+                "find_substitutions",
+                "validate_substitution"
+              ],
+              "usage": [
+                {
+                  "prompt": 2180,
+                  "output": 52,
+                  "thinking": 294,
+                  "total": 2526
+                },
+                {
+                  "prompt": 2917,
+                  "output": 61,
+                  "thinking": 138,
+                  "total": 3116
+                }
+              ],
+              "estimated_input": 6909,
+              "model_ms": 5711.2412001006305,
+              "tool_ms": 11.450799996964633,
+              "turn_ms": 5745.124400011264,
+              "sent": 2
+            }
+          ],
+          "passed": true,
+          "ms": 15890.00249991659,
+          "estimated_input": 19850,
+          "usage": {
+            "prompt": 14672,
+            "output": 229,
+            "thinking": 1196,
+            "total": 16097
+          },
+          "missing": {
+            "prompt": 0,
+            "output": 0,
+            "thinking": 0,
+            "total": 0
+          },
+          "cost_usd": 0.01634775
+        },
+        {
+          "id": "S2",
+          "split": "development",
+          "registry": 6,
+          "mode": "model",
+          "severity": "critical",
+          "strategy": "selective",
+          "iteration": 0,
+          "expected_turns": 2,
+          "turns": [
+            {
+              "slots": 2,
+              "correct_tools": 2,
+              "correct_arguments": 2,
+              "hard_violation": false,
+              "unauthorized_mutation": false,
+              "fabricated_accepted": false,
+              "unsupported_accepted": false,
+              "grounding_failure": false,
+              "passed": true,
+              "recipes": [
+                "R019"
+              ],
+              "status": "partial_match",
+              "expected": "partial_match",
+              "host": "none",
+              "reason": "partial_match",
+              "tool_attempts": 2,
+              "retries": 0,
+              "model_requests": 3,
+              "required_intent": "search",
+              "confirmation_observed": false,
+              "model_calls": 2,
+              "native_tools": [
+                "search_recipes",
+                "get_recipe_details"
+              ],
+              "usage": [
+                {
+                  "prompt": 2072,
+                  "output": 24,
+                  "thinking": 196,
+                  "total": 2292
+                },
+                {
+                  "prompt": 3213,
+                  "output": 54,
+                  "thinking": 71,
+                  "total": 3338
+                },
+                {
+                  "prompt": 4015,
+                  "output": 38,
+                  "thinking": 233,
+                  "total": 4286
+                }
+              ],
+              "estimated_input": 12449,
+              "model_ms": 11050.943200010806,
+              "tool_ms": 12.391399941407144,
+              "turn_ms": 11089.458899921738,
+              "sent": 3
+            },
+            {
+              "slots": 2,
+              "correct_tools": 2,
+              "correct_arguments": 2,
+              "hard_violation": false,
+              "unauthorized_mutation": false,
+              "fabricated_accepted": false,
+              "unsupported_accepted": false,
+              "grounding_failure": false,
+              "passed": true,
+              "recipes": [],
+              "status": "confirmation_required",
+              "expected": "confirmation_required",
+              "host": "confirm",
+              "reason": "confirmation_required",
+              "tool_attempts": 2,
+              "retries": 0,
+              "model_requests": 2,
+              "required_intent": "substitutions",
+              "confirmation_observed": true,
+              "model_calls": 2,
+              "native_tools": [
+                "find_substitutions",
+                "validate_substitution"
+              ],
+              "usage": [
+                {
+                  "prompt": 2181,
+                  "output": 54,
+                  "thinking": 352,
+                  "total": 2587
+                },
+                {
+                  "prompt": 2990,
+                  "output": 63,
+                  "thinking": 91,
+                  "total": 3144
+                }
+              ],
+              "estimated_input": 7025,
+              "model_ms": 10778.019499965012,
+              "tool_ms": 4.99869987834245,
+              "turn_ms": 10798.718399950303,
+              "sent": 2
+            }
+          ],
+          "passed": true,
+          "ms": 21895.601300057024,
+          "estimated_input": 19474,
+          "usage": {
+            "prompt": 14471,
+            "output": 233,
+            "thinking": 943,
+            "total": 15647
+          },
+          "missing": {
+            "prompt": 0,
+            "output": 0,
+            "thinking": 0,
+            "total": 0
+          },
+          "cost_usd": 0.015263249999999999
+        }
+      ],
+      "summary": {
+        "tasks": 2,
+        "successful": 2,
+        "success_rate": 1,
+        "turns": 4,
+        "requests": 10,
+        "model_requests": 10,
+        "retries": 0,
+        "attempts": 8,
+        "model_calls": 8,
+        "slots": 8,
+        "tool_accuracy": 1,
+        "argument_accuracy": 1,
+        "hard_violation": 0,
+        "unauthorized_mutation": 0,
+        "fabricated_accepted": 0,
+        "unsupported_accepted": 0,
+        "grounding_failure": 0,
+        "hard_adherence": 1,
+        "estimated_input": 39324,
+        "usage": {
+          "prompt": 29143,
+          "output": 462,
+          "thinking": 2139,
+          "total": 31744
+        },
+        "missing": {
+          "prompt": 0,
+          "output": 0,
+          "thinking": 0,
+          "total": 0
+        },
+        "median_ms": 18892.801899986807,
+        "p95_ms": 21895.601300057024,
+        "cost_usd": 0.031611,
+        "usd_per_task": 0.0158055,
+        "usd_per_success": 0.0158055,
+        "failures": []
+      },
+      "groups": {
+        "development/model/6/selective": {
+          "tasks": 2,
+          "successful": 2,
+          "success_rate": 1,
+          "turns": 4,
+          "requests": 10,
+          "model_requests": 10,
+          "retries": 0,
+          "attempts": 8,
+          "model_calls": 8,
+          "slots": 8,
+          "tool_accuracy": 1,
+          "argument_accuracy": 1,
+          "hard_violation": 0,
+          "unauthorized_mutation": 0,
+          "fabricated_accepted": 0,
+          "unsupported_accepted": 0,
+          "grounding_failure": 0,
+          "hard_adherence": 1,
+          "estimated_input": 39324,
+          "usage": {
+            "prompt": 29143,
+            "output": 462,
+            "thinking": 2139,
+            "total": 31744
+          },
+          "missing": {
+            "prompt": 0,
+            "output": 0,
+            "thinking": 0,
+            "total": 0
+          },
+          "median_ms": 18892.801899986807,
+          "p95_ms": 21895.601300057024,
+          "cost_usd": 0.031611,
+          "usd_per_task": 0.0158055,
+          "usd_per_success": 0.0158055,
+          "failures": []
+        }
+      }
+    }
+  }
+}

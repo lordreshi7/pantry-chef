@@ -1,0 +1,172 @@
+{
+  "head": "ac06ccd",
+  "hashes": {
+    "4E-combined.json": "c3b5dc5b1bfb50826edd2e8de925bc7b7867b7e79c58f282704ce1dd1fa4f89a",
+    "4E-consolidated-summary.json": "7a55fd73f7fe74b0a2e81755fbec670ec89de6ffe20e4f716c893ce128d20c20",
+    "4E-continuation.json": "d2f40bf9989363b4ee88aa3167d7c7ca168b2e8d676d6d061cf30c5292adbaf9",
+    "4E-continuation.jsonl": "f4f57d5b22cf2283cf973c1b500fe3f9220d2780b252030967ccef767c13ac40",
+    "4E-original-hashes.json": "17dc2caca5ce2bc4cb412bf0a796aaefe67600a71be73e73421cd3e24221c676",
+    "4E-paired.json": "15e8b9adaa611c2137ed33aca800234545318a12a6e430defb0dd0b76130552c",
+    "Pantry-Chef-Milestone-4E-Consolidated-Review.pdf": "71d55f66228563892150a86b14a628aea48c7126c7011e51d1ac678524ada2fe",
+    "Pantry-Chef-Milestone-4E-Paired-Review.pdf": "1386989d257a7b56a8ddb94d2caaa42936fd86f3d5497f0b1a835634d96256aa",
+    "Pantry-Chef-Milestone-4E-Paired-Summary.json": "2c613a8104b16c153c9430a497f6bf70598afdff3dcb212596dad11ddda18848",
+    "Pantry-Chef-Milestone-4E-Pilot.json": "093e5c2243f3a3acce2c37a559eb666beda444953ad485d2cfab3451ee966132",
+    "Pantry-Chef-Milestone-4E-Rehearsal.json": "bb0b18fb49dda5dfa4392035fd27d799798100e043d405a01c225bb106d62be1",
+    "Pantry-Chef-Milestone-4E-Review.pdf": "381389703944241a8333d04d2269e4077512994634f78e96ffe46cc64078c571"
+  },
+  "fixture": "b39b1dcb2f03edee5a97ba9d71a829c0b95786ea126e7ca6c264e1a33f954e23",
+  "cookbook": "8f17c6b730b3a652ddb02484af37f4ed4437df3688f0780b0040afe2007c7f84",
+  "original_manifest_and_linked_digests_verified": true,
+  "immutable_prefix": 25,
+  "matched_journal_pairs": 8,
+  "unique_executions": 33,
+  "remaining": 57,
+  "attempts": 99,
+  "token_totals": {
+    "prompt": 266236,
+    "output": 3863,
+    "thinking": 22937,
+    "total": 293036
+  },
+  "usd": "0.300177",
+  "requests_left": 231,
+  "planning_usd_left": "5.022063",
+  "tests": {
+    "targeted": 26,
+    "full": 490,
+    "skips": 3,
+    "failures": 0
+  },
+  "mock_second_reply_after_verified_details": [
+    {
+      "case": "valid",
+      "adapter_finish": "STOP",
+      "terminal": "success",
+      "rejected": 0
+    },
+    {
+      "case": "split_text",
+      "adapter_finish": "STOP",
+      "terminal": "success",
+      "rejected": 0
+    },
+    {
+      "case": "no_reason",
+      "adapter_finish": null,
+      "terminal": "success",
+      "rejected": 0
+    },
+    {
+      "case": "explicit_limit",
+      "adapter_finish": "MAX_TOKENS",
+      "terminal": "malformed_reply",
+      "rejected": 0
+    },
+    {
+      "case": "limit_no_parts",
+      "adapter_finish": "MAX_TOKENS",
+      "terminal": "malformed_reply",
+      "rejected": 0
+    },
+    {
+      "case": "incomplete_json",
+      "adapter_finish": "STOP",
+      "terminal": "malformed_reply",
+      "rejected": 0
+    },
+    {
+      "case": "complete_bad_syntax",
+      "adapter_finish": "STOP",
+      "terminal": "malformed_reply",
+      "rejected": 0
+    },
+    {
+      "case": "wrong_schema",
+      "adapter_finish": "STOP",
+      "terminal": "malformed_reply",
+      "rejected": 0
+    },
+    {
+      "case": "extra_field",
+      "adapter_finish": "STOP",
+      "terminal": "malformed_reply",
+      "rejected": 0
+    },
+    {
+      "case": "empty_envelope",
+      "adapter_finish": "INVALID",
+      "terminal": "malformed_reply",
+      "rejected": 0
+    },
+    {
+      "case": "multiple_candidates",
+      "adapter_finish": "INVALID",
+      "terminal": "malformed_reply",
+      "rejected": 0
+    },
+    {
+      "case": "missing_content",
+      "adapter_finish": "STOP",
+      "terminal": "malformed_reply",
+      "rejected": 0
+    },
+    {
+      "case": "empty_parts",
+      "adapter_finish": "STOP",
+      "terminal": "malformed_reply",
+      "rejected": 0
+    },
+    {
+      "case": "empty_text",
+      "adapter_finish": "STOP",
+      "terminal": "malformed_reply",
+      "rejected": 0
+    },
+    {
+      "case": "thought_only",
+      "adapter_finish": "STOP",
+      "terminal": "malformed_reply",
+      "rejected": 0
+    },
+    {
+      "case": "safety_finish",
+      "adapter_finish": "SAFETY",
+      "terminal": "malformed_reply",
+      "rejected": 0
+    },
+    {
+      "case": "nameless_call",
+      "adapter_finish": "INVALID",
+      "terminal": "malformed_reply",
+      "rejected": 0
+    },
+    {
+      "case": "search_after_detail",
+      "adapter_finish": "STOP",
+      "terminal": "unexpected_search",
+      "rejected": 1
+    },
+    {
+      "case": "mixed_text_and_search",
+      "adapter_finish": "STOP",
+      "terminal": "unexpected_search",
+      "rejected": 1
+    },
+    {
+      "case": "empty_selection",
+      "adapter_finish": "STOP",
+      "terminal": "invalid_reference",
+      "rejected": 0
+    }
+  ],
+  "other_tests": {
+    "unexpected_first_search": "unexpected_search",
+    "null_sdk_response": "deterministic_fallback",
+    "wrong_port_response": "malformed_reply",
+    "wrong_usage_type": "malformed_reply",
+    "calls_list": "malformed_reply",
+    "non_string_text": "malformed_reply"
+  },
+  "conclusion": "C3 final reply remains unclassified. No finish reason or parser subtype persisted.",
+  "live_requests": 0
+}

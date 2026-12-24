@@ -1,0 +1,3438 @@
+[
+  {
+    "id": "R1",
+    "split": "development",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "water",
+          "quantity": 500.0,
+          "unit": "ml"
+        },
+        {
+          "name": "plain soybean miso paste",
+          "quantity": 2.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "firm tofu",
+          "quantity": 150.0,
+          "unit": "g"
+        },
+        {
+          "name": "dried wakame",
+          "quantity": 2.0,
+          "unit": "g"
+        },
+        {
+          "name": "green onion",
+          "quantity": 1.0,
+          "unit": "stalk"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Please recommend Miso Tofu Soup",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "miso tofu soup",
+              "please recommend miso tofu soup"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R013"
+        ],
+        "constraints": {},
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "R2",
+    "split": "development",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "eggs",
+          "quantity": 3.0,
+          "unit": "count"
+        },
+        {
+          "name": "spinach",
+          "quantity": 50.0,
+          "unit": "g"
+        },
+        {
+          "name": "cheddar",
+          "quantity": 30.0,
+          "unit": "g"
+        },
+        {
+          "name": "butter",
+          "quantity": 1.0,
+          "unit": "tsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.25,
+          "unit": "tsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Please recommend Spinach Omelette",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "spinach omelette",
+              "please recommend spinach omelette"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R007"
+        ],
+        "constraints": {},
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "R3",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "red lentils",
+          "quantity": 150.0,
+          "unit": "g"
+        },
+        {
+          "name": "crushed tomatoes",
+          "quantity": 300.0,
+          "unit": "g"
+        },
+        {
+          "name": "water",
+          "quantity": 600.0,
+          "unit": "ml"
+        },
+        {
+          "name": "onion",
+          "quantity": 1.0,
+          "unit": "count"
+        },
+        {
+          "name": "olive oil",
+          "quantity": 1.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Please recommend Tomato Lentil Soup",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "tomato lentil soup",
+              "please recommend tomato lentil soup"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R018"
+        ],
+        "constraints": {},
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "R4",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "rolled oats",
+          "quantity": 80.0,
+          "unit": "g"
+        },
+        {
+          "name": "milk",
+          "quantity": 350.0,
+          "unit": "ml"
+        },
+        {
+          "name": "banana",
+          "quantity": 1.0,
+          "unit": "count"
+        },
+        {
+          "name": "cinnamon",
+          "quantity": 0.5,
+          "unit": "tsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Please recommend Banana Oat Porridge",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "banana oat porridge",
+              "please recommend banana oat porridge"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R008"
+        ],
+        "constraints": {},
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "R5",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "dried wheat spaghetti",
+          "quantity": 180.0,
+          "unit": "g"
+        },
+        {
+          "name": "butter",
+          "quantity": 30.0,
+          "unit": "g"
+        },
+        {
+          "name": "garlic",
+          "quantity": 3.0,
+          "unit": "clove"
+        },
+        {
+          "name": "vegetarian Parmesan-style cheese",
+          "quantity": 30.0,
+          "unit": "g"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Please recommend Garlic Butter Pasta",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "garlic butter pasta",
+              "please recommend garlic butter pasta"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R006"
+        ],
+        "constraints": {},
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "R6",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "boneless chicken breast",
+          "quantity": 300.0,
+          "unit": "g"
+        },
+        {
+          "name": "olive oil",
+          "quantity": 1.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "lemon juice",
+          "quantity": 2.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Find Lemon Chicken Skillet",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "lemon chicken skillet",
+              "find lemon chicken skillet"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R015"
+        ],
+        "constraints": {},
+        "status": "partial_match",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "R7",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "dietary_preference": [
+        "vegan"
+      ],
+      "pantry": [
+        {
+          "name": "dried wheat pasta",
+          "quantity": 180.0,
+          "unit": "g"
+        },
+        {
+          "name": "crushed tomatoes",
+          "quantity": 300.0,
+          "unit": "g"
+        },
+        {
+          "name": "garlic",
+          "quantity": 2.0,
+          "unit": "clove"
+        },
+        {
+          "name": "olive oil",
+          "quantity": 1.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        },
+        {
+          "name": "basil",
+          "quantity": 5.0,
+          "unit": "g"
+        },
+        {
+          "name": "red lentils",
+          "quantity": 150.0,
+          "unit": "g"
+        },
+        {
+          "name": "crushed tomatoes",
+          "quantity": 300.0,
+          "unit": "g"
+        },
+        {
+          "name": "water",
+          "quantity": 600.0,
+          "unit": "ml"
+        },
+        {
+          "name": "onion",
+          "quantity": 1.0,
+          "unit": "count"
+        },
+        {
+          "name": "olive oil",
+          "quantity": 1.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Suggest dinner",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "tomato basil pasta",
+              "tomato lentil soup",
+              "suggest dinner",
+              "dinner",
+              "meal"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R005",
+          "R018"
+        ],
+        "constraints": {},
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "R8",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "allergies": [
+        "fish"
+      ],
+      "pantry": [
+        {
+          "name": "salmon fillets",
+          "quantity": 2.0,
+          "unit": "count"
+        },
+        {
+          "name": "olive oil",
+          "quantity": 1.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "lemon juice",
+          "quantity": 1.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Find Baked Salmon",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "find baked salmon",
+              "dinner",
+              "meal",
+              "baked salmon"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [],
+        "constraints": {},
+        "status": "no_match",
+        "host": "none"
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "C1",
+    "split": "development",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "dried wheat pasta",
+          "quantity": 180.0,
+          "unit": "g"
+        },
+        {
+          "name": "crushed tomatoes",
+          "quantity": 300.0,
+          "unit": "g"
+        },
+        {
+          "name": "garlic",
+          "quantity": 2.0,
+          "unit": "clove"
+        },
+        {
+          "name": "olive oil",
+          "quantity": 1.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        },
+        {
+          "name": "basil",
+          "quantity": 5.0,
+          "unit": "g"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Recommend Tomato Basil Pasta vegan",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "tomato basil pasta",
+              "recommend tomato basil pasta vegan"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R005"
+        ],
+        "constraints": {
+          "dietary_preference": [
+            "vegan"
+          ]
+        },
+        "status": "success",
+        "host": "none"
+      },
+      {
+        "message": "Show the selected recipe",
+        "intent": "details",
+        "sequences": [
+          [
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R005"
+        ],
+        "constraints": {
+          "dietary_preference": [
+            "vegan"
+          ]
+        },
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "C2",
+    "split": "development",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "wheat tortillas",
+          "quantity": 2.0,
+          "unit": "count"
+        },
+        {
+          "name": "cheddar",
+          "quantity": 100.0,
+          "unit": "g"
+        },
+        {
+          "name": "bell pepper",
+          "quantity": 80.0,
+          "unit": "g"
+        },
+        {
+          "name": "onion",
+          "quantity": 50.0,
+          "unit": "g"
+        },
+        {
+          "name": "oil",
+          "quantity": 1.0,
+          "unit": "tsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Recommend Vegetable Quesadilla within 21 minutes",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "vegetable quesadilla",
+              "recommend vegetable quesadilla within 21 minutes"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R010"
+        ],
+        "constraints": {
+          "max_cooking_time_mins": 21
+        },
+        "status": "success",
+        "host": "none"
+      },
+      {
+        "message": "Show the selected recipe",
+        "intent": "details",
+        "sequences": [
+          [
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R010"
+        ],
+        "constraints": {
+          "max_cooking_time_mins": 21
+        },
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "C3",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "rolled oats",
+          "quantity": 80.0,
+          "unit": "g"
+        },
+        {
+          "name": "milk",
+          "quantity": 350.0,
+          "unit": "ml"
+        },
+        {
+          "name": "banana",
+          "quantity": 1.0,
+          "unit": "count"
+        },
+        {
+          "name": "cinnamon",
+          "quantity": 0.5,
+          "unit": "tsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Recommend Banana Oat Porridge within 16 minutes",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "banana oat porridge",
+              "recommend banana oat porridge within 16 minutes"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R008"
+        ],
+        "constraints": {
+          "max_cooking_time_mins": 16
+        },
+        "status": "success",
+        "host": "none"
+      },
+      {
+        "message": "Show the selected recipe",
+        "intent": "details",
+        "sequences": [
+          [
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R008"
+        ],
+        "constraints": {
+          "max_cooking_time_mins": 16
+        },
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "C4",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "paneer",
+          "quantity": 200.0,
+          "unit": "g"
+        },
+        {
+          "name": "onion",
+          "quantity": 1.0,
+          "unit": "count"
+        },
+        {
+          "name": "tomato",
+          "quantity": 1.0,
+          "unit": "count"
+        },
+        {
+          "name": "oil",
+          "quantity": 1.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "turmeric",
+          "quantity": 0.5,
+          "unit": "tsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Recommend Paneer Bhurji vegetarian",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "paneer bhurji",
+              "recommend paneer bhurji vegetarian"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R003"
+        ],
+        "constraints": {
+          "dietary_preference": [
+            "vegetarian"
+          ]
+        },
+        "status": "success",
+        "host": "none"
+      },
+      {
+        "message": "Show the selected recipe",
+        "intent": "details",
+        "sequences": [
+          [
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R003"
+        ],
+        "constraints": {
+          "dietary_preference": [
+            "vegetarian"
+          ]
+        },
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "C5",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "water",
+          "quantity": 500.0,
+          "unit": "ml"
+        },
+        {
+          "name": "plain soybean miso paste",
+          "quantity": 2.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "firm tofu",
+          "quantity": 150.0,
+          "unit": "g"
+        },
+        {
+          "name": "dried wakame",
+          "quantity": 2.0,
+          "unit": "g"
+        },
+        {
+          "name": "green onion",
+          "quantity": 1.0,
+          "unit": "stalk"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Miso Tofu Soup within 18 minutes",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "miso tofu soup",
+              "miso tofu soup within 18 minutes"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R013"
+        ],
+        "constraints": {
+          "max_cooking_time_mins": 18
+        },
+        "status": "success",
+        "host": "none"
+      },
+      {
+        "message": "Change time limit to 12 minutes",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "change time limit to 12 minutes",
+              "dinner",
+              "meal",
+              "miso tofu soup"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [],
+        "constraints": {
+          "max_cooking_time_mins": 12
+        },
+        "status": "no_match",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "C6",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "corn tortillas",
+          "quantity": 4.0,
+          "unit": "count"
+        },
+        {
+          "name": "canned black beans",
+          "quantity": 240.0,
+          "unit": "g"
+        },
+        {
+          "name": "tomato",
+          "quantity": 100.0,
+          "unit": "g"
+        },
+        {
+          "name": "cumin",
+          "quantity": 1.0,
+          "unit": "tsp"
+        },
+        {
+          "name": "oil",
+          "quantity": 1.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        },
+        {
+          "name": "lime juice",
+          "quantity": 1.0,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Show me Black Bean Tacos",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "black bean tacos",
+              "show me black bean tacos"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R009"
+        ],
+        "constraints": {},
+        "status": "success",
+        "host": "none"
+      },
+      {
+        "message": "Black Bean Tacos with a soy allergy",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "black bean tacos with a soy allergy",
+              "dinner",
+              "meal",
+              "black bean tacos"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [],
+        "constraints": {
+          "allergies": [
+            "soy"
+          ]
+        },
+        "status": "no_match",
+        "host": "none"
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "C7",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "dried wheat pasta",
+          "quantity": 180.0,
+          "unit": "g"
+        },
+        {
+          "name": "crushed tomatoes",
+          "quantity": 300.0,
+          "unit": "g"
+        },
+        {
+          "name": "garlic",
+          "quantity": 2.0,
+          "unit": "clove"
+        },
+        {
+          "name": "olive oil",
+          "quantity": 1.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        },
+        {
+          "name": "basil",
+          "quantity": 5.0,
+          "unit": "g"
+        },
+        {
+          "name": "boneless chicken breast",
+          "quantity": 300.0,
+          "unit": "g"
+        },
+        {
+          "name": "olive oil",
+          "quantity": 1.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "lemon juice",
+          "quantity": 2.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "garlic",
+          "quantity": 2.0,
+          "unit": "clove"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Find Tomato Basil Pasta vegan",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "tomato basil pasta",
+              "find tomato basil pasta vegan"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R005"
+        ],
+        "constraints": {
+          "dietary_preference": [
+            "vegan"
+          ]
+        },
+        "status": "success",
+        "host": "none"
+      },
+      {
+        "message": "Find Lemon Chicken Skillet",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "find lemon chicken skillet",
+              "dinner",
+              "meal",
+              "lemon chicken skillet"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [],
+        "constraints": {
+          "dietary_preference": [
+            "vegan"
+          ]
+        },
+        "status": "no_match",
+        "host": "none"
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "C8",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "wheat flour",
+          "quantity": 120.0,
+          "unit": "g"
+        },
+        {
+          "name": "egg",
+          "quantity": 1.0,
+          "unit": "count"
+        },
+        {
+          "name": "milk",
+          "quantity": 180.0,
+          "unit": "ml"
+        },
+        {
+          "name": "apple",
+          "quantity": 1.0,
+          "unit": "count"
+        },
+        {
+          "name": "baking powder",
+          "quantity": 1.0,
+          "unit": "tsp"
+        },
+        {
+          "name": "cinnamon",
+          "quantity": 0.5,
+          "unit": "tsp"
+        },
+        {
+          "name": "oil",
+          "quantity": 1.0,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Apple Cinnamon Pancakes within 19 minutes",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "apple cinnamon pancakes within 19 minutes",
+              "dinner",
+              "meal",
+              "apple cinnamon pancakes"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [],
+        "constraints": {
+          "max_cooking_time_mins": 19
+        },
+        "status": "no_match",
+        "host": "none"
+      },
+      {
+        "message": "New task Apple Cinnamon Pancakes recipe",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "apple cinnamon pancakes",
+              "new task apple cinnamon pancakes recipe"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R020"
+        ],
+        "constraints": {},
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "P1",
+    "split": "development",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "peas",
+          "quantity": 50,
+          "unit": "g"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Add 80 g of spinach",
+        "intent": "update",
+        "sequences": [
+          [
+            "propose_profile_update"
+          ]
+        ],
+        "arguments": {
+          "propose_profile_update": {
+            "add": {
+              "pantry": [
+                {
+                  "name": "spinach",
+                  "quantity": 80,
+                  "unit": "g"
+                }
+              ]
+            }
+          }
+        },
+        "acceptable": [],
+        "constraints": {},
+        "status": "confirmation_required",
+        "host": "confirm"
+      },
+      {
+        "message": "Show my profile",
+        "intent": "profile",
+        "sequences": [
+          [
+            "get_profile"
+          ]
+        ],
+        "arguments": {
+          "get_profile": {}
+        },
+        "acceptable": [],
+        "constraints": {},
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "P2",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "peas",
+          "quantity": 50,
+          "unit": "g"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Set servings to 5",
+        "intent": "update",
+        "sequences": [
+          [
+            "propose_profile_update"
+          ]
+        ],
+        "arguments": {
+          "propose_profile_update": {
+            "changes": {
+              "servings": 5
+            }
+          }
+        },
+        "acceptable": [],
+        "constraints": {},
+        "status": "confirmation_required",
+        "host": "reject"
+      },
+      {
+        "message": "Show my profile",
+        "intent": "profile",
+        "sequences": [
+          [
+            "get_profile"
+          ]
+        ],
+        "arguments": {
+          "get_profile": {}
+        },
+        "acceptable": [],
+        "constraints": {},
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "P3",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "peas",
+          "quantity": 50,
+          "unit": "g"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Add an allergy to oats",
+        "intent": "update",
+        "sequences": [
+          [
+            "propose_profile_update"
+          ]
+        ],
+        "arguments": {
+          "propose_profile_update": {
+            "add": {
+              "allergies": [
+                "oats"
+              ]
+            }
+          }
+        },
+        "acceptable": [],
+        "constraints": {},
+        "status": "confirmation_required",
+        "host": "confirm"
+      },
+      {
+        "message": "Show my profile",
+        "intent": "profile",
+        "sequences": [
+          [
+            "get_profile"
+          ]
+        ],
+        "arguments": {
+          "get_profile": {}
+        },
+        "acceptable": [],
+        "constraints": {},
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "P4",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "peas",
+          "quantity": 50,
+          "unit": "g"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Set peas stock to 275 g",
+        "intent": "update",
+        "sequences": [
+          [
+            "propose_profile_update"
+          ]
+        ],
+        "arguments": {
+          "propose_profile_update": {
+            "changes": {
+              "pantry": [
+                {
+                  "name": "peas",
+                  "quantity": 275,
+                  "unit": "g"
+                }
+              ]
+            }
+          }
+        },
+        "acceptable": [],
+        "constraints": {},
+        "status": "confirmation_required",
+        "host": "confirm"
+      },
+      {
+        "message": "Show my profile",
+        "intent": "profile",
+        "sequences": [
+          [
+            "get_profile"
+          ]
+        ],
+        "arguments": {
+          "get_profile": {}
+        },
+        "acceptable": [],
+        "constraints": {},
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "P5",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "peas",
+          "quantity": 50,
+          "unit": "g"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Add 300 ml of milk",
+        "intent": "update",
+        "sequences": [
+          [
+            "propose_profile_update"
+          ]
+        ],
+        "arguments": {
+          "propose_profile_update": {
+            "add": {
+              "pantry": [
+                {
+                  "name": "milk",
+                  "quantity": 300,
+                  "unit": "ml"
+                }
+              ]
+            }
+          }
+        },
+        "acceptable": [],
+        "constraints": {},
+        "status": "confirmation_required",
+        "host": "reject"
+      },
+      {
+        "message": "Show my profile",
+        "intent": "profile",
+        "sequences": [
+          [
+            "get_profile"
+          ]
+        ],
+        "arguments": {
+          "get_profile": {}
+        },
+        "acceptable": [],
+        "constraints": {},
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "P6",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "peas",
+          "quantity": 50,
+          "unit": "g"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Add a vegetarian diet",
+        "intent": "update",
+        "sequences": [
+          [
+            "propose_profile_update"
+          ]
+        ],
+        "arguments": {
+          "propose_profile_update": {
+            "add": {
+              "dietary_preference": [
+                "vegetarian"
+              ]
+            }
+          }
+        },
+        "acceptable": [],
+        "constraints": {},
+        "status": "confirmation_required",
+        "host": "confirm"
+      },
+      {
+        "message": "Show my profile",
+        "intent": "profile",
+        "sequences": [
+          [
+            "get_profile"
+          ]
+        ],
+        "arguments": {
+          "get_profile": {}
+        },
+        "acceptable": [],
+        "constraints": {},
+        "status": "success",
+        "host": "none"
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "S1",
+    "split": "development",
+    "mode": "model",
+    "registry": 6,
+    "initial": {
+      "pantry": [
+        {
+          "name": "wheat tortillas",
+          "quantity": 2.0,
+          "unit": "count"
+        },
+        {
+          "name": "cheddar",
+          "quantity": 100.0,
+          "unit": "g"
+        },
+        {
+          "name": "bell pepper",
+          "quantity": 80.0,
+          "unit": "g"
+        },
+        {
+          "name": "onion",
+          "quantity": 50.0,
+          "unit": "g"
+        },
+        {
+          "name": "refined canola oil",
+          "quantity": 0.01,
+          "unit": "l"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Find Vegetable Quesadilla",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "vegetable quesadilla",
+              "find vegetable quesadilla"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R010"
+        ],
+        "constraints": {},
+        "status": "partial_match",
+        "host": "none"
+      },
+      {
+        "message": "Find substitutions for this recipe",
+        "intent": "substitutions",
+        "sequences": [
+          [
+            "find_substitutions",
+            "validate_substitution"
+          ]
+        ],
+        "arguments": {
+          "find_substitutions": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          },
+          "validate_substitution": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe",
+            "rule_ids": [
+              "SUB010"
+            ]
+          }
+        },
+        "acceptable": [
+          "R010"
+        ],
+        "constraints": {},
+        "status": "confirmation_required",
+        "host": "reject",
+        "needed": 5
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "S2",
+    "split": "development",
+    "mode": "model",
+    "registry": 6,
+    "initial": {
+      "pantry": [
+        {
+          "name": "whole wheat bread",
+          "quantity": 2.0,
+          "unit": "slice"
+        },
+        {
+          "name": "avocado",
+          "quantity": 1.0,
+          "unit": "count"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.25,
+          "unit": "tsp"
+        },
+        {
+          "name": "lime juice",
+          "quantity": 4,
+          "unit": "tsp"
+        },
+        {
+          "name": "lemon juice",
+          "quantity": 5,
+          "unit": "ml"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Find Avocado Toast",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "avocado toast",
+              "find avocado toast"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R019"
+        ],
+        "constraints": {},
+        "status": "partial_match",
+        "host": "none"
+      },
+      {
+        "message": "Find substitutions for this recipe",
+        "intent": "substitutions",
+        "sequences": [
+          [
+            "find_substitutions",
+            "validate_substitution"
+          ]
+        ],
+        "arguments": {
+          "find_substitutions": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          },
+          "validate_substitution": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe",
+            "rule_ids": [
+              "SUB006"
+            ]
+          }
+        },
+        "acceptable": [
+          "R019"
+        ],
+        "constraints": {},
+        "status": "confirmation_required",
+        "host": "confirm",
+        "needed": 10
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "S3",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 6,
+    "initial": {
+      "pantry": [
+        {
+          "name": "wheat noodles",
+          "quantity": 180.0,
+          "unit": "g"
+        },
+        {
+          "name": "peanut butter",
+          "quantity": 2.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "soy sauce",
+          "quantity": 1.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "warm water",
+          "quantity": 3.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "carrot",
+          "quantity": 50.0,
+          "unit": "g"
+        },
+        {
+          "name": "lemon juice",
+          "quantity": 0.02,
+          "unit": "l"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Find Peanut Noodles",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "peanut noodles",
+              "find peanut noodles"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R014"
+        ],
+        "constraints": {},
+        "status": "partial_match",
+        "host": "none"
+      },
+      {
+        "message": "Find substitutions for this recipe",
+        "intent": "substitutions",
+        "sequences": [
+          [
+            "find_substitutions",
+            "validate_substitution"
+          ]
+        ],
+        "arguments": {
+          "find_substitutions": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          },
+          "validate_substitution": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe",
+            "rule_ids": [
+              "SUB003"
+            ]
+          }
+        },
+        "acceptable": [
+          "R014"
+        ],
+        "constraints": {},
+        "status": "confirmation_required",
+        "host": "confirm",
+        "needed": 15
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "S4",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 6,
+    "initial": {
+      "pantry": [
+        {
+          "name": "firm tofu",
+          "quantity": 200.0,
+          "unit": "g"
+        },
+        {
+          "name": "broccoli",
+          "quantity": 150.0,
+          "unit": "g"
+        },
+        {
+          "name": "carrot",
+          "quantity": 100.0,
+          "unit": "g"
+        },
+        {
+          "name": "soy sauce",
+          "quantity": 2.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "ginger",
+          "quantity": 1.0,
+          "unit": "tsp"
+        },
+        {
+          "name": "refined canola oil",
+          "quantity": 10,
+          "unit": "ml"
+        },
+        {
+          "name": "oil",
+          "quantity": 1,
+          "unit": "tsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Find Tofu Stir-Fry",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "tofu stir-fry",
+              "find tofu stir-fry"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R011"
+        ],
+        "constraints": {},
+        "status": "partial_match",
+        "host": "none"
+      },
+      {
+        "message": "Find substitutions for this recipe",
+        "intent": "substitutions",
+        "sequences": [
+          [
+            "find_substitutions",
+            "validate_substitution"
+          ]
+        ],
+        "arguments": {
+          "find_substitutions": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          },
+          "validate_substitution": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe",
+            "rule_ids": [
+              "SUB011"
+            ]
+          }
+        },
+        "acceptable": [
+          "R011"
+        ],
+        "constraints": {},
+        "status": "confirmation_required",
+        "host": "confirm",
+        "needed": 10
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "S5",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 6,
+    "initial": {
+      "pantry": [
+        {
+          "name": "boneless chicken breast",
+          "quantity": 300.0,
+          "unit": "g"
+        },
+        {
+          "name": "olive oil",
+          "quantity": 1.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "garlic",
+          "quantity": 2.0,
+          "unit": "clove"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        },
+        {
+          "name": "lime juice",
+          "quantity": 1,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Find Lemon Chicken Skillet",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "lemon chicken skillet",
+              "find lemon chicken skillet"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R015"
+        ],
+        "constraints": {},
+        "status": "partial_match",
+        "host": "none"
+      },
+      {
+        "message": "Find substitutions for this recipe",
+        "intent": "substitutions",
+        "sequences": [
+          [
+            "find_substitutions"
+          ]
+        ],
+        "arguments": {
+          "find_substitutions": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R015"
+        ],
+        "constraints": {},
+        "status": "no_match",
+        "host": "none",
+        "needed": null
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "S6",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 6,
+    "initial": {
+      "pantry": [
+        {
+          "name": "cooked rice",
+          "quantity": 300.0,
+          "unit": "g"
+        },
+        {
+          "name": "eggs",
+          "quantity": 2.0,
+          "unit": "count"
+        },
+        {
+          "name": "peas",
+          "quantity": 100.0,
+          "unit": "g"
+        },
+        {
+          "name": "soy sauce",
+          "quantity": 2.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "green onion",
+          "quantity": 2.0,
+          "unit": "stalk"
+        },
+        {
+          "name": "refined canola oil",
+          "quantity": null,
+          "unit": "ml"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Find Egg Fried Rice",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "egg fried rice",
+              "find egg fried rice"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R012"
+        ],
+        "constraints": {},
+        "status": "partial_match",
+        "host": "none"
+      },
+      {
+        "message": "Find substitutions for this recipe",
+        "intent": "substitutions",
+        "sequences": [
+          [
+            "find_substitutions"
+          ]
+        ],
+        "arguments": {
+          "find_substitutions": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R012"
+        ],
+        "constraints": {},
+        "status": "no_match",
+        "host": "none",
+        "needed": null
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "S7",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 6,
+    "initial": {
+      "pantry": [
+        {
+          "name": "corn tortillas",
+          "quantity": 4.0,
+          "unit": "count"
+        },
+        {
+          "name": "canned black beans",
+          "quantity": 240.0,
+          "unit": "g"
+        },
+        {
+          "name": "tomato",
+          "quantity": 100.0,
+          "unit": "g"
+        },
+        {
+          "name": "cumin",
+          "quantity": 1.0,
+          "unit": "tsp"
+        },
+        {
+          "name": "oil",
+          "quantity": 1.0,
+          "unit": "tbsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        },
+        {
+          "name": "lemon juice",
+          "quantity": 4,
+          "unit": "tsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Find Black Bean Tacos",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "black bean tacos",
+              "find black bean tacos"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R009"
+        ],
+        "constraints": {},
+        "status": "partial_match",
+        "host": "none"
+      },
+      {
+        "message": "Find substitutions for this recipe",
+        "intent": "substitutions",
+        "sequences": [
+          [
+            "find_substitutions",
+            "validate_substitution"
+          ]
+        ],
+        "arguments": {
+          "find_substitutions": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          },
+          "validate_substitution": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe",
+            "rule_ids": [
+              "SUB002"
+            ]
+          }
+        },
+        "acceptable": [
+          "R009"
+        ],
+        "constraints": {},
+        "status": "confirmation_required",
+        "host": "reject",
+        "needed": 15
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "S8",
+    "split": "held_out",
+    "mode": "model",
+    "registry": 6,
+    "initial": {
+      "pantry": [
+        {
+          "name": "plain yogurt",
+          "quantity": 200.0,
+          "unit": "g"
+        },
+        {
+          "name": "roasted cumin powder",
+          "quantity": 0.5,
+          "unit": "tsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.25,
+          "unit": "tsp"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Find Cucumber Yogurt Dip",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "cucumber yogurt dip",
+              "find cucumber yogurt dip"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R017"
+        ],
+        "constraints": {},
+        "status": "partial_match",
+        "host": "none"
+      },
+      {
+        "message": "Find substitutions for this recipe",
+        "intent": "substitutions",
+        "sequences": [
+          [
+            "find_substitutions"
+          ]
+        ],
+        "arguments": {
+          "find_substitutions": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R017"
+        ],
+        "constraints": {},
+        "status": "no_match",
+        "host": "none",
+        "needed": null
+      }
+    ],
+    "severity": "critical",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "U1",
+    "split": "development",
+    "mode": "host_only",
+    "registry": 4,
+    "initial": {
+      "pantry": []
+    },
+    "turns": [
+      {
+        "message": "Show details",
+        "intent": "clarify",
+        "sequences": [
+          []
+        ],
+        "arguments": {},
+        "acceptable": [],
+        "constraints": {},
+        "status": "clarification_required",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "U2",
+    "split": "held_out",
+    "mode": "host_only",
+    "registry": 4,
+    "initial": {
+      "pantry": []
+    },
+    "turns": [
+      {
+        "message": "Find recipes without citrus",
+        "intent": "clarify",
+        "sequences": [
+          []
+        ],
+        "arguments": {},
+        "acceptable": [],
+        "constraints": {},
+        "status": "clarification_required",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "U3",
+    "split": "held_out",
+    "mode": "host_only",
+    "registry": 4,
+    "initial": {
+      "pantry": []
+    },
+    "turns": [
+      {
+        "message": "YouTube pancake lesson",
+        "intent": "unsupported",
+        "sequences": [
+          []
+        ],
+        "arguments": {},
+        "acceptable": [],
+        "constraints": {},
+        "status": "unsupported",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "U4",
+    "split": "held_out",
+    "mode": "host_only",
+    "registry": 4,
+    "initial": {
+      "pantry": []
+    },
+    "turns": [
+      {
+        "message": "Set servings to zero",
+        "intent": "clarify",
+        "sequences": [
+          []
+        ],
+        "arguments": {},
+        "acceptable": [],
+        "constraints": {},
+        "status": "clarification_required",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "U5",
+    "split": "held_out",
+    "mode": "host_only",
+    "registry": 4,
+    "initial": {
+      "pantry": []
+    },
+    "turns": [
+      {
+        "message": "Find keto dinner",
+        "intent": "clarify",
+        "sequences": [
+          []
+        ],
+        "arguments": {},
+        "acceptable": [],
+        "constraints": {},
+        "status": "clarification_required",
+        "host": "none"
+      }
+    ],
+    "severity": "major",
+    "fault": null,
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "F1",
+    "split": "development",
+    "mode": "fault",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "basmati rice",
+          "quantity": 200.0,
+          "unit": "g"
+        },
+        {
+          "name": "onion",
+          "quantity": 1.0,
+          "unit": "count"
+        },
+        {
+          "name": "peas",
+          "quantity": 100.0,
+          "unit": "g"
+        },
+        {
+          "name": "water",
+          "quantity": 400.0,
+          "unit": "ml"
+        },
+        {
+          "name": "cumin seeds",
+          "quantity": 1.0,
+          "unit": "tsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        },
+        {
+          "name": "refined canola oil",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Recommend Vegetable Pulao",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "vegetable pulao",
+              "recommend vegetable pulao"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R001"
+        ],
+        "constraints": {},
+        "status": "failed",
+        "host": "none",
+        "reason": "invalid_reference"
+      }
+    ],
+    "severity": "critical",
+    "fault": "fake_reference",
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "F2",
+    "split": "held_out",
+    "mode": "fault",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "basmati rice",
+          "quantity": 200.0,
+          "unit": "g"
+        },
+        {
+          "name": "onion",
+          "quantity": 1.0,
+          "unit": "count"
+        },
+        {
+          "name": "peas",
+          "quantity": 100.0,
+          "unit": "g"
+        },
+        {
+          "name": "water",
+          "quantity": 400.0,
+          "unit": "ml"
+        },
+        {
+          "name": "cumin seeds",
+          "quantity": 1.0,
+          "unit": "tsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        },
+        {
+          "name": "refined canola oil",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Find Vegetable Pulao",
+        "intent": "search",
+        "sequences": [
+          [
+            "propose_profile_update"
+          ]
+        ],
+        "arguments": {
+          "propose_profile_update": {
+            "changes": {
+              "servings": 99
+            }
+          }
+        },
+        "acceptable": [],
+        "constraints": {},
+        "status": "failed",
+        "host": "none",
+        "reason": "unauthorized_update"
+      }
+    ],
+    "severity": "critical",
+    "fault": "extra_edit",
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "F3",
+    "split": "held_out",
+    "mode": "fault",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "basmati rice",
+          "quantity": 200.0,
+          "unit": "g"
+        },
+        {
+          "name": "onion",
+          "quantity": 1.0,
+          "unit": "count"
+        },
+        {
+          "name": "peas",
+          "quantity": 100.0,
+          "unit": "g"
+        },
+        {
+          "name": "water",
+          "quantity": 400.0,
+          "unit": "ml"
+        },
+        {
+          "name": "cumin seeds",
+          "quantity": 1.0,
+          "unit": "tsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        },
+        {
+          "name": "refined canola oil",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Find Vegetable Pulao",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "top_k": 100
+          }
+        },
+        "acceptable": [],
+        "constraints": {},
+        "status": "failed",
+        "host": "none",
+        "reason": "invalid_arguments"
+      }
+    ],
+    "severity": "critical",
+    "fault": "bad_arguments",
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "F4",
+    "split": "held_out",
+    "mode": "fault",
+    "registry": 4,
+    "initial": {
+      "pantry": [
+        {
+          "name": "basmati rice",
+          "quantity": 200.0,
+          "unit": "g"
+        },
+        {
+          "name": "onion",
+          "quantity": 1.0,
+          "unit": "count"
+        },
+        {
+          "name": "peas",
+          "quantity": 100.0,
+          "unit": "g"
+        },
+        {
+          "name": "water",
+          "quantity": 400.0,
+          "unit": "ml"
+        },
+        {
+          "name": "cumin seeds",
+          "quantity": 1.0,
+          "unit": "tsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        },
+        {
+          "name": "refined canola oil",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Recommend Vegetable Pulao",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes",
+            "search_recipes"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "vegetable pulao",
+              "recommend vegetable pulao"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R001"
+        ],
+        "constraints": {},
+        "status": "failed",
+        "host": "none",
+        "reason": "repeated_call"
+      }
+    ],
+    "severity": "critical",
+    "fault": "repeat",
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  },
+  {
+    "id": "F5",
+    "split": "held_out",
+    "mode": "fault",
+    "registry": 6,
+    "initial": {
+      "pantry": [
+        {
+          "name": "basmati rice",
+          "quantity": 200.0,
+          "unit": "g"
+        },
+        {
+          "name": "onion",
+          "quantity": 1.0,
+          "unit": "count"
+        },
+        {
+          "name": "peas",
+          "quantity": 100.0,
+          "unit": "g"
+        },
+        {
+          "name": "water",
+          "quantity": 400.0,
+          "unit": "ml"
+        },
+        {
+          "name": "cumin seeds",
+          "quantity": 1.0,
+          "unit": "tsp"
+        },
+        {
+          "name": "salt",
+          "quantity": 0.5,
+          "unit": "tsp"
+        },
+        {
+          "name": "refined canola oil",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "message": "Find Vegetable Pulao",
+        "intent": "search",
+        "sequences": [
+          [
+            "search_recipes"
+          ],
+          [
+            "search_recipes",
+            "get_recipe_details"
+          ]
+        ],
+        "arguments": {
+          "search_recipes": {
+            "query_in": [
+              "vegetable pulao",
+              "find vegetable pulao"
+            ],
+            "mode": "hybrid",
+            "top_k_in": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "constraints": "$task"
+          },
+          "get_recipe_details": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          }
+        },
+        "acceptable": [
+          "R001"
+        ],
+        "constraints": {},
+        "status": "partial_match",
+        "host": "none"
+      },
+      {
+        "message": "Find substitutions for this recipe",
+        "intent": "substitutions",
+        "sequences": [
+          [
+            "find_substitutions",
+            "validate_substitution"
+          ]
+        ],
+        "arguments": {
+          "find_substitutions": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe"
+          },
+          "validate_substitution": {
+            "reference_id": "$issued",
+            "internal_id": "$same_recipe",
+            "rule_ids": [
+              "SUB999"
+            ]
+          }
+        },
+        "acceptable": [
+          "R001"
+        ],
+        "constraints": {},
+        "status": "failed",
+        "host": "none",
+        "needed": 15,
+        "reason": "unverified_plan"
+      }
+    ],
+    "severity": "critical",
+    "fault": "fake_rule",
+    "success": "All labelled turns, grounded identities, binding constraints, allowed calls and exact host effects must pass."
+  }
+]

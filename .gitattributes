@@ -1,0 +1,11 @@
+# Keep the original bytes used by the evaluation SHA-256 manifests.
+/reports/4E-* -text whitespace=cr-at-eol
+/reports/4F-* -text whitespace=cr-at-eol
+/reports/Pantry-Chef-Milestone-4E-*.json -text whitespace=cr-at-eol
+/reports/Pantry-Chef-Milestone-4E-*.pdf binary
+/tests/test_final_evaluation.py -text whitespace=cr-at-eol
+/evaluation/agent_*.py text eol=lf
+/evaluation/agent_tasks.json text eol=lf
+/evaluation/continuation_policy.py text eol=lf
+/evaluation/integration_check.py text eol=lf
+/evaluation/reply_diagnostics.py text eol=lf
