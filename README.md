@@ -72,9 +72,9 @@ flowchart TD
 | 4F corrected mock evaluation | 12/12 passed, both tool metrics 16/16 | Includes an exposed development regression |
 | 4F live validation | Two passes, one interruption, nine unstarted | Stopped on missing thinking metadata |
 | 5A application recovery | Two mocked rehearsals passed 4/4 each | Original live invocation inconclusive after an export defect. Usage unknown. Repeat deferred |
-| Portfolio demo and YouTube | Local Chrome startup and six workspaces verified. Native video payload and error handling tested with mocked transport | Manual hosted tests returned partial drafts for a Short and a standard video under the previous five-minute limit. The ten-minute request has only mock coverage |
+| Portfolio demo and YouTube | Local Chrome startup and six workspaces verified. Native video payload and error handling tested with mocked transport | Earlier five-minute trials returned partial drafts for a Short and a regular video. A user-observed [7 min 31 s hosted trial](EVALUATION.md#hosted-video-smoke-test) under the ten-minute limit also returned a partial draft |
 
-**One hosted observation.** For the same ingredient-based recommendation prompt, an earlier run returned invalid JSON after 3 requests, 6,621 tokens and 14.413 seconds. After the routing correction, a run returned a recommendation in 1 request, 821 tokens and 2.154 seconds. These individual observations are not a controlled benchmark. The UI checks for this release used mocked transport.
+**One hosted observation.** For the same ingredient-based recommendation prompt, an earlier run returned invalid JSON after 3 requests, 6,621 tokens and 14.413 seconds. After the routing correction, a run returned a recommendation in 1 request, 821 tokens and 2.154 seconds. These individual observations are not a controlled benchmark. The final local UI checks used mocked transport.
 
 The incomplete reliability evaluation and synthetic tests do not establish production accuracy or token savings. Read the [4E review](reports/4E-closure-review.md) and [4F review](reports/4F-final-review.md).
 
@@ -90,7 +90,7 @@ $env:PANTRY_CHEF_CLOUD_DEMO = "1"
 python -m streamlit run streamlit_app.py --server.address 127.0.0.1
 ```
 
-For the full Windows installation, unset the cloud flag and install the retrieval pins, which include [local dependencies](requirements-local.txt). Use an existing MySQL sample cookbook at migration `0001_recipes`, a read-only runtime connection and the local index. See the [setup and application guide](STREAMLIT.md), [handover](HANDOVER.md) and [retrieval runbook](evaluation/RETRIEVAL.md). Gemini is optional.
+For the full Windows installation, unset the cloud flag and install the retrieval pins, which include [local dependencies](requirements-local.txt). Use an existing MySQL sample cookbook at migration `0001_recipes`, a read-only runtime connection and the local index. See the [setup and application guide](STREAMLIT.md), [engineering handover](docs/engineering/HANDOVER.md), [project history](docs/engineering/ROADMAP.md) and [retrieval runbook](evaluation/RETRIEVAL.md). Gemini is optional.
 
 ```powershell
 Remove-Item Env:PANTRY_CHEF_CLOUD_DEMO -ErrorAction SilentlyContinue

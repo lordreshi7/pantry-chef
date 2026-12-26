@@ -2,19 +2,19 @@
 
 ## Portfolio MVP · 5E portfolio closure
 
-The Streamlit implementation is complete. Start with the [application guide](STREAMLIT.md). Structured, semantic and hybrid discovery passed local integration verification. The [checkpoint summary](reports/5A-checkpoint.md) records the original fallback defect, correction and cleanup limitations. See the [current verification summary](README.md#evidence) for offline and hosted results.
+The Streamlit implementation is complete. Start with the [application guide](../../STREAMLIT.md). Structured, semantic and hybrid discovery passed local integration verification. The [checkpoint summary](../../reports/5A-checkpoint.md) records the original fallback defect, correction and cleanup limitations. See the [current verification summary](../../README.md#evidence) for offline and hosted results.
 
 Keep the authoritative MySQL connection read-only during discovery. Each session lazily opens a disposable Chroma snapshot using a Path destination. Reset closes the client before releasing the snapshot. A disconnected tab can retain its session and abrupt process termination can leave temporary files. Preserve structured fallback, explicit profile confirmation and independent telemetry for provider-reported and derived values.
 
-The six workspaces share one Kitchen. Search settings survive profile review while confirmation expires the previous results. The pinned local manifest covers 17 recipe illustrations and intentional placeholder mappings for R005, R017 and R018. Follow the [asset review instructions](STREAMLIT.md#recipe-illustrations) when replacing images. The original live 5A execution remains inconclusive after a final export error. Its usage and charges are unknown. All 23 offline recovery checks passed and the repeat live test was deferred. Preserve the original local marker and report.
+The six workspaces share one Kitchen. Search settings survive profile review while confirmation expires the previous results. The pinned local manifest covers 17 recipe illustrations and intentional placeholder mappings for R005, R017 and R018. Follow the [asset review instructions](../../STREAMLIT.md#recipe-illustrations) when replacing images. The original live 5A execution remains inconclusive after a final export error. Its usage and charges are unknown. All 23 offline recovery checks passed and the repeat live test was deferred. Preserve the original local marker and report.
 
-**5B** uses a separate single-request Gemini video service. Drafts never enter the cookbook or chat context. Individual hosted trials produced drafts for regular and short videos. Request limits have mocked coverage.
+**5B** uses a separate single-request Gemini video service. Drafts never enter the cookbook or chat context. Individual hosted trials produced drafts for regular and short videos. See the [user-observed hosted trial](../../EVALUATION.md#hosted-video-smoke-test) under the ten-minute limit. Automated transport checks use mocks.
 
-**5C** uses [Community Cloud settings](DEPLOYMENT.md) and a structured-only repository. The snapshot was compared field for field with all 20 read-only MySQL projections. The exporter refuses to replace an existing file. For future refreshes use a separate clean export location, review the data and checksum before updating the pin in `app/demo.py`. Never put private recipes or user details in this file. The [public portfolio app](https://pantry-chef-ai.streamlit.app/) requires private access for Gemini. Chrome verified cloud mode locally without credentials, a database connection or vector services.
+**5C** uses [Community Cloud settings](../../DEPLOYMENT.md) and a structured-only repository. The snapshot was compared field for field with all 20 read-only MySQL projections. The exporter refuses to replace an existing file. For future refreshes use a separate clean export location, review the data and checksum before updating the pin in `app/demo.py`. Never put private recipes or user details in this file. The [public portfolio app](https://pantry-chef-ai.streamlit.app/) requires private access for Gemini. Chrome verified cloud mode locally without credentials, a database connection or vector services.
 
 ## Milestone 4 closure
 
-Live acceptance remains incomplete. No context strategy is certified for unrestricted production release. The [evaluation record](EVALUATION.md) links the separate 4E and 4F datasets, results and limitations. Preserve the closed journals and manifests. Do not rerun or resume these evaluations.
+Live acceptance remains incomplete. No context strategy is certified for unrestricted production release. The [evaluation record](../../EVALUATION.md) links the separate 4E and 4F datasets, results and limitations. Preserve the closed journals and manifests. Do not rerun or resume these evaluations.
 
 - 4E closed at 39/90 paired executions, 32 passes and seven failures. Success was 82.05% and both native tool metrics were 86.59%. Token savings were not established.
 - 4F passed 612 offline tests with zero failures and three expected skips. The corrected rehearsal passed 12/12 tasks and scored 16/16 for selection and arguments. Treat S42 as exposed development evidence.
@@ -24,7 +24,7 @@ Live acceptance remains incomplete. No context strategy is certified for unrestr
 
 Keep a separate ChefSession for each user session. Use ChefAgent for bounded turns, intent-specific tools and deterministic authorized details. Keep confirmation in the application. The S42 correction recognizes the operation before resolving a recipe reference. Maintain temporary restrictions, repeat-search prevention and generation limits. Keep experimental substitutions isolated from production.
 
-During application integration, preserve missing provider fields explicitly. C41 reported 621 prompt, 32 output and 653 total tokens. Thinking was missing. The existing aggregate contributes zero for that field. Treat this as a placeholder only. Separate provider values, derivations and cost estimates. The accounting guard stopped before tool dispatch.
+Preserve missing provider fields explicitly. C41 reported 621 prompt, 32 output and 653 total tokens. Thinking was missing. The existing aggregate contributes zero for that field. Treat this as a placeholder only. Separate provider values, derivations and cost estimates. The accounting guard stopped before tool dispatch.
 
 ## Earlier checkpoints
 
@@ -76,7 +76,7 @@ $env:RUN_LOCAL_MODEL = "0"
 python -B -m pytest -q -rs -p no:cacheprovider
 ```
 
-See [evaluation/RETRIEVAL.md](evaluation/RETRIEVAL.md) for offline model settings, four-thread configuration, opt-in tests and refresh commands. The following evaluations require the configured local runtime and read MySQL. Use a fresh shell if offline testing disabled dotenv loading. The second also needs the existing index.
+See [evaluation/RETRIEVAL.md](../../evaluation/RETRIEVAL.md) for offline model settings, four-thread configuration, opt-in tests and refresh commands. The following evaluations require the configured local runtime and read MySQL. Use a fresh shell if offline testing disabled dotenv loading. The second also needs the existing index.
 
 ```powershell
 python -B -m evaluation.evaluate --runs 30

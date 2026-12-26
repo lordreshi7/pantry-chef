@@ -1,25 +1,80 @@
-
-# Project-specific Python virtual environment
-.venv/
-
-# Environment variables and confidential API credentials
+# Local credentials and private settings
 .env
+.env.*
+!.env.example
+.streamlit/secrets.toml
 
-# Automatically generated Python bytecode and cache files
+# Python environments, caches and coverage
+.venv/
+venv/
 __pycache__/
-*.pyc
-
-# Automatically generated pytest cache
+*.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
 
-# Temporary archive created for repository code review
-/pantry-chef-review.zip
-/Pantry-Chef-5A-Static-Assets.zip
-/review_only/
-
-#Local recipe index and model caches
+# Local Chroma, model caches and runtime output
 /.pantry/
 /.cache/
 /chroma_db/
+/.streamlit/logs/
+/logs/
+/tmp/
+/screenshots/
+/*.log
+/*.sqlite3
+/*.db
 
-.streamlit/secrets.toml
+# Workstation and editor state
+/.vscode/settings.json
+/.vscode/*.local.json
+/.idea/workspace.xml
+.DS_Store
+Thumbs.db
+*.swp
+*~
+*.bak
+
+# Local instructions and source bundles
+/AGENTS.md
+/PROJECT_SPEC.md
+/START_PROMPT.txt
+/pantry-chef-codex-handover/
+/pantry-chef-codex-handover.zip
+/pantry-chef-review.zip
+/Pantry-Chef-5A-Static-Assets.zip
+/review_only/
+/files.zip
+
+# Retired empty stubs. The application starts at streamlit_app.py.
+/main.py
+/scripts/generate_cookbook.py
+
+# Local migration rehearsals and earlier review exports
+/reports/1C-Review-Examples.md
+/reports/1C-upgrade.sql
+/reports/1C-downgrade.sql
+/reports/Pantry-Chef-Database-Completion-Review.pdf
+/reports/Pantry-Chef-Milestone-[0123]*-Review.pdf
+/reports/Pantry-Chef-Milestone-4[A-D]-Review.pdf
+/reports/Pantry-Chef-Milestone-4C-Results.json
+/reports/Pantry-Chef-Milestone-4D-Results.json
+/reports/Pantry-Chef-Milestones-0-to-1C-Teaching-Guide.pdf
+
+# Local 5A screenshots, recordings and smoke evidence
+/reports/5A-*.png
+/reports/5A-local-*.zip
+/reports/5A-local-*.md
+/reports/5A-local-*.json
+/reports/5A-mock/
+/reports/5A-mock.zip
+/reports/5A-corrected-retrieval.json
+/reports/5A-corrected-retrieval.md
+/reports/5A-frontend.md
+/reports/5A-recovery.md
+/reports/5A-live-smoke.json
+/reports/5A-live-smoke-interruption.md
