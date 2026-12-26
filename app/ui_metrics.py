@@ -38,17 +38,44 @@ def reconcile(raw: TokenUsage):
 
 def summarize(events):
     rows = []
-    internal = native = 0
+    internal = native = dispatched = attempts = 0
+    model_ms = tool_ms = 0.0
+    unknown_internal = unknown_dispatch = unknown_native = False
+    missing_model_time = missing_tool_time = False
     for event in events:
-        internal += event.get("internal", 0)
+        direct = event.get("internal", 0)
+        internal += direct
+        dispatched += direct
         if "metrics" not in event:
+            tool_ms += event["ms"] if direct else 0
             continue
         m = event["metrics"]
-        calls = sum(r.native_calls for r in m.requests)
+        attempts += event["attempts"]
+        requests = m.requests[:event["attempts"]]
+        incomplete = len(requests) < event["attempts"]
+        unknown_native |= incomplete or any("native_calls" not in r.model_fields_set for r in requests)
+        missing_model_time |= incomplete or any("latency_ms" not in r.model_fields_set for r in requests)
+        calls = sum(r.native_calls for r in requests)
         native += calls
-        internal += max(0, m.tool_calls - calls)
-        for r in m.requests[:event["attempts"]]:
-            rows.append(reconcile(r.usage))
+        tool_ms += m.tool_latency_ms
+        #A rejected batch may contain calls that never reached the dispatcher.
+        outcomes = m.successful_tool_calls + m.failed_tool_calls
+        dispatched += outcomes
+        if outcomes and "tool_latency_ms" not in m.model_fields_set:
+            missing_tool_time = True
+        if not m.rejected_tool_calls and outcomes != m.tool_calls:
+            unknown_dispatch = True
+        if m.failed_tool_calls and m.termination_reason in {"deadline", "workers_busy", "internal_error"}:
+            unknown_dispatch = unknown_internal = True
+        if m.rejected_tool_calls or calls > m.tool_calls:
+            unknown_internal = True
+        else:
+            internal += m.tool_calls - calls
+        for n in range(event["attempts"]):
+            request = m.requests[n] if n < len(m.requests) else None
+            rows.append(reconcile(request.usage if request else TokenUsage()))
+            if request:
+                model_ms += request.latency_ms
     totals = {}
     for field in ("prompt", "output", "thinking", "total"):
         values = [r["reported"][field] for r in rows]
@@ -57,7 +84,12 @@ def summarize(events):
     estimate = None
     if price and all(r["generated"] is not None for r in rows):
         estimate = sum((r["reported"]["prompt"]*price[1]+r["generated"]*price[2])/1e6 for r in rows)
-    return dict(rows=rows, totals=totals, internal=internal, native=native, estimate=estimate, rates=price,
+    latest = next((e for e in reversed(events) if e.get("mode")), {})
+    return dict(rows=rows, totals=totals, attempts=attempts,
+                model_ms=None if missing_model_time else model_ms, tool_ms=None if missing_tool_time else tool_ms,
+                internal=None if unknown_internal or unknown_native else internal,
+                dispatched=None if unknown_dispatch else dispatched, fallback=latest.get("fallback"),
+                native=None if unknown_native else native, estimate=estimate, rates=price,
                 errors=[e["error"] for e in events if e.get("error")],
                 latency=sum(e["ms"] for e in events),
-                mode=next((e["mode"] for e in reversed(events) if e.get("mode")), None))
+                mode=latest.get("mode"))

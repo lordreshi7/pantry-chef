@@ -18,3 +18,5 @@
 /app/tools.py text eol=lf
 /evaluation/substitution_eval.py text eol=lf
 /data/substitutions.json text eol=lf
+/assets/recipes/manifest.json -text whitespace=cr-at-eol
+/data/demo.json text eol=lf

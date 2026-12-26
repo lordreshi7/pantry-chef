@@ -14,8 +14,12 @@ __pycache__/
 
 # Temporary archive created for repository code review
 /pantry-chef-review.zip
+/Pantry-Chef-5A-Static-Assets.zip
+/review_only/
 
 #Local recipe index and model caches
 /.pantry/
 /.cache/
 /chroma_db/
+
+.streamlit/secrets.toml

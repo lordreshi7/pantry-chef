@@ -7,6 +7,7 @@ import streamlit as st
 
 from app.kitchen import Kitchen
 from app.ui_metrics import summarize
+from app.recipe_images import illustration
 
 
 ART = b"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 130" aria-hidden="true">
@@ -21,13 +22,27 @@ ART = b"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 130" aria-hid
 
 BANNER = """
 <style>
-.stMainBlockContainer {max-width:1250px;padding-top:4.5rem}
-.pc-cover {background:#204b38;border-radius:22px;padding:28px 32px;color:#fff9e6;
+.stMainBlockContainer {max-width:1450px;padding:4.2rem clamp(1rem,5vw,5rem) 3rem}
+.pc-cover {background:#194833;border-radius:22px;padding:16px 30px;color:#fff9e6;
 display:flex;align-items:center;justify-content:space-between;gap:10px}
-.pc-cover strong {font:normal clamp(32px,4vw,54px)/1.12 Georgia,serif;letter-spacing:-1px}
-.pc-cover small {display:block;color:#d6e7a4;letter-spacing:2.6px;font-weight:650;margin-bottom:10px}
-.pc-cover img {width:24%;max-width:196px}
-@media(max-width:640px){.pc-cover{padding:22px}.pc-cover img{display:none}}
+.pc-cover strong {font:normal clamp(30px,4vw,50px)/1.1 Georgia,serif;letter-spacing:-1px}
+.pc-cover small {display:block;color:#d6e7a4;letter-spacing:2.6px;font-weight:650;margin-bottom:8px}
+.pc-cover img {width:22%;max-width:150px}
+h2,h3 {font-family:Georgia,serif!important;letter-spacing:-.4px}
+.st-key-recipes img,.st-key-detail img {border-radius:12px}
+.st-key-recipes h3 {font-size:1.48rem;line-height:1.18;padding:0}
+[data-testid="stCaptionContainer"] {opacity:1!important}
+[data-testid="stCaptionContainer"] p {color:#354f42}
+.st-key-workspace [role="radiogroup"] {gap:5px;background:#ebefe4;padding:5px;border-radius:16px}
+.st-key-workspace button[role="radio"] {border:none!important;border-radius:12px!important;min-height:38px}
+.st-key-workspace button[aria-checked="true"] {background:#23533c!important;color:#fffdf3!important}
+.st-key-workspace button[aria-checked="true"] p {color:#fffdf3!important;font-weight:600}
+@media(max-width:640px){.st-key-workspace button[role="radio"]{flex:1 1 29%!important;padding:0 4px}}
+.pc-counts {display:flex;gap:10px;flex-wrap:wrap}
+.pc-counts div {flex:1 1 125px;background:#eef1e6;color:#234b35;padding:10px 16px;border-radius:14px}
+.pc-counts b {font:600 24px Georgia,serif;margin-right:10px}
+@media(max-width:640px){.pc-cover{padding:18px}.pc-cover img{width:24%}.pc-cover small{font-size:10px;letter-spacing:1px}
+.pc-counts div{padding:8px 10px;font-size:13px}.pc-counts b{font-size:19px}}
 </style>
 <div class="pc-cover"><div><small>PANTRY CHEF &nbsp; / &nbsp; SAMPLE COOKBOOK</small>
 <strong>What’s cooking?</strong><div style="margin-top:8px">Start with what you have. See what you need.</div></div>
@@ -40,10 +55,14 @@ def reset():
     if kitchen is not None:
         kitchen.search_service.close()
     st.session_state.clear()
+    #Synchronize the browser's retained controls with the new empty kitchen.
+    st.session_state.update(workspace="Discover", query="", ranking="Hybrid", cook_now=False)
 
 
 def act(k, action, *args):
-    with st.spinner("Checking your kitchen…"):
+    loading = (action == k.discover and args[0].strip() and args[1] != "structured"
+               and k.search_service.index is None)
+    with st.spinner("Loading local semantic search for the first time…" if loading else "Checking your kitchen…"):
         k.submit(k.ticket, action, *args)
     st.rerun()
 
@@ -62,8 +81,12 @@ def pantry(k, snapshot):
     st.subheader("Pantry", anchor=False)
     if not items:
         st.caption("Add an ingredient to get started." if profile.pantry is None else "Your pantry is empty.")
-    for i, item in enumerate(items):
-        st.text(f"{i+1}. {item.name}   ·   {amount(item.quantity, item.unit)}")
+    if items:
+        with st.grid(3, min_column_width=225):
+            for i, item in enumerate(items):
+                with st.container(border=True, gap="xsmall"):
+                    st.write(f"**{i+1}. {escape(item.name)}**")
+                    st.caption(amount(item.quantity, item.unit))
     options = ["Add ingredient"] + [f"Edit item {i+1}" for i in range(len(items))]
     choice = st.selectbox("Pantry action", options, label_visibility="collapsed",
                           key=f"stock-{snapshot.revision}") if items else options[0]
@@ -84,9 +107,9 @@ def pantry(k, snapshot):
         act(k, k.propose, {"pantry": None})
 
 
-def preferences(k, snapshot):
+def preferences(k, snapshot, expanded=False):
     p = snapshot.profile
-    with st.expander("Profile & restrictions", icon=":material/tune:"):
+    with st.expander("Profile & restrictions", icon=":material/tune:", expanded=expanded):
         with st.form(f"profile-{snapshot.revision}"):
             from app.allergens import DIETS
             diet = st.multiselect("Dietary preferences", sorted(set(DIETS) | set(p.dietary_preference)),
@@ -140,24 +163,45 @@ def review(k, pending):
         act(k, k.decide, pending, False)
 
 
-def details(d):
+def photo(k, d):
+    data, specific = illustration(k.session.source_identity, d.external_id)
+    if data:
+        label = d.recipe.name if specific else "Neutral placeholder"
+        st.image(data, width="stretch", alt=f"{label} · AI-generated illustration")
+        if not specific:
+            st.caption("Placeholder · recipe illustration unavailable")
+    else:
+        st.caption("Illustration unavailable")
+
+
+def details(k, d):
     recipe = d.recipe
-    with st.container(border=True):
-        st.text(f"{recipe.id}   /   {recipe.source.source_name}")
-        st.subheader(escape(recipe.name), anchor=False)
-        if d.requested_servings and not recipe.servings:
-            st.warning("Original yield unknown. Serving adjustments cannot be verified.")
-        st.text(f"Original servings   {recipe.servings or 'unknown'}     ·     Requested   {d.requested_servings or 'original'}")
-        st.text("Equipment   " + (", ".join(e.name for e in recipe.equipment) or "Not specified"))
-        st.text("Declared allergens   " + (", ".join(recipe.allergens) or "None listed — absence unverified"))
+    with st.container(border=True, key="detail"):
+        pic, info = st.columns([1, 2], gap="medium")
+        with pic:
+            photo(k, d)
+        with info:
+            st.caption(f"{recipe.id}   /   {recipe.source.source_name}")
+            st.subheader(escape(recipe.name), anchor=False)
+            if d.requested_servings and not recipe.servings:
+                st.warning("Original yield unknown. Serving adjustments cannot be verified.")
+            st.text(f"Original servings   {recipe.servings or 'unknown'}     ·     Requested   {d.requested_servings or 'original'}")
+            st.text("Equipment   " + (", ".join(e.name for e in recipe.equipment) or "Not specified"))
+            st.text("Declared allergens   " + (", ".join(recipe.allergens) or "None listed — absence unverified"))
         st.write("**Pantry check · requested yield**")
-        st.dataframe([{"Ingredient":x.name, "Required":amount(x.required,x.unit),
-                       "Available":amount(x.available,x.unit),
-                       "Shortfall":amount(x.shortfall,x.unit) if x.shortfall is not None else "—",
-                       "Status":x.status.title()} for x in d.requirements], hide_index=True)
-        for x in d.requirements:
-            if x.status != "available":
-                st.text(f"{x.name} · {x.explanation}")
+        labels = {"available": ("Enough", "green"), "insufficient": ("Short", "orange"),
+                  "missing": ("Missing", "red"), "unknown": ("Check amount", "gray")}
+        with st.grid(3, min_column_width=280, gap="small"):
+            for x in d.requirements:
+                with st.container(border=True, gap="xsmall"):
+                    label, color = labels.get(x.status, ("Check amount", "gray"))
+                    st.badge(label, color=color)
+                    st.write("**" + escape(x.name) + "**")
+                    stock = "Not in pantry" if x.status == "missing" else (
+                        "Amount unknown" if x.available is None else f"Have {amount(x.available, x.unit)}")
+                    st.text(f"Need {amount(x.required, x.unit)} · {stock}")
+                    if x.status != "available":
+                        st.caption(x.explanation)
         st.write("**Original ingredients**")
         for i in recipe.ingredients:
             st.text(" · ".join(x for x in (i.name, amount(i.quantity,i.unit), i.size, i.preparation,
@@ -174,40 +218,60 @@ def escape(value):
 
 
 def cards(k):
+    if not k.cards:
+        return
+    st.caption("AI-generated illustrations · Ingredients, allergens and portions come from the cookbook. "
+               "Garnishes and sides may differ.")
     if k.detail:
-        details(k.detail)
-    for offset in range(0, len(k.cards), 2):
-        for col, (d, scores) in zip(st.columns(2), k.cards[offset:offset+2]):
+        details(k, k.detail)
+    st.subheader("Your matches", anchor=False)
+    with st.grid(3, min_column_width=310, gap="medium", key="recipes"):
+        for d, scores in k.cards:
             r = d.recipe
-            with col.container(border=True):
-                st.badge("Ready to cook" if d.fully_feasible else "Needs ingredients or checks",
+            with st.container(border=True, gap="small", height="stretch"):
+                photo(k, d)
+                st.badge("Ready to cook" if d.fully_feasible else "Check pantry",
                          color="green" if d.fully_feasible else "orange")
                 st.subheader(escape(r.name), anchor=False)
-                st.text(f"{r.id}   ·   {r.cuisine or r.source.source_name}")
-                st.text("  ·  ".join([r.dietary_classification or "Diet unspecified",
-                                      r.difficulty or "Skill unspecified",f"Serves {r.servings or '—'}"]))
+                st.caption(f"{r.id}   ·   {r.cuisine or r.source.source_name}   ·   {r.dietary_classification or 'Diet unspecified'}   ·   {r.difficulty or 'Skill unspecified'}")
                 prep = r.prep_time_mins if r.prep_time_mins is not None else "—"
                 cook = r.cook_time_mins if r.cook_time_mins is not None else "—"
-                st.caption(f"Prep {prep} min   ·   Cook {cook} min")
+                st.text(f"Prep {prep} min   ·   Cook {cook} min   ·   Serves {d.requested_servings or r.servings or '—'}")
                 st.text(f"{len(d.missing)} missing   ·   {len(d.insufficient)} short   ·   {len(d.unknown)} unknown")
                 if scores:
                     rank = scores.semantic if k.page.effective_mode == "semantic" else scores.hybrid
-                    label = f"Quantity coverage {scores.quantity_coverage:.0%}  ·  Feasibility score {scores.feasibility:.2f}"
-                    st.caption(label + (f"  ·  Rank score {rank:.2f}" if rank is not None else ""))
+                    st.progress(float(scores.quantity_coverage))
+                    st.caption(f"Quantity coverage {scores.quantity_coverage:.0%}  ·  Feasibility {scores.feasibility:.2f}"
+                               + (f"  ·  Rank {rank:.2f}" if rank is not None else ""))
                 if st.button("View recipe", key="view-"+d.reference_id, width="stretch", icon=":material/menu_book:"):
                     act(k, k.select, d.reference_id, d.internal_id)
 
 
-def discover(k):
-    with st.form("discover"):
-        st.text_input("What sounds good?", placeholder="A quick lunch, lemon, something crispy…", key="query",
-                      max_chars=2000)
+def summary(k, snapshot):
+    items = snapshot.profile.pantry or []
+    counts = [(len(items), "Pantry items"), (sum(i.quantity is None for i in items), "Unknown amounts"),
+              (len(k.cards), "Matches shown"), (sum(d.fully_feasible for d, _ in k.cards), "Ready to cook")]
+    st.html('<div class="pc-counts">' + "".join(f"<div><b>{n}</b>{label}</div>" for n, label in counts) + "</div>")
+
+
+def discover(k, snapshot):
+    summary(k, snapshot)
+    with st.container(border=True):
+        query = st.text_input("What sounds good?", placeholder="A quick lunch, lemon, something crispy…",
+                              key="query", max_chars=2000, persist_state="session", icon=":material/search:")
         mode, ready, go = st.columns([1.2,1,1], vertical_alignment="bottom")
-        ranking = mode.selectbox("Rank by", ["Hybrid", "Structured", "Semantic"], key="ranking")
-        cook = ready.checkbox("Cook now", help="Only recipes with verified required quantities.")
-        if go.form_submit_button("Find recipes", type="primary", width="stretch"):
-            act(k, k.discover, st.session_state.query, ranking.lower(), cook)
-    st.caption("Direct search uses no Gemini. Text ranks preferences. Set hard restrictions in your profile.")
+        ranking = mode.selectbox("Rank by", ["Hybrid", "Structured", "Semantic"], key="ranking",
+                                 persist_state="session")
+        cook = ready.checkbox("Cook now", help="Only recipes with verified required quantities.",
+                              key="cook_now", persist_state="session")
+        if go.button("Find recipes", type="primary", width="stretch"):
+            act(k, k.discover, query, ranking.lower(), cook)
+    with st.container(horizontal=True, vertical_alignment="center"):
+        with st.popover("Pantry", icon=":material/grocery:"):
+            pantry(k, snapshot)
+        with st.popover("Restrictions", icon=":material/tune:"):
+            preferences(k, snapshot, True)
+        st.caption("No Gemini requests · Text ranks preferences. Set hard limits in My Profile.")
     if k.page:
         st.caption(f"Requested {k.page.requested_mode}   /   Using {k.page.effective_mode}")
         if k.page.fallback_reason:
@@ -216,15 +280,10 @@ def discover(k):
         if not k.cards:
             st.info(k.page.explanation if not k.page.candidates else "No results meet the temporary filters.")
     elif not k.cards:
-        st.subheader("From pantry to plate", anchor=False)
-        for col, title, hint in zip(st.columns(3),
-                ("01  ·  Stock your pantry", "02  ·  Choose your filters", "03  ·  Check quantities"),
-                ("Add items from the sidebar. Leave an unknown amount blank.",
-                 "Confirm allergies and equipment first. Cook now requires full coverage.",
-                 "Open a recipe to see available amounts and shortfalls at your serving size.")):
-            with col.container(border=True):
-                st.write(f"**{title}**")
-                st.caption(hint)
+        if snapshot.profile.pantry:
+            st.info("Your pantry is ready. Find recipes to see current matches and quantity checks.")
+        else:
+            st.info("Start in My Pantry or use Pantry above. Add what you have, then confirm your changes.")
     cards(k)
 
 
@@ -234,7 +293,7 @@ def conversation(k):
     if enabled:
         st.warning("Messages and relevant pantry, profile and recipe data may be sent to Gemini. Charges may apply.")
     else:
-        st.caption("Local only · structured fallback, verified details and missing ingredients. Use the sidebar for edits.")
+        st.caption("Local only · structured fallback, verified details and missing ingredients. Use My Pantry and My Profile for edits.")
     if not k.messages:
         st.subheader("Try asking", anchor=False)
         for col, prompt in zip(st.columns(3), ("Recommend dinner within 20 minutes",
@@ -272,30 +331,37 @@ def experiment(k):
 
 
 def analytics(k):
-    with st.expander("Session analytics", icon=":material/monitoring:"):
+    with st.container():
         data = summarize(k.events)
-        a,b,c,d = st.columns(4)
-        a.metric("Provider attempts", len(data["rows"]))
-        b.metric("Native calls", data["native"])
-        c.metric("Internal calls", data["internal"])
-        d.metric("Total latency", f"{data['latency']/1000:.2f} s")
-        st.caption("Main kitchen only. Latency sums backend actions, including end-to-end conversation turns.")
-        for col, (label, count) in zip(st.columns(4), data["totals"].items()):
-            col.metric(label.title() + " tokens", "Missing" if count is None else count)
-        st.text("Last retrieval mode   " + (data["mode"] or "No search yet"))
+        st.subheader("Session analytics", anchor=False)
+        with st.grid(4, min_column_width=155):
+            for label, field in (("Provider attempts", "attempts"), ("Native calls emitted", "native"),
+                                 ("Tool dispatches", "dispatched"), ("Internal calls", "internal")):
+                st.metric(label, "Unknown" if data[field] is None else data[field], border=True)
+        st.caption("Native calls are recorded model requests for tools, including rejected calls. "
+                   "Dispatches include deterministic work. Internal counts can be unknown after rejection.")
+        with st.grid(4, min_column_width=155):
+            for label, count in data["totals"].items():
+                st.metric(label.title() + " tokens", "Missing" if count is None else count, border=True)
+        with st.grid(3, min_column_width=175):
+            for label, key in (("Model time", "model_ms"), ("Tool time", "tool_ms"), ("Total backend time", "latency")):
+                st.metric(label, "Unknown" if data[key] is None else f"{data[key]:,.0f} ms")
+        st.caption("Session totals exclude the synthetic demo. Model time covers provider attempts.")
+        st.text("Last retrieval mode   " + (data["mode"] or "No search yet")
+                + (" · Structured fallback" if data["fallback"] else ""))
         if data["estimate"] is None:
             st.caption("Estimated expenditure unavailable. No configured rates or insufficient usage data.")
         else:
             st.caption(f"Configured estimate USD {data['estimate']:.6f} · rates dated {data['rates'][0]}")
         st.caption("Actual billing unavailable. Missing fields stay missing. Residual = total − prompt − output. "
-                   "A residual is a calculation, not a provider thinking count.")
+                   "Residual tokens are calculated separately from reported thinking.")
         if data["rows"]:
-            st.table([{"Request":n, **{k:str(v) if v is not None else "Missing" for k,v in r["reported"].items()},
+            st.dataframe([{"Request":n, **{k:str(v) if v is not None else "Missing" for k,v in r["reported"].items()},
                        "Residual":str(r["residual"]) if r["residual"] is not None else "—",
                        "Accounting":r["state"]} for n,r in enumerate(data["rows"],1)])
         if k.events:
             st.caption("Recent actions · last 10")
-            st.table([{"Action":e["action"],"Latency":f"{e['ms']:.0f} ms",
+            st.dataframe([{"Action":e["action"],"Latency":f"{e['ms']:.0f} ms",
                        "Mode":e.get("mode") or "—","Error or fallback":e.get("error") or
                        ("Structured fallback" if e.get("fallback") else "—")} for e in k.events[-10:]])
 
@@ -305,19 +371,19 @@ def render():
         st.session_state.kitchen = Kitchen()
     k = st.session_state.kitchen
     st.html(BANNER.replace("ARTWORK", b64encode(ART).decode("ascii")))
-    with st.sidebar:
-        st.header("My kitchen")
-        snapshot = k.session.snapshot()
-        pending = k.session.pending_update()
-        if not pending:
-            pantry(k, snapshot)
-            preferences(k, snapshot)
-        st.divider()
-        st.button("Reset session", on_click=reset, icon=":material/restart_alt:")
+    snapshot = k.session.snapshot()
+    pending = k.session.pending_update()
+    views = ["Discover", "My Pantry", "Assistant", "My Profile", "Analytics"]
+    if os.getenv("PANTRY_CHEF_DEMO") == "1":
+        views.append("Substitution demo")
+    st.session_state.setdefault("workspace", "Discover")
+    active = st.segmented_control("Workspace", views, required=True,
+                                  format_func=lambda name: "AI Chef" if name == "Assistant" else name,
+                                  key="workspace", label_visibility="collapsed", width="stretch", wrap=True)
     st.caption("The sample cookbook has no confirmed allergen-absence evidence. Declared allergies exclude all sample recipes.")
     task = k.session.context_snapshot().task
     if task.get("constraints") or task.get("no_cook") or task.get("cook_now"):
-        st.caption("Temporary filters apply. Start a fresh task with “new task dinner” in Assistant.")
+        st.caption("Temporary filters apply. Start a fresh task with “new task dinner” in AI Chef.")
         filters = dict(task.get("constraints", {}))
         filters.update({key:"Yes" for key in ("no_cook","cook_now") if task.get(key)})
         st.text("   ·   ".join(f"{key.replace('_', ' ').title()}   {value}" for key,value in filters.items()))
@@ -325,11 +391,26 @@ def render():
         getattr(st, k.notice[0])(k.notice[1])
     if pending:
         review(k, pending)
-    else:
-        views = ["Discover", "Assistant"]
-        if os.getenv("PANTRY_CHEF_DEMO") == "1":
-            views.append("Substitution demo")
-        active = st.segmented_control("Workspace", views, default="Discover", required=True,
-                                      key="workspace", label_visibility="collapsed", width="stretch")
-        {"Discover": discover, "Assistant": conversation, "Substitution demo": experiment}[active](k)
-    analytics(k)
+    elif active == "Discover":
+        discover(k, snapshot)
+    elif active == "My Pantry":
+        summary(k, snapshot)
+        if not snapshot.profile.pantry:
+            st.info("Add an ingredient, then review and confirm it. Leave unknown quantities blank.")
+        with st.container(border=True):
+            pantry(k, snapshot)
+    elif active == "My Profile":
+        st.subheader("My Profile", anchor=False)
+        st.caption("Confirmed restrictions apply across your kitchen. Leave equipment unspecified to skip that filter.")
+        preferences(k, snapshot, True)
+    elif active == "Assistant":
+        st.subheader("AI Chef", anchor=False)
+        conversation(k)
+    elif active == "Analytics":
+        analytics(k)
+    elif active == "Substitution demo":
+        experiment(k)
+    st.divider()
+    with st.container(horizontal=True, vertical_alignment="center"):
+        st.button("Reset session", on_click=reset, icon=":material/restart_alt:")
+        st.caption("Clears this kitchen, conversation and session analytics.")
