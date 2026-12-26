@@ -269,6 +269,7 @@ class ChefSession:
             proposal = self._checked(proposal_id, expected_revision)
             self._profile = validated_profile(proposal.proposed_profile)
             self._revision += 1
+            self._task.pop("ingredients", None)
             self._pending = None
             self._expire()
             return self.snapshot()
@@ -313,11 +314,27 @@ class ChefSession:
     def reject_variation(self, proposal_id: str, expected_revision: int) -> None:
         self._resolve_variation(proposal_id, expected_revision, None)
 
+    def search_snapshot(self) -> ProfileSnapshot:
+        """Add task-only names without quantities to a detached search profile."""
+        from app.normalization import canonical_name
+        with self._lock:
+            snapshot = self.snapshot()
+            if self._task.get("ingredients"):
+                stock = list(snapshot.profile.pantry or [])
+                known = {canonical_name(item.name) for item in stock}
+                for name in self._task["ingredients"]:
+                    key = canonical_name(name)
+                    if key not in known:
+                        stock.append(StockInput(name=name))
+                        known.add(key)
+                snapshot.profile.pantry = stock
+            return snapshot
+
     def _begin_search(self) -> tuple[int, ProfileSnapshot]:
         """Order searches at snapshot time without locking during retrieval."""
         with self._lock:
             self._search_sequence += 1
-            return self._search_sequence, self.snapshot()
+            return self._search_sequence, self.search_snapshot()
 
     def _publish(self, sequence: int, revision: int, profile: UserProfile,
                  identities: dict[str, tuple[int, str]]) -> None:

@@ -1,11 +1,12 @@
 """Per-browser application state. No shared user objects or persistent writes."""
 import asyncio
+import re
 from secrets import token_hex
 from time import monotonic
 
 from app.agent import ChefAgent
 from app.context import ContextStrategy
-from app.prompts import detail_intent, no_cooking
+from app.prompts import detail_intent, dish_name, no_cooking
 from app.ui_services import ConversationPort, LocalSearch, VariationDemo
 
 from app.session import ChefSession, SessionError
@@ -22,6 +23,7 @@ class Kitchen:
         self.session = self.tools.session
         self.ticket = token_hex(12)
         self.messages = []
+        self.history = {}
         self.cards = []
         self.detail = None
         self.page = None
@@ -108,6 +110,12 @@ class Kitchen:
             raise SessionError("INVALID_REFERENCE")
         try:
             self.detail = self.lookup(key, internal_id)
+            if self.messages and self.messages[-1][0] == "assistant":
+                for i in reversed(self.history):
+                    past, _ = self.history[i]
+                    if any(d.reference_id == key for d, _ in past):
+                        self.history[i] = (past, self.detail)
+                        break
         except SessionError:
             self.clear_results()
             raise
@@ -115,13 +123,59 @@ class Kitchen:
     def start_demo(self):
         self.demo = VariationDemo()
 
+    def reply(self, answer, *, recipes=False):
+        if recipes and self.cards:
+            self.history[len(self.messages)] = (tuple(self.cards), self.detail)
+        self.messages.append(("assistant", answer))
+
+    def preview(self, servings):
+        from app.matching import match_ingredients
+        from app.normalization import aggregate_pantry
+        from app.schemas import StoredRecipe
+        from app.tools import IngredientRequirement, QuantityEvidence
+
+        d = self.detail
+        ref = self.session.resolve_reference(d.reference_id, d.internal_id)
+        row = StoredRecipe(internal_id=d.internal_id, recipe=d.recipe, allergen_absence_confirmed=False)
+        lines = match_ingredients(row, aggregate_pantry(ref.effective_profile.pantry), servings)
+        gaps = {status:[QuantityEvidence(**x.model_dump(include=set(QuantityEvidence.model_fields)))
+                        for x in lines if x.status == status]
+                for status in ("missing", "insufficient", "unknown")}
+        requirements = [IngredientRequirement(**x.model_dump(include=set(IngredientRequirement.model_fields)))
+                        for x in lines]
+        self.detail = d.model_copy(update=dict(requested_servings=servings, requirements=requirements,
+                                                fully_feasible=not any(gaps.values()), **gaps))
+
     def local_selection(self, text):
-        if text.lower().strip(" .?!") in {"what am i missing", "what ingredients am i missing",
-                                          "what do i need", "missing ingredients", "what's missing",
-                                          "what ingredients do i need"}:
-            text = "show details"
-        elif not self.cards:
+        if not self.cards:
             return False
+        text = " ".join(text.casefold().split()).strip(" .?!")
+        servings = None
+        portion = re.fullmatch(r"can i (?:make|cook) (?:this|it|that) for "
+                               r"([1-9]\d{0,2}|one|two|three|four|five|six|seven|eight|nine|ten)"
+                               r"(?: people| servings?)?", text)
+        named = re.fullmatch(r"(?:what (?:ingredients )?am i missing for |what do i need for |"
+                             r"how do i (?:make|prepare|cook) |show (?:me )?(?:the )?(?:complete )?"
+                             r"recipe for |(?:show (?:me )?)?details (?:of|for) )(.+?)(?: with cooking instructions)?",
+                             text)
+        if portion:
+            words = "one two three four five six seven eight nine ten".split()
+            servings = int(portion[1]) if portion[1].isdigit() else words.index(portion[1])+1
+            text = "show details"
+        elif text in {"what am i missing", "what ingredients am i missing", "what do i need",
+                      "missing ingredients", "what's missing", "what ingredients do i need",
+                      "how do i prepare this", "how do i prepare it", "how do i make this",
+                      "show me the complete recipe", "show me the cooking instructions"}:
+            text = "show details"
+        elif named:
+            found = [d for d, _ in self.cards if dish_name(d.recipe.name) == dish_name(named[1])]
+            if len(found) > 1:
+                self.reply("Choose the recipe by its displayed ID or position.")
+                return True
+            if found:
+                text = found[0].reference_id
+            elif re.fullmatch(r"[a-z]\d{3,8}|[a-f0-9]{32}", named[1]):
+                text = named[1]
         choices = [d.model_dump(include={"reference_id", "internal_id", "external_id"}) for d, _ in self.cards]
         task = {"presented":choices}
         if self.detail or len(choices) == 1:
@@ -133,11 +187,15 @@ class Kitchen:
             choice = task["selected"]
             self.select(choice["reference_id"], choice["internal_id"])
             answer = "See the current quantities and shortfalls below."
+            if servings:
+                self.preview(servings)
+                answer = ("Enough verified stock." if self.detail.fully_feasible else
+                          "Insufficient or unverified stock.") + f" Preview for {servings}. Your profile is unchanged."
         elif intent.action == "invalid_reference":
             answer = "That reference is outside your current results."
         else:
             answer = "Choose a recipe by its ID or position first."
-        self.messages.append(("assistant", answer))
+        self.reply(answer, recipes=intent.action == "details")
         return True
 
     def ask(self, text, enabled=False, model=None):
@@ -146,10 +204,13 @@ class Kitchen:
         if not text.strip() or len(text) > 2000:
             raise ValueError("Invalid message")
         self.messages.append(("user", text))
-        if not self.session.context_snapshot().task.get("unresolved") and self.local_selection(text):
+        task = self.session.context_snapshot().task
+        if (not task.get("unresolved") or task.get("restartable")) and self.local_selection(text):
             return
         if enabled and not self.access.submit("chat"):
-            self.notice = ("warning", "Gemini access unavailable or chat limit reached.")
+            reason = "budget_exhausted" if self.access.allowed() else "unauthorized"
+            self.events.append(dict(action="chat", ms=0, attempts=0, error=reason, provider_state=reason))
+            self.reply("Chat limit reached." if self.access.allowed() else "Unlock Gemini to use this feature.")
             return
         port = model or ConversationPort(enabled, self.access)
         agent = ChefAgent(port, self.tools, strategy=ContextStrategy.SELECTIVE)
@@ -166,11 +227,15 @@ class Kitchen:
         result = asyncio.run(turn())
         m = result.metrics
         attempts = getattr(port, "attempts", m.model_requests)
+        cause = getattr(port, "failure", None)
+        if m.termination_reason in {"request_limit", "token_limit", "byte_limit"}:
+            cause = "budget_exhausted"
         self.events.append(dict(action="chat", ms=m.total_latency_ms, metrics=m, attempts=attempts,
+                                provider_state=cause,
                                 mode=self.search_service.mode, fallback=self.search_service.fallback,
                                 error=m.termination_reason if result.status == "failed" or
                                 m.termination_reason == "deterministic_fallback" else None))
-        if m.retrieval_calls or result.recipes or result.status in {"clarification_required", "no_match"}:
+        if m.retrieval_calls or result.recipes or result.status == "no_match":
             self.clear_results()
         if result.recipes:
             self.cards = [(d, None) for d in result.recipes]
@@ -193,8 +258,14 @@ class Kitchen:
         else:
             answer = ERRORS.get(m.termination_reason, result.explanation)
         for warning in result.warnings:
+            if warning.startswith("Model unavailable.") and cause:
+                warning = {"disabled":"Gemini is off. Used deterministic checks.",
+                           "unauthorized":"Gemini access required. Used deterministic checks.",
+                           "budget_exhausted":"Demo request limit reached. Used deterministic checks.",
+                           "provider_failure":"Model unavailable after a provider failure. Used deterministic checks."
+                           }.get(cause, warning)
             answer += "\n" + warning
-        self.messages.append(("assistant", answer))
+        self.reply(answer, recipes=bool(result.recipes))
 
     def submit(self, ticket: str, action, *args) -> None:
         """Consume the rendered action before any I/O, including a failing attempt."""

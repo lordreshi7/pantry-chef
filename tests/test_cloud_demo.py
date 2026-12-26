@@ -138,3 +138,110 @@ def test_failed_video_attempts_count(monkeypatch):
     assert other.unlock("test-pass")
     assert youtube.extract("https://youtu.be/abcdefghijk", other).status == "limit"
     assert send.call_count == 3
+
+def test_conversation_recovery_and_temporary_stock():
+    k = Kitchen()
+    original = k.session.snapshot()
+    k.ask("Maybe?")
+    assert k.session.context_snapshot().task["unresolved"]
+    k.ask("I have paneer, onion, tomato, rice and turmeric. What can I cook within 30 minutes?")
+    assert k.cards and k.events[-1]["provider_state"] == "disabled"
+    assert k.events[-1]["attempts"] == 0 and k.search_service.mode == "structured"
+    assert k.session.context_snapshot().task["constraints"]["max_cooking_time_mins"] == 30
+    k.ask("Recommend a vegetarian dinner within 30 minutes.")
+    assert k.cards
+    k.ask("Show me the recipe for Paneer Bhurji.")
+    assert k.detail.recipe.name == "Paneer Bhurji" and k.detail.unknown
+    assert k.session.snapshot() == original and not k.session.pending_update()
+    assert not Kitchen().session.context_snapshot().task
+    k.ask("new task dinner")
+    assert not k.cards and "ingredients" not in k.session.context_snapshot().task
+
+
+def test_selected_followups_and_scaling():
+    k = Kitchen()
+    for item in [dict(name="paneer", quantity=1, unit="g"), dict(name="onion", quantity=1, unit="ml")]:
+        k.stock(None, item)
+        k.decide(k.session.pending_update(), True)
+    k.discover("", "structured", False)
+    d = next(d for d,_ in k.cards if d.recipe.name == "Paneer Bhurji")
+    k.select(d.reference_id, d.internal_id)
+    for msg in ("What ingredients am I missing for Paneer Bhurji?",
+                "Show me the complete recipe for Paneer Bhurji with cooking instructions.",
+                "What ingredients am I missing?", "How do I prepare this?", "Show me the complete recipe for Paneer Bhurji."):
+        k.ask(msg, enabled=True)
+        assert k.detail == d and k.events[-1]["action"] == "get_recipe_details"
+    assert d.unknown and d.insufficient and d.missing
+    k.ask("Can I make this for four people?")
+    assert k.detail.requested_servings == 4 and k.session.snapshot().profile.servings is None
+    assert k.detail.insufficient[0].required == d.insufficient[0].required * 4 / d.recipe.servings
+    k.ask("Show me the second recipe.")
+    assert k.detail == k.cards[1][0]
+    k.ask("Show me R999")
+    assert "outside" in k.messages[-1][1] and not demo._attempts
+
+
+def test_clarification_and_restrictions():
+    k = Kitchen()
+    k.ask("help")
+    k.ask("Recommend a vegetarian dinner within 30 minutes.")
+    assert not k.session.context_snapshot().task.get("unresolved")
+    k.ask("I have paneer and no peanuts. What can I cook?")
+    assert not k.cards and "ingredients" not in k.session.context_snapshot().task
+    k = Kitchen()
+    k.propose({"allergies":["milk"]})
+    k.decide(k.session.pending_update(), True)
+    k.ask("I have paneer, onion and tomato. What can I cook?")
+    assert not k.cards and k.session.snapshot().profile.allergies == ["milk"]
+
+
+def test_navigation_and_history(monkeypatch):
+    monkeypatch.setenv("DEMO_ACCESS_CODE", "test-pass")
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "synthetic")
+    app = start()
+    k = app.session_state["kitchen"]
+    assert k.access.unlock("test-pass")
+
+    def nav(view):
+        app.segmented_control[0].set_value(view).run()
+        assert not app.exception
+
+    nav("Assistant")
+    app.toggle[0].set_value(True).run()
+    nav("My Pantry")
+    next(x for x in app.text_input if x.label == "Ingredient").set_value("paneer")
+    click(app, "Review addition")
+    click(app, "Confirm changes")
+    nav("Assistant")
+    assert app.toggle[0].value and k.access.allowed()
+    app.toggle[0].set_value(False).run()
+    nav("Analytics")
+    nav("Assistant")
+    assert not app.toggle[0].value
+    for text in ("Recommend dinner", "How do I prepare this?", "Recommend lunch"):
+        app.chat_input[0].set_value(text).run()
+        assert not app.exception and k.cards
+    assert len(k.history) == 3 and len(app.expander) >= 2
+    n = len(k.events)
+    app.run()
+    assert len(k.events) == n and len(k.messages) == 6 and not demo._attempts
+    k.propose({"servings":4})
+    app.run()
+    click(app,"Confirm changes")
+    assert not k.cards and any("pantry or profile changed" in w.value for w in app.caption)
+    assert not any(b.label == "View recipe" for b in app.button)
+    click(app, "Reset session")
+    assert not app.session_state["kitchen"].history
+
+
+def test_cost_803(monkeypatch):
+    from app.agent import TokenUsage
+    from app.ui_metrics import estimate_cost, reconcile, rates
+    monkeypatch.setenv("PANTRY_RATE_DATE","2026-12-26")
+    monkeypatch.setenv("PANTRY_INPUT_PER_MILLION","0.75")
+    monkeypatch.setenv("PANTRY_GENERATED_PER_MILLION","3.75")
+    for output, thinking in [(39,141),(180,141),(39,None)]:
+        row = reconcile(TokenUsage(623,output,thinking,803))
+        assert row["generated"] == 180
+        assert estimate_cost([row],rates()) == pytest.approx(.00114225)
+    assert estimate_cost([reconcile(TokenUsage())],rates()) is None

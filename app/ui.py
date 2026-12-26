@@ -179,9 +179,9 @@ def photo(k, d):
         st.caption("Illustration unavailable")
 
 
-def details(k, d):
+def details(k, d, key="detail"):
     recipe = d.recipe
-    with st.container(border=True, key="detail"):
+    with st.container(border=True, key=key):
         pic, info = st.columns([1, 2], gap="medium")
         with pic:
             photo(k, d)
@@ -315,7 +315,7 @@ def authorized(k):
 
 def conversation(k):
     allowed = authorized(k)
-    enabled = st.toggle("Use Gemini for new messages", key="use_gemini", disabled=not allowed,
+    enabled = st.toggle("Use Gemini for new messages", key="use_gemini", disabled=not allowed, persist_state="session",
                         help="May incur charges. Sends requests and relevant kitchen data to Google.")
     enabled = enabled and allowed
     if enabled:
@@ -328,13 +328,32 @@ def conversation(k):
                                                "Show the first recipe", "What am I missing?")):
             with col.container(border=True):
                 st.text("“" + prompt + "”")
-    for role, text in k.messages:
+    current = {d.reference_id for d, _ in k.cards}
+    active = next((i for i in reversed(k.history)
+                   if current == {d.reference_id for d, _ in k.history[i][0]}), None)
+    revision = k.session.snapshot().revision
+    for i, (role, text) in enumerate(k.messages):
         with st.chat_message(role):
             st.text(text)
+            if i == active:
+                cards(k)
+            elif i in k.history:
+                past, selected = k.history[i]
+                changed = past[0][0].revision != revision
+                st.caption("Historical assessment · pantry or profile changed. Search again before cooking."
+                           if changed else "Earlier assessment · read only")
+                for j, (d, _) in enumerate(past):
+                    item = selected if selected and selected.reference_id == d.reference_id else d
+                    label = (f"{escape(item.recipe.name)} · {len(item.missing)} missing · "
+                             f"{len(item.insufficient)} short · {len(item.unknown)} unknown")
+                    with st.expander(label, key=f"past-{i}-{j}", on_change="rerun") as panel:
+                        if panel.open:
+                            details(k, item, key=f"past-detail-{i}-{j}")
     prompt = st.chat_input("Ask about your kitchen…", max_chars=2000, key="chat-"+k.ticket)
     if prompt:
         act(k, k.ask, prompt, enabled)
-    cards(k)
+    if active is None:
+        cards(k)
 
 
 def experiment(k):
@@ -362,9 +381,15 @@ VIDEO_ERRORS = {
     "limit": "Demo access unavailable or request limit reached.",
     "disabled": "Video extraction is disabled. Check Gemini access and model configuration.",
     "non_recipe": "No recipe found in the clip.",
-    "unsupported": "Unsupported video or multiple recipes. Try one clearly demonstrated dish.",
+    "unsupported": "Gemini could not analyze this video format or content.",
+    "multiple_recipes": "Several recipes were detected without a single main dish.",
+    "insufficient": "The first five minutes did not identify a dish and its ingredients.",
+    "request_rejected": "Gemini rejected the video request (400). Check input and model compatibility.",
+    "access_denied": "Gemini denied access to the request or video (403).",
+    "no_response": "Gemini returned no usable completed response.",
+    "truncated": "Gemini reached its output limit. No draft was accepted.",
     "unavailable": "Video unavailable or private, or access denied.",
-    "invalid": "Incomplete or invalid extraction. No draft was accepted.",
+    "invalid": "Gemini output failed recipe schema validation. No draft was accepted.",
     "timeout": "Video analysis timed out.",
     "quota": "Gemini quota reached.",
     "provider": "Gemini is unavailable. No draft was accepted.",
@@ -450,9 +475,11 @@ def videos(k, snapshot):
 
 def analytics(k):
     if k.video_events:
-        from app.ui_metrics import reconcile
+        from app.ui_metrics import estimate_cost, rates, reconcile
         st.subheader("YouTube extraction", anchor=False)
         st.caption(f"{len(k.video_events)} provider attempts · excluded from kitchen and chat totals below")
+        video_cost = estimate_cost([reconcile(u) for _, _, u in k.video_events], rates())
+        st.caption("Video estimate unavailable" if video_cost is None else f"Video estimate USD {video_cost:.8f}")
         st.dataframe([{"Outcome":status, "Time (ms)":round(ms),
                        **{key:str(v) if v is not None else "Missing"
                           for key,v in reconcile(usage)["reported"].items()}}
@@ -476,10 +503,12 @@ def analytics(k):
         st.caption("Session totals exclude the synthetic demo. Model time covers provider attempts.")
         st.text("Last retrieval mode   " + (data["mode"] or "No search yet")
                 + (" · Structured fallback" if data["fallback"] else ""))
-        if data["estimate"] is None:
-            st.caption("Estimated expenditure unavailable. No configured rates or insufficient usage data.")
+        if not data["rates"]:
+            st.caption("Estimate unavailable. Configure the three pricing settings in DEPLOYMENT.md.")
+        elif data["estimate"] is None:
+            st.caption("Estimate unavailable because provider usage is incomplete or inconsistent.")
         else:
-            st.caption(f"Configured estimate USD {data['estimate']:.6f} · rates dated {data['rates'][0]}")
+            st.caption(f"Configured estimate USD {data['estimate']:.8f} · rates dated {data['rates'][0]}")
         st.caption("Actual billing unavailable. Missing fields stay missing. Residual = total − prompt − output. "
                    "Residual tokens are calculated separately from reported thinking.")
         if data["rows"]:
@@ -489,7 +518,7 @@ def analytics(k):
         if k.events:
             st.caption("Recent actions · last 10")
             st.dataframe([{"Action":e["action"],"Latency":f"{e['ms']:.0f} ms",
-                       "Mode":e.get("mode") or "—","Error or fallback":e.get("error") or
+                       "Mode":e.get("mode") or "—","Error or fallback":e.get("provider_state") or e.get("error") or
                        ("Structured fallback" if e.get("fallback") else "—")} for e in k.events[-10:]])
 
 
@@ -511,6 +540,8 @@ def render():
                                   key="workspace", label_visibility="collapsed", width="stretch", wrap=True)
     st.caption("The sample cookbook has no confirmed allergen-absence evidence. Declared allergies exclude all sample recipes.")
     task = k.session.context_snapshot().task
+    if task.get("ingredients"):
+        st.text("Temporary ingredients · " + ", ".join(task["ingredients"]) + " · Confirmed pantry unchanged")
     if task.get("constraints") or task.get("no_cook") or task.get("cook_now"):
         st.caption("Temporary filters apply. Start a fresh task with “new task dinner” in AI Chef.")
         filters = dict(task.get("constraints", {}))

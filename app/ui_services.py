@@ -92,6 +92,7 @@ class ConversationPort:
         self.access = access or Access()
         self.client = None
         self.attempts = 0
+        self.failure = None
 
     def serialized_size(self, request):
         return self.adapter.serialized_size(request)
@@ -99,8 +100,12 @@ class ConversationPort:
     async def generate(self, request, *, timeout_seconds):
         from app import config
         from app.agent import ModelError
-        if (not self.enabled or not self.access.allowed() or not config.GEMINI_API_KEY
+        if not self.enabled or not self.access.allowed():
+            self.failure = "disabled" if not self.enabled else "unauthorized"
+            raise ModelError()
+        if (not config.GEMINI_API_KEY
                 or config.GEMINI_MODEL != "gemini-3.8-flash" or request.substitutions):
+            self.failure = "unavailable"
             raise ModelError()
         if self.client is None:
             from google import genai
@@ -111,11 +116,16 @@ class ConversationPort:
                 from app.gemini_adapter import GeminiAdapter
                 self.adapter = GeminiAdapter(self.client, config.GEMINI_MODEL)
             except Exception:
+                self.failure = "unavailable"
                 raise ModelError() from None
         if not self.access.reserve():
+            self.failure = "budget_exhausted" if self.access.allowed() else "unauthorized"
             raise ModelError()
         self.attempts += 1
-        return await self.adapter.generate(request, timeout_seconds=timeout_seconds)
+        self.failure = "provider_failure"
+        reply = await self.adapter.generate(request, timeout_seconds=timeout_seconds)
+        self.failure = None
+        return reply
 
     async def close(self):
         if self.client is not None:

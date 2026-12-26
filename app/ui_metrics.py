@@ -36,6 +36,13 @@ def reconcile(raw: TokenUsage):
     return result
 
 
+def estimate_cost(rows, price):
+    #Total minus input already includes any reported thinking tokens.
+    if price and all(r["generated"] is not None for r in rows):
+        return sum((r["reported"]["prompt"]*price[1]+r["generated"]*price[2])/1e6 for r in rows)
+    return None
+
+
 def summarize(events):
     rows = []
     internal = native = dispatched = attempts = 0
@@ -81,9 +88,7 @@ def summarize(events):
         values = [r["reported"][field] for r in rows]
         totals[field] = None if None in values else sum(values)
     price = rates()
-    estimate = None
-    if price and all(r["generated"] is not None for r in rows):
-        estimate = sum((r["reported"]["prompt"]*price[1]+r["generated"]*price[2])/1e6 for r in rows)
+    estimate = estimate_cost(rows, price)
     latest = next((e for e in reversed(events) if e.get("mode")), {})
     return dict(rows=rows, totals=totals, attempts=attempts,
                 model_ms=None if missing_model_time else model_ms, tool_ms=None if missing_tool_time else tool_ms,

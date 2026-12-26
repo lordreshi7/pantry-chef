@@ -167,6 +167,17 @@ def detail_intent(message: str, task: dict) -> Intent | None:
     return None
 
 
+def conversational_ambiguity(message: str) -> bool:
+    """Let an independent request replace conversational ambiguity, never a possible restriction."""
+    text = clean(message).strip(" .?!")
+    return bool(re.fullmatch(
+        r"help|something else|what|it|that|maybe|show details|show me more|anything else|"
+        r"(?:how do i (?:make|prepare|cook) (?:this|it)|what (?:ingredients )?am i missing)|"
+        r"(?:show (?:me )?)?(?:the )?(?:complete )?(?:recipe|instructions|steps)|"
+        r"(?:show (?:me )?)?details (?:of|for) (?:it|this|that)|"
+        r"(?:weather|youtube|order|diagnose)(?: please)?", text))
+
+
 def interpret(message: str, profile: UserProfile, task: dict) -> Intent:
     """Consume supported hard constraints. Never discard unexplained qualifiers."""
     text = clean(message).strip(" .?!")
@@ -176,8 +187,30 @@ def interpret(message: str, profile: UserProfile, task: dict) -> Intent:
         return Intent("profile")
     if text.startswith(("add ", "set ")):
         return _update(text, profile)
+    #Only plain ingredient names. A declaration never authorizes a profile edit.
+    declaration = re.fullmatch(
+        r"i have (.+?)[.,!?;]?\s+(what can i (?:cook|make)|recommend|suggest)(.*)", text)
+    if declaration:
+        names = re.split(r"\s*,\s*(?:and )?|\s+and\s+", declaration[1].rstrip(".,!?;"))
+        if len(names) > 25:
+            return Intent("clarify")
+        for name in names:
+            probe = {}
+            if (not re.fullmatch(r"[a-z][a-z -]{0,59}", name)
+                    or re.search(r"\b(?:add|set|change|remove|exclude|allergy|allergic|no|cannot|need|must)\b", name)
+                    or interpret("recommend " + name, profile, probe).action != "search"
+                    or probe.get("dish") != name):
+                return Intent("clarify")
+        text = ("recommend dinner" if declaration[2].startswith("what") else declaration[2]) + declaration[3]
+        task["ingredients"] = list(dict.fromkeys(names))
+    text = re.sub(r"^what can i (?:cook|make)(?=$| (?:within|under|in|at most) )", "recommend dinner", text)
+    text = re.sub(r"^show (?:me )?(?:the )?(?:complete )?recipe for ", "recommend ", text)
     reset = text.startswith("new task ")
     clarification = text.startswith("clarification:")
+    if task.get("unresolved") and task.get("restartable") and re.match(
+            r"^(?:please )?(?:recommend|suggest|find|show me|give me|i want) .+", text):
+        task.pop("unresolved")
+        task.pop("restartable", None)
     if task.get("unresolved") and not (reset or clarification):
         return Intent("clarify")
     if reset or clarification:
@@ -192,6 +225,7 @@ def interpret(message: str, profile: UserProfile, task: dict) -> Intent:
         if reset:
             task.clear()
         task.pop("unresolved", None)
+        task.pop("restartable", None)
     if text in {"find substitutions", "show substitutions", "find substitutions for this recipe"}:
         return Intent("substitutions" if task.get("selected") else "clarify")
     if text in {"show the previous recipe", "show me the previous recipe", "show that recipe",

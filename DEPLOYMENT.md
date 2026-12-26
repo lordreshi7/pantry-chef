@@ -12,11 +12,20 @@ PANTRY_CHEF_CLOUD_DEMO = "1"
 GEMINI_MODEL = "gemini-3.8-flash"
 GEMINI_API_KEY = ""
 DEMO_ACCESS_CODE = ""
+PANTRY_RATE_DATE = "2026-12-26"
+PANTRY_INPUT_PER_MILLION = "0.75"
+PANTRY_GENERATED_PER_MILLION = "3.75"
 ```
 
-5. Save and select **Deploy**. Check the build log privately. Verify the app in a fresh browser session before sharing its URL. Replace the README placeholder only after verification. After changing secrets, reboot the app.
+5. Save and select **Deploy**. Check the build log privately. Verify the app in a fresh browser session before sharing its URL. After changing secrets, reboot the app.
 
 See the official [deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) and [dependency discovery rules](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies).
+
+### Optional Analytics pricing
+
+These three PANTRY rate settings enable estimates for standard Gemini 3.8 Flash requests. [Google pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash) lists $0.75 per million input and $3.75 per million generated tokens through December 31, 2026. From January 1, 2027, verify the published $1.50 and $7.50 rates and update both values and the date together. Changes require a restart. The application does not refresh prices automatically. Omit all three settings to leave estimates unavailable.
+
+Analytics prices total minus input once, including thinking. Missing usage stays unknown. The estimate assumes standard uncached token prices and may differ from billed usage, including preview and free-tier video treatment. Video estimates are separate from chat.
 
 ## Verify without spending
 

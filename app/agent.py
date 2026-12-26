@@ -14,7 +14,9 @@ from pydantic import Field, ValidationError
 from app.context import (
     ContextBudget, ContextBuilder, ContextOverflow, ContextStrategy, estimate_tokens, serialized_size,
 )
-from app.prompts import Intent, detail_intent, dish_name, interpret, no_cooking, stage_prompt, substitution_intent
+from app.prompts import (
+    Intent, conversational_ambiguity, detail_intent, dish_name, interpret, no_cooking, stage_prompt, substitution_intent,
+)
 from app.session import Contract, PendingProfileUpdate, ProfileSnapshot, SessionError
 
 from app.tools import (
@@ -527,6 +529,7 @@ class ChefAgent:
         task = turn.tools.session._task
         if selection.intent in {"clarify", "unsupported"}:
             task["unresolved"] = True
+            task["restartable"] = True
             return _clarify(selection.intent)
         if selection.intent == "profile" and turn.profile and turn.intent.action == "profile":
             return AgentResult(status="success", explanation="Confirmed profile.", profile=turn.profile)
@@ -698,6 +701,9 @@ class ChefAgent:
         if turn.intent.action == "substitutions" and not turn.tools.offline_substitutions:
             return _clarify("unsupported")
         if turn.intent.action in {"clarify", "unsupported"}:
+            #Unanswered restrictions stay blocking. Conversational ambiguity can be superseded.
+            benign = conversational_ambiguity(turn.message)
+            session._task["restartable"] = benign and session._task.get("restartable", True)
             session._task["unresolved"] = True
             return _clarify(turn.intent.action)
         if turn.intent.action == "search":
@@ -708,7 +714,7 @@ class ChefAgent:
             selected = GetRecipeDetailsArgs.model_validate(task["selected"], strict=True)
             ref = session.resolve_reference(selected.reference_id, selected.internal_id)
             filters = TemporaryConstraints.model_validate(task.get("constraints", {}), strict=True)
-            if filters.narrow(session.snapshot().profile) != ref.effective_profile:
+            if filters.narrow(session.search_snapshot().profile) != ref.effective_profile:
                 raise _Stop("STALE_REFERENCE")
             if turn.intent.action == "details":
                 await self._execute(turn, ModelToolCall(None, "get_recipe_details", selected.model_dump()))

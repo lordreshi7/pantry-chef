@@ -95,3 +95,26 @@ def test_workspace(sdk):
     assert not other.video and not other.video_events
     next(b for b in app.button if b.label == "Clear recipe").click().run()
     assert not k.video and len(k.video_events) == 1 and sdk.call_count == 1
+
+@pytest.mark.parametrize("link,video", [
+    ("https://www.youtube.com/watch?v=bUounn_Bmy4", "bUounn_Bmy4"),
+    ("https://www.youtube.com/shorts/76XRPY3NR0E", "76XRPY3NR0E")])
+def test_hosted_video_payload(sdk, link, video):
+    result = yt.extract(link)
+    assert result.draft.ingredients[1].quantity is None and result.status == "partial"
+    assert sdk.call_count == 1
+    body = sdk.call_args.args[0]
+    part = body["contents"][0]["parts"][0]
+    assert part["fileData"]["file_uri"] == "https://www.youtube.com/watch?v="+video
+    assert part["videoMetadata"] == {"start_offset":"0s", "end_offset":"300s"}
+    schema = body["generationConfig"]["responseJsonSchema"]
+    assert "maxItems" not in json.dumps(schema) and "title" in schema["$defs"]["Draft"]["properties"]
+
+
+@pytest.mark.parametrize("data,status", [(400,"request_rejected"), (403,"access_denied"),
+    (dict(status="insufficient", recipe=None),"insufficient"),
+    (dict(status="multiple_recipes", recipe=None),"multiple_recipes"),
+    (dict(status="partial", recipe=dict(RECIPE, ingredients=[])), "invalid")])
+def test_distinct_errors(sdk, data, status):
+    sdk.return_value = data
+    assert yt.extract(URL).status == status and sdk.call_count == 1

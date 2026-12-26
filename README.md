@@ -2,7 +2,7 @@
 
 **A pantry-aware recipe assistant with a bounded Gemini agent and deterministic tools.**
 
-[Deployment guide](DEPLOYMENT.md) · [Evaluation](EVALUATION.md) · [Retrieval experiments](evaluation/RETRIEVAL.md) · **Live demo URL** — pending deployment
+[Deployment guide](DEPLOYMENT.md) · [Evaluation](EVALUATION.md) · [Retrieval experiments](evaluation/RETRIEVAL.md) · [Live demo](https://pantry-chef-ai.streamlit.app/)
 
 A recipe can match “quick dinner” and still need twice as much rice as you have. Pantry Chef separates relevance from feasibility. It ranks dishes, checks quantities against a confirmed pantry, and explains missing, insufficient and uncertain ingredients. Try adding an avocado and opening Avocado Toast.
 
@@ -59,13 +59,13 @@ flowchart TD
 
 | Check | Result | Scope |
 |---|---|---|
-| Offline regression | 715 passed, 0 failed, 3 expected opt-in skips | Includes mocked SDK requests and Streamlit workflows |
+| Offline regression | 727 passed, 0 failed, 3 expected opt-in skips | Includes mocked SDK requests and Streamlit workflows |
 | Local integration | All three retrieval modes verified | Read-only MySQL, disposable Chroma and cached MiniLM |
 | 4E live paired evaluation | 32/39 passed, 7 failures, 51 unstarted. Tool selection and argument accuracy each 86.59% | Synthetic retrieval, incomplete evaluation |
 | 4F corrected mock evaluation | 12/12 passed, both tool metrics 16/16 | Includes an exposed development regression |
 | 4F live validation | Two passes, one interruption, nine unstarted | Stopped on missing thinking metadata |
 | 5A application recovery | Two mocked rehearsals passed 4/4 each | Original live invocation inconclusive after an export defect. Usage unknown. Repeat deferred |
-| Portfolio demo and YouTube | Local Chrome startup and six workspaces verified. Native video payload and error handling tested with mocked transport | Hosted deployment and live video extraction unverified |
+| Portfolio demo and YouTube | Local Chrome startup and six workspaces verified. Native video payload and error handling tested with mocked transport | Hosted demo deployed. Live extraction success unverified |
 
 These synthetic results do not establish production accuracy or token savings. Read the [4E review](reports/4E-closure-review.md) and [4F review](reports/4F-final-review.md).
 
