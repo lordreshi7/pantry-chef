@@ -8,7 +8,7 @@ from weakref import finalize
 
 from app.retrieval import retrieve
 from app.vector_store import ROOT, IndexUnavailable, open_index
-from scripts.migrate_json_to_mysql import DIGEST
+from app.demo import DIGEST, Access, cloud
 
 
 class LocalSearch:
@@ -70,7 +70,12 @@ class LocalSearch:
             self._discard()
 
     def rank(self, *args, **kwargs):
+        requested = kwargs.get("mode", "hybrid")
+        if cloud():
+            kwargs["mode"] = "structured"
         results = retrieve(*args, **kwargs, index=self)
+        if cloud() and requested != "structured":
+            results.fallback = "Structured portfolio demo"
         self.mode = results.mode
         self.fallback = bool(results.fallback)
         return results
@@ -80,10 +85,11 @@ class ConversationPort:
     """One turn, one lazy native client. Disabled mode lets ChefAgent fall back locally."""
     paid_provider = True
 
-    def __init__(self, enabled):
+    def __init__(self, enabled, access=None):
         from app.gemini_adapter import GeminiAdapter
         self.adapter = GeminiAdapter(None, "gemini-3.8-flash")
         self.enabled = enabled
+        self.access = access or Access()
         self.client = None
         self.attempts = 0
 
@@ -93,7 +99,7 @@ class ConversationPort:
     async def generate(self, request, *, timeout_seconds):
         from app import config
         from app.agent import ModelError
-        if (not self.enabled or not config.GEMINI_API_KEY
+        if (not self.enabled or not self.access.allowed() or not config.GEMINI_API_KEY
                 or config.GEMINI_MODEL != "gemini-3.8-flash" or request.substitutions):
             raise ModelError()
         if self.client is None:
@@ -106,6 +112,8 @@ class ConversationPort:
                 self.adapter = GeminiAdapter(self.client, config.GEMINI_MODEL)
             except Exception:
                 raise ModelError() from None
+        if not self.access.reserve():
+            raise ModelError()
         self.attempts += 1
         return await self.adapter.generate(request, timeout_seconds=timeout_seconds)
 

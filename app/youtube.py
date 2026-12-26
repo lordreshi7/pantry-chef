@@ -9,6 +9,7 @@ from pydantic import Field, StringConstraints, ValidationError, model_validator
 
 from app import config
 from app.agent import TokenUsage
+from app.demo import Access
 from app.allergens import check_constraints
 from app.matching import match_ingredients
 from app.normalization import aggregate_pantry
@@ -110,7 +111,7 @@ class Result:
     attempted: bool
 
 
-def extract(raw: str) -> Result:
+def extract(raw: str, access: Access | None = None) -> Result:
     from google import genai
     from google.genai import errors, types
     import httpx
@@ -125,6 +126,9 @@ def extract(raw: str) -> Result:
 
     if not config.GEMINI_API_KEY or config.GEMINI_MODEL != MODEL:
         return result("disabled")
+    access = access or Access()
+    if not access.submit("video"):
+        return result("limit")
     try:
         video = types.Part(file_data=types.FileData(file_uri=url, mime_type="video/mp4"),
                            video_metadata=types.VideoMetadata(start_offset="0s", end_offset="300s"))
@@ -135,6 +139,8 @@ def extract(raw: str) -> Result:
             system_instruction=PROMPT, automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True))
         options = types.HttpOptions(timeout=60000, retry_options=types.HttpRetryOptions(attempts=1))
         with genai.Client(api_key=config.GEMINI_API_KEY, vertexai=False, http_options=options) as client:
+            if not access.reserve():
+                return result("limit")
             attempted = True
             response = client.models.generate_content(model=MODEL, contents=[video, "Extract this recipe."],
                                                       config=settings)

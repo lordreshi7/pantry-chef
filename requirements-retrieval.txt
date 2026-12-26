@@ -1,5 +1,5 @@
 #Windows x64, Python 3.13.7. Local CPU retrieval.
--r requirements.txt
+-r requirements-local.txt
 aiohappyeyeballs==2.7.1
 aiohttp==3.14.5
 aiohttp-retry==2.9.1

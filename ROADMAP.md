@@ -1,6 +1,6 @@
 # Pantry Chef roadmap
 
-Milestone 4 is closed for development progression. **Milestone 5A remains open.** Unrestricted production release remains unapproved.
+Milestone 4 is closed for development progression. 5A is closed for development. 5B and 5C are implemented for portfolio review. Unrestricted production release remains unapproved.
 
 ## 0 — Baseline and cleanup · complete
 
@@ -28,15 +28,17 @@ Local MiniLM and persistent Chroma support source-specific indexing, incremental
 - **4F** added request-boundary checks, repeated-search prevention, local detail resolution, intent-specific tool declarations and generation controls. The S42 correction separates the substitution operation from the recipe reference. S42 is exposed. All 12 corrected mock tasks passed, with 16/16 for both tool metrics. Regression passed 612 tests with zero failures and three expected skips.
 - The [live series](reports/4F-final-review.md) stopped on C41. Two tasks passed, one was interrupted and nine never started. Live acceptance remains incomplete. Production-wide reliability and token savings remain unestablished.
 
-## 5A — Streamlit application · open
+## 5A — Closed for development
 
-The Streamlit implementation is complete. Local verification passed for all three retrieval modes with read-only MySQL, cached MiniLM and disposable Chroma copies. Offline regression passed 645 tests with zero failures and three expected skips. See the [checkpoint](reports/5A-checkpoint.md) and [C41 accounting](EVALUATION.md#c41-accounting).
+Frontend, static illustrations and local retrieval integration are complete. Two offline rehearsals passed all four scenarios after correcting evidence recovery. The original live application test remains inconclusive. Historical usage is unknown and the repeat was deferred. Live acceptance remains incomplete.
 
-Consolidated frontend refinement, static recipe assets and the live Gemini application smoke test remain pending. Live agent acceptance remains incomplete.
+## 5B — YouTube recipe drafts
 
-## 5B — Not started
+Native clipped video input, strict structured extraction, profile-aware comparisons and separate analytics are implemented. SDK transport was mocked. Live extraction remains unverified.
 
-Video ingestion remains deferred.
+## 5C — Portfolio demo prepared
+
+Structured discovery uses a verified 20-record snapshot. Local cloud-mode Chrome checks passed. The offline suite passed 715 tests with three expected skips. Follow [deployment instructions](DEPLOYMENT.md) and verify the public URL before announcing availability.
 
 ## 6 — Evaluation and release · pending
 

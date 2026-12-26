@@ -2,7 +2,7 @@
 
 ## Start in PowerShell
 
-From the repository root, use the existing virtual environment. The base packages in `requirements.txt` include Streamlit 1.67.0, PyMySQL and google-genai. Semantic and hybrid ranking also use `requirements-retrieval.txt`, the existing Chroma index and cached MiniLM. Startup and pantry editing work without a service connection.
+From the repository root, use the existing virtual environment. The base packages in `requirements-local.txt` include Streamlit 1.67.0, PyMySQL and google-genai. Semantic and hybrid ranking also use `requirements-retrieval.txt`, the existing Chroma index and cached MiniLM. Startup and pantry editing work without a service connection.
 
 ```powershell
 $env:HF_HUB_OFFLINE = '1'
@@ -17,20 +17,28 @@ Use the existing private environment or project `.env` for `DB_HOST`, `DB_PORT`,
 
 ## Use your kitchen
 
-1. Add ingredients in **My kitchen**. Leave an unknown amount blank. Review and confirm each change. Set dietary preferences, allergies, equipment, servings, skill and time in the profile. Unspecified equipment leaves that filter open. Explicitly empty equipment permits no required equipment.
+1. Add ingredients in **My Pantry**. Leave an unknown amount blank. Review and confirm each change. Set dietary preferences, allergies, equipment, servings, skill and time in **My Profile**. Unspecified equipment leaves that filter open. Explicitly empty equipment permits no required equipment.
 2. Use **Discover** for Gemini-free searches. Hybrid uses 60% feasibility and 40% semantic relevance. Structured ranks by pantry fit. Semantic uses text relevance within eligible recipes. Scores indicate ranking, never probability. Enter hard requirements in the profile. **Cook now** requires verified quantities.
 3. Check the effective mode above the cards. Open **View recipe** to revalidate the reference and inspect preparation, equipment, serving-adjusted requirements and shortfalls. Recipe selection never deducts stock. The sample cookbook lacks confirmed allergen-absence evidence. Declaring an allergy excludes every sample recipe.
-4. **Assistant** starts with local fallback and deterministic selections. Try “Show the first recipe” and “What am I missing?” after searching. Full natural-language requests require the optional Gemini toggle, a private `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.8-flash`. Enabling it and sending a message may transmit relevant conversation, profile, pantry and recipe data to Google and incur charges. No paid requests run at startup or during direct search.
-5. Review any proposed profile change before continuing. Confirmation checks proposal identity and revision and clears old results. Rejection preserves the current profile. **Reset session** discards the kitchen, messages, proposals and analytics. A new browser session or server restart can also lose in-memory state.
+4. **AI Chef** starts with local fallback and deterministic selections. Try “Show the first recipe” and “What am I missing?” after searching. Full natural-language requests require the optional Gemini toggle, a private `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.8-flash`. Enabling it and sending a message may transmit relevant conversation, profile, pantry and recipe data to Google and incur charges. No paid requests run at startup or during direct search.
+5. Review any proposed profile change before continuing. Confirmation checks proposal identity and revision and clears old results. Rejection preserves the current profile. Navigation preserves the current kitchen, chat, and pending review. Query text, ranking mode and Cook now survive navigation and profile confirmation. Run a new search for updated results. **Reset session** discards the kitchen, messages, proposals and analytics. A new browser session or server restart can also lose in-memory state.
 
 ## Application boundaries
 
-- `streamlit_app.py` configures the page. `.streamlit/config.toml` sets the theme and local server defaults. `app/ui.py` renders forms, cards, chat and analytics. Only static artwork uses HTML.
+- `streamlit_app.py` configures the page. `.streamlit/config.toml` sets the theme. Use the explicit loopback flag for local access. `app/ui.py` renders forms, cards, chat and analytics. HTML is limited to local styling, static artwork and numeric kitchen counts.
 - `app/kitchen.py` holds a Kitchen and ChefSession in Streamlit session state. Submitted actions consume a single-use ticket before service calls. ToolDispatcher validates searches, canonical details and updates. ChefAgent uses provisional SELECTIVE context, existing intent-specific tools, limits and generation settings. No automatic paid retry is added.
 - `app/ui_services.py` binds the lazy Gemini client and serialized per-session search. MySQL is authoritative. Each session needing vectors uses a disposable snapshot of the existing index. Allow temporary space for a copy per active session. Restart after index changes. Avoid concurrent index maintenance.
 - For an isolated example only, set `$env:PANTRY_CHEF_DEMO = '1'` before launch. Prepare the fixed synthetic avocado toast example and confirm or reject the exact proposal. The demo checks the sample cookbook hash, uses detached records and a separate session, and has no access to personal stock. The normal assistant retains the four-tool registry. Culinary and allergen safety of substitutions remain unverified. Remove the variable and restart to hide the demo.
 
+## Recipe illustrations
+
+`app/recipe_images.py` reads the approved `assets/recipes/manifest.json` by source SHA-256 and external recipe ID. Internal IDs serve as verification hints. Seventeen dishes use individual AI-generated WebP illustrations. R005, R017 and R018 intentionally use the neutral image. Never infer allergens, ingredients, diet, equipment or quantities from photographs. Images stay local and are excluded from model and retrieval inputs.
+
+Unknown identities and invalid files use the separately pinned placeholder. A missing or damaged placeholder leaves a text-only card. For a future replacement, review the illustration against the canonical record and verify provenance, source identity, filename, dimensions, byte count and hash. Update the manifest and its reviewed SHA-256 in the resolver together. Update the neutral hash only if the approved fallback changes. Run the bundle tests before release. Keep review candidates outside the runtime directory.
+
 ## Read session analytics
+
+Open **Analytics** for session totals. Native calls count model-emitted tool requests, including rejected calls. Dispatches include agent tool outcomes and direct UI tool calls. Internal counts cover deterministic operations and can be unknown when attribution is ambiguous. Model time sums recorded provider attempts. Tool time includes direct dispatch and agent tool latency. Total backend time includes other processing and excludes browser painting.
 
 `app/ui_metrics.py` separates native model calls from deterministic tool work. Provider attempts count adapter submissions, including failures, without proving billing. Latency sums backend action times and excludes browser rendering. The panel shows the latest mode and ten recent actions. The synthetic demo is excluded.
 
@@ -50,10 +58,18 @@ Cost is unavailable by default. For an optional estimate, supply a verified effe
 $env:RUN_DB_INTEGRATION = '0'
 $env:RUN_CHROMA = '0'
 $env:RUN_LOCAL_MODEL = '0'
-.\.venv\Scripts\python.exe -B -m pytest -q -rs -p no:cacheprovider tests/test_kitchen.py tests/test_ui_search.py
+.\.venv\Scripts\python.exe -B -m pytest -q -rs -p no:cacheprovider tests/test_kitchen.py tests/test_ui_search.py tests/test_frontend.py
 .\.venv\Scripts\python.exe -B -m pytest -q -rs -p no:cacheprovider
 ```
 
 ## Local verification
 
-The [5A checkpoint](reports/5A-checkpoint.md) covers desktop testing with a synthetic pantry, the local MySQL cookbook and cached embeddings. Reset the session before stopping the server to release the disposable index. A disconnected tab may retain its resources until the session expires. Abrupt termination or open Windows file handles can leave temporary files. Mobile layouts and the live Gemini application workflow remain unverified.
+The [5A checkpoint](reports/5A-checkpoint.md) covers desktop testing with a synthetic pantry, the local MySQL cookbook and cached embeddings. Reset the session before stopping the server to release the disposable index. A disconnected tab may retain its resources until the session expires. Abrupt termination or open Windows file handles can leave temporary files. Local Chrome checks covered the six-workspace portfolio demo with synthetic inputs. Live 5A application acceptance remains inconclusive and the repeat test was deferred.
+
+## YouTube Recipes
+
+Paste a single public HTTPS watch, Shorts or youtu.be URL and click **Extract recipe**. This submits one clipped Gemini request, even when the AI Chef toggle is off. Use only public material you are authorized to analyze. The first five minutes can be incomplete. A validated draft remains in the current session and changes to the confirmed pantry or profile refresh its comparison. Check uncertain amounts and all dietary claims against the source. Clear the recipe to discard the draft. Analytics retains separate video counters until reset.
+
+## Portfolio mode
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the structured-only snapshot, access code and spending limits. Use the root requirements only for this mode. The local retrieval stack remains separate.

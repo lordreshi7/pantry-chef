@@ -1,12 +1,16 @@
 # Pantry Chef engineering handover
 
-## Milestone 5A · open
+## Portfolio MVP · 5A closed for development
 
-The Streamlit implementation is complete. Start with the [application guide](STREAMLIT.md). Structured, semantic and hybrid discovery passed local integration verification. The [checkpoint summary](reports/5A-checkpoint.md) records the original fallback defect, correction and cleanup limitations. The offline suite passed 645 tests with zero failures and three expected integration skips.
+The Streamlit implementation is complete. Start with the [application guide](STREAMLIT.md). Structured, semantic and hybrid discovery passed local integration verification. The [checkpoint summary](reports/5A-checkpoint.md) records the original fallback defect, correction and cleanup limitations. The offline suite passed 715 tests with zero failures and three expected integration skips.
 
 Keep the authoritative MySQL connection read-only during discovery. Each session lazily opens a disposable Chroma snapshot using a Path destination. Reset closes the client before releasing the snapshot. A disconnected tab can retain its session and abrupt process termination can leave temporary files. Preserve structured fallback, explicit profile confirmation and independent telemetry for provider-reported and derived values.
 
-Pending work includes consolidated frontend refinement, static recipe assets and a separately authorized live Gemini application smoke test. Local verification used zero Gemini requests. Milestone 5B has not started.
+The six workspaces share one Kitchen. Search settings survive profile review while confirmation expires the previous results. The pinned local manifest covers 17 recipe illustrations and intentional placeholder mappings for R005, R017 and R018. Follow the [asset review instructions](STREAMLIT.md#recipe-illustrations) when replacing images. The original live 5A execution remains inconclusive after a final export error. Its usage and charges are unknown. All 23 offline recovery checks passed and the repeat live test was deferred. Preserve the original local marker and report.
+
+**5B** uses a separate single-request Gemini video service. Drafts never enter the cookbook or chat context. Extraction and request limits have mocked coverage only.
+
+**5C** uses [Community Cloud settings](DEPLOYMENT.md) and a structured-only repository. The snapshot was compared field for field with all 20 read-only MySQL projections. The exporter refuses to replace an existing file. For future refreshes use a separate clean export location, review the data and checksum before updating the pin in `app/demo.py`. Never put private recipes or user details in this file. The public app remains undeployed. Chrome verified cloud mode locally without credentials, a database connection or vector services.
 
 ## Milestone 4 closure
 
@@ -60,7 +64,7 @@ Index refresh is a separate operation after ingestion. Text hashes skip unchange
 
 ## Reproduction
 
-Windows x64, PowerShell, existing Python 3.13.7 virtual environment. Base pins are in `requirements.txt`. Optional `requirements-retrieval.txt` includes them plus ChromaDB 1.5.9, Sentence Transformers 5.7.0, CPU Torch 2.16.0 and Transformers 5.27.1. The approved installation passed `pip check`.
+Windows x64, PowerShell, existing Python 3.13.7 virtual environment. Base local pins are in `requirements-local.txt`. Optional `requirements-retrieval.txt` includes them plus ChromaDB 1.5.9, Sentence Transformers 5.7.0, CPU Torch 2.16.0 and Transformers 5.27.1. The approved installation passed `pip check`.
 
 From the project root in a fresh PowerShell session, run the offline suite with integrations disabled.
 

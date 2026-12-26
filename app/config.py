@@ -15,7 +15,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ENV_FILE = PROJECT_ROOT / ".env"
 
 #Load environment variables
-load_dotenv(dotenv_path=ENV_FILE)
+if os.getenv("PANTRY_CHEF_CLOUD_DEMO") != "1":
+    load_dotenv(dotenv_path=ENV_FILE)
 
 
 #========================

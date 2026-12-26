@@ -1,0 +1,2111 @@
+{
+  "source_sha256": "8f17c6b730b3a652ddb02484af37f4ed4437df3688f0780b0040afe2007c7f84",
+  "recipes": [
+    {
+      "internal_id": 2,
+      "recipe": {
+        "id": "R001",
+        "name": "Vegetable Pulao",
+        "cuisine": "Indian",
+        "servings": 2,
+        "prep_time_mins": 10,
+        "cook_time_mins": 20,
+        "difficulty": "beginner",
+        "dietary_classification": "vegetarian",
+        "ingredients": [
+          {
+            "name": "basmati rice",
+            "quantity": 200.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "rinsed",
+            "size": null
+          },
+          {
+            "name": "onion",
+            "quantity": 1.0,
+            "unit": "count",
+            "optional": false,
+            "preparation": "sliced",
+            "size": "medium"
+          },
+          {
+            "name": "peas",
+            "quantity": 100.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "water",
+            "quantity": 400.0,
+            "unit": "ml",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "oil",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "cumin seeds",
+            "quantity": 1.0,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "salt",
+            "quantity": 0.5,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "cilantro",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": true,
+            "preparation": "chopped",
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Heat oil and cumin in saucepan for 2 min.",
+            "duration_mins": 2
+          },
+          {
+            "step_number": 2,
+            "instruction": "Add onion and peas and saute for 4 min.",
+            "duration_mins": 4
+          },
+          {
+            "step_number": 3,
+            "instruction": "Add rice, water and salt, cover and simmer for 14 min until tender.",
+            "duration_mins": 14
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Saucepan",
+            "size_relative": "medium",
+            "size_abs": "2 L",
+            "material": "stainless steel"
+          },
+          {
+            "name": "Cutting board",
+            "size_relative": "medium",
+            "size_abs": null,
+            "material": "wood"
+          }
+        ],
+        "allergens": [],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            1
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 3,
+      "recipe": {
+        "id": "R002",
+        "name": "Dal Tadka",
+        "cuisine": "Indian",
+        "servings": 2,
+        "prep_time_mins": 10,
+        "cook_time_mins": 25,
+        "difficulty": "beginner",
+        "dietary_classification": "vegetarian",
+        "ingredients": [
+          {
+            "name": "red lentils",
+            "quantity": 150.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "rinsed",
+            "size": null
+          },
+          {
+            "name": "water",
+            "quantity": 500.0,
+            "unit": "ml",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "tomato",
+            "quantity": 1.0,
+            "unit": "count",
+            "optional": false,
+            "preparation": "chopped",
+            "size": "medium"
+          },
+          {
+            "name": "turmeric",
+            "quantity": 1.0,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "ghee",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "cumin seeds",
+            "quantity": 1.0,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "salt",
+            "quantity": 0.5,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Simmer lentils, water, tomato and turmeric for 20 min until soft.",
+            "duration_mins": 20
+          },
+          {
+            "step_number": 2,
+            "instruction": "Heat ghee and cumin in frying pan for 2 min.",
+            "duration_mins": 2
+          },
+          {
+            "step_number": 3,
+            "instruction": "Stir tempering and salt into dal and simmer for 3 min.",
+            "duration_mins": 3
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Saucepan",
+            "size_relative": "medium",
+            "size_abs": "2 L",
+            "material": "stainless steel"
+          },
+          {
+            "name": "Frying pan",
+            "size_relative": "small",
+            "size_abs": "20 cm",
+            "material": "stainless steel"
+          }
+        ],
+        "allergens": [
+          "Milk"
+        ],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            2
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 4,
+      "recipe": {
+        "id": "R003",
+        "name": "Paneer Bhurji",
+        "cuisine": "Indian",
+        "servings": 2,
+        "prep_time_mins": 10,
+        "cook_time_mins": 12,
+        "difficulty": "beginner",
+        "dietary_classification": "vegetarian",
+        "ingredients": [
+          {
+            "name": "paneer",
+            "quantity": 200.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "crumbled",
+            "size": null
+          },
+          {
+            "name": "onion",
+            "quantity": 1.0,
+            "unit": "count",
+            "optional": false,
+            "preparation": "chopped",
+            "size": "medium"
+          },
+          {
+            "name": "tomato",
+            "quantity": 1.0,
+            "unit": "count",
+            "optional": false,
+            "preparation": "chopped",
+            "size": "medium"
+          },
+          {
+            "name": "oil",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "turmeric",
+            "quantity": 0.5,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "salt",
+            "quantity": 0.5,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "cilantro",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": true,
+            "preparation": "chopped",
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Heat oil and saute onion for 4 min.",
+            "duration_mins": 4
+          },
+          {
+            "step_number": 2,
+            "instruction": "Add tomato and turmeric and cook for 4 min.",
+            "duration_mins": 4
+          },
+          {
+            "step_number": 3,
+            "instruction": "Stir in paneer and salt and cook for 4 min.",
+            "duration_mins": 4
+          },
+          {
+            "step_number": 4,
+            "instruction": "Garnish with cilantro if desired.",
+            "duration_mins": null
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Frying pan",
+            "size_relative": "medium",
+            "size_abs": "24 cm",
+            "material": "nonstick"
+          }
+        ],
+        "allergens": [
+          "Milk"
+        ],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            3
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 5,
+      "recipe": {
+        "id": "R004",
+        "name": "Chickpea Salad",
+        "cuisine": "Mediterranean",
+        "servings": 2,
+        "prep_time_mins": 15,
+        "cook_time_mins": 0,
+        "difficulty": "beginner",
+        "dietary_classification": "vegan",
+        "ingredients": [
+          {
+            "name": "canned chickpeas",
+            "quantity": 240.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "drained",
+            "size": null
+          },
+          {
+            "name": "cucumber",
+            "quantity": 100.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "diced",
+            "size": null
+          },
+          {
+            "name": "tomato",
+            "quantity": 100.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "diced",
+            "size": null
+          },
+          {
+            "name": "lemon juice",
+            "quantity": 2.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "olive oil",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "salt",
+            "quantity": 0.5,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "parsley",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": true,
+            "preparation": "chopped",
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Combine chickpeas, cucumber and tomato in bowl for 3 min.",
+            "duration_mins": 3
+          },
+          {
+            "step_number": 2,
+            "instruction": "Whisk lemon juice, oil and salt for 1 min.",
+            "duration_mins": 1
+          },
+          {
+            "step_number": 3,
+            "instruction": "Toss with dressing for 1 min and garnish if desired.",
+            "duration_mins": 1
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Mixing bowl",
+            "size_relative": "medium",
+            "size_abs": "2 L",
+            "material": "glass"
+          },
+          {
+            "name": "Knife",
+            "size_relative": "medium",
+            "size_abs": null,
+            "material": "stainless steel"
+          }
+        ],
+        "allergens": [],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            4
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 6,
+      "recipe": {
+        "id": "R005",
+        "name": "Tomato Basil Pasta",
+        "cuisine": "Italian",
+        "servings": 2,
+        "prep_time_mins": 10,
+        "cook_time_mins": 20,
+        "difficulty": "beginner",
+        "dietary_classification": "vegan",
+        "ingredients": [
+          {
+            "name": "dried wheat pasta",
+            "quantity": 180.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "crushed tomatoes",
+            "quantity": 300.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "garlic",
+            "quantity": 2.0,
+            "unit": "cloves",
+            "optional": false,
+            "preparation": "minced",
+            "size": null
+          },
+          {
+            "name": "olive oil",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "salt",
+            "quantity": 0.5,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "basil",
+            "quantity": 5.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "chopped",
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Boil pasta according to package until tender, about 10 min.",
+            "duration_mins": 10
+          },
+          {
+            "step_number": 2,
+            "instruction": "Heat oil and garlic for 2 min.",
+            "duration_mins": 2
+          },
+          {
+            "step_number": 3,
+            "instruction": "Add tomatoes and salt and simmer for 8 min.",
+            "duration_mins": 8
+          },
+          {
+            "step_number": 4,
+            "instruction": "Drain pasta and toss with sauce and basil.",
+            "duration_mins": null
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Saucepan",
+            "size_relative": "large",
+            "size_abs": "3 L",
+            "material": "stainless steel"
+          },
+          {
+            "name": "Frying pan",
+            "size_relative": "medium",
+            "size_abs": "24 cm",
+            "material": "stainless steel"
+          }
+        ],
+        "allergens": [
+          "Wheat"
+        ],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            5
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 7,
+      "recipe": {
+        "id": "R006",
+        "name": "Garlic Butter Pasta",
+        "cuisine": "Italian",
+        "servings": 2,
+        "prep_time_mins": 5,
+        "cook_time_mins": 15,
+        "difficulty": "beginner",
+        "dietary_classification": "vegetarian",
+        "ingredients": [
+          {
+            "name": "dried wheat spaghetti",
+            "quantity": 180.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "butter",
+            "quantity": 30.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "garlic",
+            "quantity": 3.0,
+            "unit": "cloves",
+            "optional": false,
+            "preparation": "minced",
+            "size": null
+          },
+          {
+            "name": "vegetarian Parmesan-style cheese",
+            "quantity": 30.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "grated",
+            "size": null
+          },
+          {
+            "name": "salt",
+            "quantity": 0.5,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "parsley",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": true,
+            "preparation": "chopped",
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Boil spaghetti for 10 min until tender.",
+            "duration_mins": 10
+          },
+          {
+            "step_number": 2,
+            "instruction": "Melt butter and saute garlic for 2 min.",
+            "duration_mins": 2
+          },
+          {
+            "step_number": 3,
+            "instruction": "Toss drained spaghetti with butter, cheese and salt for 3 min.",
+            "duration_mins": 3
+          },
+          {
+            "step_number": 4,
+            "instruction": "Garnish if desired.",
+            "duration_mins": null
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Saucepan",
+            "size_relative": "large",
+            "size_abs": "3 L",
+            "material": "stainless steel"
+          },
+          {
+            "name": "Frying pan",
+            "size_relative": "medium",
+            "size_abs": "24 cm",
+            "material": "stainless steel"
+          }
+        ],
+        "allergens": [
+          "Wheat",
+          "Milk"
+        ],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            6
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 8,
+      "recipe": {
+        "id": "R007",
+        "name": "Spinach Omelette",
+        "cuisine": "American",
+        "servings": 2,
+        "prep_time_mins": 5,
+        "cook_time_mins": 8,
+        "difficulty": "beginner",
+        "dietary_classification": "eggetarian",
+        "ingredients": [
+          {
+            "name": "eggs",
+            "quantity": 3.0,
+            "unit": "count",
+            "optional": false,
+            "preparation": null,
+            "size": "large"
+          },
+          {
+            "name": "spinach",
+            "quantity": 50.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "chopped",
+            "size": null
+          },
+          {
+            "name": "cheddar",
+            "quantity": 30.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "grated",
+            "size": null
+          },
+          {
+            "name": "butter",
+            "quantity": 1.0,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "salt",
+            "quantity": 0.25,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Beat eggs and salt for 1 min.",
+            "duration_mins": 1
+          },
+          {
+            "step_number": 2,
+            "instruction": "Melt butter and wilt spinach for 2 min.",
+            "duration_mins": 2
+          },
+          {
+            "step_number": 3,
+            "instruction": "Pour eggs into pan and cook for 4 min until set.",
+            "duration_mins": 4
+          },
+          {
+            "step_number": 4,
+            "instruction": "Add cheese, fold and cook for 2 min.",
+            "duration_mins": 2
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Frying pan",
+            "size_relative": "medium",
+            "size_abs": "24 cm",
+            "material": "nonstick"
+          },
+          {
+            "name": "Mixing bowl",
+            "size_relative": "small",
+            "size_abs": "1 L",
+            "material": "glass"
+          }
+        ],
+        "allergens": [
+          "Egg",
+          "Milk"
+        ],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            7
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 9,
+      "recipe": {
+        "id": "R008",
+        "name": "Banana Oat Porridge",
+        "cuisine": "American",
+        "servings": 2,
+        "prep_time_mins": 5,
+        "cook_time_mins": 8,
+        "difficulty": "beginner",
+        "dietary_classification": "vegetarian",
+        "ingredients": [
+          {
+            "name": "rolled oats",
+            "quantity": 80.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "milk",
+            "quantity": 350.0,
+            "unit": "ml",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "banana",
+            "quantity": 1.0,
+            "unit": "count",
+            "optional": false,
+            "preparation": "sliced",
+            "size": "medium"
+          },
+          {
+            "name": "cinnamon",
+            "quantity": 0.5,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "honey",
+            "quantity": 1.0,
+            "unit": "tsp",
+            "optional": true,
+            "preparation": null,
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Combine oats and milk and simmer for 7 min, stirring.",
+            "duration_mins": 7
+          },
+          {
+            "step_number": 2,
+            "instruction": "Stir in banana and cinnamon for 1 min.",
+            "duration_mins": 1
+          },
+          {
+            "step_number": 3,
+            "instruction": "Serve with honey if desired.",
+            "duration_mins": null
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Saucepan",
+            "size_relative": "small",
+            "size_abs": "1 L",
+            "material": "stainless steel"
+          }
+        ],
+        "allergens": [
+          "Milk",
+          "Oats"
+        ],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            8
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 10,
+      "recipe": {
+        "id": "R009",
+        "name": "Black Bean Tacos",
+        "cuisine": "Mexican",
+        "servings": 2,
+        "prep_time_mins": 10,
+        "cook_time_mins": 10,
+        "difficulty": "beginner",
+        "dietary_classification": "vegan",
+        "ingredients": [
+          {
+            "name": "corn tortillas",
+            "quantity": 4.0,
+            "unit": "count",
+            "optional": false,
+            "preparation": null,
+            "size": "small"
+          },
+          {
+            "name": "canned black beans",
+            "quantity": 240.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "drained",
+            "size": null
+          },
+          {
+            "name": "tomato",
+            "quantity": 100.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "diced",
+            "size": null
+          },
+          {
+            "name": "cumin",
+            "quantity": 1.0,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "oil",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "salt",
+            "quantity": 0.5,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "lime juice",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Heat oil and cumin for 1 min.",
+            "duration_mins": 1
+          },
+          {
+            "step_number": 2,
+            "instruction": "Add beans and salt and cook for 7 min.",
+            "duration_mins": 7
+          },
+          {
+            "step_number": 3,
+            "instruction": "Warm tortillas for 2 min.",
+            "duration_mins": 2
+          },
+          {
+            "step_number": 4,
+            "instruction": "Fill with beans, tomato and lime juice.",
+            "duration_mins": null
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Frying pan",
+            "size_relative": "medium",
+            "size_abs": "24 cm",
+            "material": "stainless steel"
+          }
+        ],
+        "allergens": [],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            9
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 11,
+      "recipe": {
+        "id": "R010",
+        "name": "Vegetable Quesadilla",
+        "cuisine": "Mexican",
+        "servings": 2,
+        "prep_time_mins": 10,
+        "cook_time_mins": 10,
+        "difficulty": "beginner",
+        "dietary_classification": "vegetarian",
+        "ingredients": [
+          {
+            "name": "wheat tortillas",
+            "quantity": 2.0,
+            "unit": "count",
+            "optional": false,
+            "preparation": null,
+            "size": "large"
+          },
+          {
+            "name": "cheddar",
+            "quantity": 100.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "grated",
+            "size": null
+          },
+          {
+            "name": "bell pepper",
+            "quantity": 80.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "sliced",
+            "size": null
+          },
+          {
+            "name": "onion",
+            "quantity": 50.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "sliced",
+            "size": null
+          },
+          {
+            "name": "oil",
+            "quantity": 1.0,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Saute pepper and onion in oil for 4 min.",
+            "duration_mins": 4
+          },
+          {
+            "step_number": 2,
+            "instruction": "Divide vegetables and cheese between tortillas and fold.",
+            "duration_mins": null
+          },
+          {
+            "step_number": 3,
+            "instruction": "Cook folded tortillas for 3 min per side until golden.",
+            "duration_mins": null
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Frying pan",
+            "size_relative": "medium",
+            "size_abs": "24 cm",
+            "material": "nonstick"
+          }
+        ],
+        "allergens": [
+          "Wheat",
+          "Milk"
+        ],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            10
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 12,
+      "recipe": {
+        "id": "R011",
+        "name": "Tofu Stir-Fry",
+        "cuisine": "Chinese-inspired",
+        "servings": 2,
+        "prep_time_mins": 10,
+        "cook_time_mins": 15,
+        "difficulty": "beginner",
+        "dietary_classification": "vegan",
+        "ingredients": [
+          {
+            "name": "firm tofu",
+            "quantity": 200.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "cubed",
+            "size": null
+          },
+          {
+            "name": "broccoli",
+            "quantity": 150.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "florets",
+            "size": null
+          },
+          {
+            "name": "carrot",
+            "quantity": 100.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "sliced",
+            "size": null
+          },
+          {
+            "name": "soy sauce",
+            "quantity": 2.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "oil",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "ginger",
+            "quantity": 1.0,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": "minced",
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Heat oil and brown tofu for 6 min.",
+            "duration_mins": 6
+          },
+          {
+            "step_number": 2,
+            "instruction": "Add broccoli, carrot and ginger and stir-fry for 7 min.",
+            "duration_mins": 7
+          },
+          {
+            "step_number": 3,
+            "instruction": "Add soy sauce and toss for 2 min.",
+            "duration_mins": 2
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Wok",
+            "size_relative": "large",
+            "size_abs": "30 cm",
+            "material": "carbon steel"
+          }
+        ],
+        "allergens": [
+          "Soy",
+          "Wheat"
+        ],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            11
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 13,
+      "recipe": {
+        "id": "R012",
+        "name": "Egg Fried Rice",
+        "cuisine": "Chinese-inspired",
+        "servings": 2,
+        "prep_time_mins": 10,
+        "cook_time_mins": 10,
+        "difficulty": "beginner",
+        "dietary_classification": "eggetarian",
+        "ingredients": [
+          {
+            "name": "cooked rice",
+            "quantity": 300.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "chilled",
+            "size": null
+          },
+          {
+            "name": "eggs",
+            "quantity": 2.0,
+            "unit": "count",
+            "optional": false,
+            "preparation": null,
+            "size": "large"
+          },
+          {
+            "name": "peas",
+            "quantity": 100.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "soy sauce",
+            "quantity": 2.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "oil",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "green onion",
+            "quantity": 2.0,
+            "unit": "stalks",
+            "optional": false,
+            "preparation": "sliced",
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Heat oil and scramble eggs for 2 min.",
+            "duration_mins": 2
+          },
+          {
+            "step_number": 2,
+            "instruction": "Add peas and rice and stir-fry for 6 min until steaming hot.",
+            "duration_mins": 6
+          },
+          {
+            "step_number": 3,
+            "instruction": "Add soy sauce and green onion and toss for 2 min.",
+            "duration_mins": 2
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Wok",
+            "size_relative": "large",
+            "size_abs": "30 cm",
+            "material": "carbon steel"
+          }
+        ],
+        "allergens": [
+          "Egg",
+          "Soy",
+          "Wheat"
+        ],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            12
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 14,
+      "recipe": {
+        "id": "R013",
+        "name": "Miso Tofu Soup",
+        "cuisine": "Japanese-inspired",
+        "servings": 2,
+        "prep_time_mins": 5,
+        "cook_time_mins": 10,
+        "difficulty": "beginner",
+        "dietary_classification": "vegan",
+        "ingredients": [
+          {
+            "name": "water",
+            "quantity": 500.0,
+            "unit": "ml",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "plain soybean miso paste",
+            "quantity": 2.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "firm tofu",
+            "quantity": 150.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "cubed",
+            "size": null
+          },
+          {
+            "name": "dried wakame",
+            "quantity": 2.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "green onion",
+            "quantity": 1.0,
+            "unit": "stalk",
+            "optional": false,
+            "preparation": "sliced",
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Bring water to a simmer for 4 min.",
+            "duration_mins": 4
+          },
+          {
+            "step_number": 2,
+            "instruction": "Add tofu and wakame and simmer for 5 min.",
+            "duration_mins": 5
+          },
+          {
+            "step_number": 3,
+            "instruction": "Remove from heat, dissolve miso and add green onion for 1 min.",
+            "duration_mins": 1
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Saucepan",
+            "size_relative": "medium",
+            "size_abs": "2 L",
+            "material": "stainless steel"
+          }
+        ],
+        "allergens": [
+          "Soy"
+        ],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            13
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 15,
+      "recipe": {
+        "id": "R014",
+        "name": "Peanut Noodles",
+        "cuisine": "Asian-inspired",
+        "servings": 2,
+        "prep_time_mins": 10,
+        "cook_time_mins": 10,
+        "difficulty": "beginner",
+        "dietary_classification": "vegan",
+        "ingredients": [
+          {
+            "name": "wheat noodles",
+            "quantity": 180.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "peanut butter",
+            "quantity": 2.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "soy sauce",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "lime juice",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "water",
+            "quantity": 3.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": "warm",
+            "size": null
+          },
+          {
+            "name": "carrot",
+            "quantity": 50.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "grated",
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Cook noodles for 8 min until tender.",
+            "duration_mins": 8
+          },
+          {
+            "step_number": 2,
+            "instruction": "Whisk peanut butter, soy sauce, lime juice and water for 2 min.",
+            "duration_mins": 2
+          },
+          {
+            "step_number": 3,
+            "instruction": "Drain noodles and toss with sauce and carrot.",
+            "duration_mins": null
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Saucepan",
+            "size_relative": "medium",
+            "size_abs": "2 L",
+            "material": "stainless steel"
+          },
+          {
+            "name": "Mixing bowl",
+            "size_relative": "medium",
+            "size_abs": "2 L",
+            "material": "glass"
+          }
+        ],
+        "allergens": [
+          "Peanuts",
+          "Wheat",
+          "Soy"
+        ],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            14
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 16,
+      "recipe": {
+        "id": "R015",
+        "name": "Lemon Chicken Skillet",
+        "cuisine": "Mediterranean",
+        "servings": 2,
+        "prep_time_mins": 10,
+        "cook_time_mins": 15,
+        "difficulty": "beginner",
+        "dietary_classification": "non-vegetarian",
+        "ingredients": [
+          {
+            "name": "boneless chicken breast",
+            "quantity": 300.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "sliced",
+            "size": null
+          },
+          {
+            "name": "olive oil",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "lemon juice",
+            "quantity": 2.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "garlic",
+            "quantity": 2.0,
+            "unit": "cloves",
+            "optional": false,
+            "preparation": "minced",
+            "size": null
+          },
+          {
+            "name": "salt",
+            "quantity": 0.5,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Season chicken with salt.",
+            "duration_mins": null
+          },
+          {
+            "step_number": 2,
+            "instruction": "Heat oil and cook chicken for 6 min.",
+            "duration_mins": 6
+          },
+          {
+            "step_number": 3,
+            "instruction": "Turn and cook for 7 min until internal temperature reaches 74 C.",
+            "duration_mins": 7
+          },
+          {
+            "step_number": 4,
+            "instruction": "Add garlic and lemon juice and cook for 2 min.",
+            "duration_mins": 2
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Frying pan",
+            "size_relative": "medium",
+            "size_abs": "24 cm",
+            "material": "stainless steel"
+          },
+          {
+            "name": "Meat thermometer",
+            "size_relative": "small",
+            "size_abs": null,
+            "material": null
+          }
+        ],
+        "allergens": [],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            15
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 17,
+      "recipe": {
+        "id": "R016",
+        "name": "Baked Salmon",
+        "cuisine": "American",
+        "servings": 2,
+        "prep_time_mins": 5,
+        "cook_time_mins": 15,
+        "difficulty": "beginner",
+        "dietary_classification": "non-vegetarian",
+        "ingredients": [
+          {
+            "name": "salmon fillets",
+            "quantity": 2.0,
+            "unit": "count",
+            "optional": false,
+            "preparation": null,
+            "size": "150 g each"
+          },
+          {
+            "name": "olive oil",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "lemon juice",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "salt",
+            "quantity": 0.5,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "dill",
+            "quantity": 1.0,
+            "unit": "tsp",
+            "optional": true,
+            "preparation": "chopped",
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Preheat oven to 200 C.",
+            "duration_mins": null
+          },
+          {
+            "step_number": 2,
+            "instruction": "Place salmon on tray and coat with oil, lemon and salt.",
+            "duration_mins": null
+          },
+          {
+            "step_number": 3,
+            "instruction": "Bake for 15 min or until internal temperature reaches 63 C.",
+            "duration_mins": 15
+          },
+          {
+            "step_number": 4,
+            "instruction": "Garnish with dill if desired.",
+            "duration_mins": null
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Oven",
+            "size_relative": "standard",
+            "size_abs": null,
+            "material": null
+          },
+          {
+            "name": "Baking tray",
+            "size_relative": "medium",
+            "size_abs": "30 x 20 cm",
+            "material": "aluminum"
+          },
+          {
+            "name": "Meat thermometer",
+            "size_relative": "small",
+            "size_abs": null,
+            "material": null
+          }
+        ],
+        "allergens": [
+          "Fish"
+        ],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            16
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 18,
+      "recipe": {
+        "id": "R017",
+        "name": "Cucumber Yogurt Dip",
+        "cuisine": "Indian",
+        "servings": 2,
+        "prep_time_mins": 10,
+        "cook_time_mins": 0,
+        "difficulty": "beginner",
+        "dietary_classification": "vegetarian",
+        "ingredients": [
+          {
+            "name": "plain yogurt",
+            "quantity": 200.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "cucumber",
+            "quantity": 100.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "grated",
+            "size": null
+          },
+          {
+            "name": "roasted cumin powder",
+            "quantity": 0.5,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "salt",
+            "quantity": 0.25,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "mint",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": true,
+            "preparation": "chopped",
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Squeeze excess water from cucumber for 2 min.",
+            "duration_mins": 2
+          },
+          {
+            "step_number": 2,
+            "instruction": "Mix yogurt, cucumber, cumin and salt for 2 min.",
+            "duration_mins": 2
+          },
+          {
+            "step_number": 3,
+            "instruction": "Garnish with mint if desired.",
+            "duration_mins": null
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Mixing bowl",
+            "size_relative": "medium",
+            "size_abs": "1 L",
+            "material": "glass"
+          },
+          {
+            "name": "Grater",
+            "size_relative": "medium",
+            "size_abs": null,
+            "material": "stainless steel"
+          }
+        ],
+        "allergens": [
+          "Milk"
+        ],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            17
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 19,
+      "recipe": {
+        "id": "R018",
+        "name": "Tomato Lentil Soup",
+        "cuisine": "Mediterranean",
+        "servings": 2,
+        "prep_time_mins": 10,
+        "cook_time_mins": 25,
+        "difficulty": "beginner",
+        "dietary_classification": "vegan",
+        "ingredients": [
+          {
+            "name": "red lentils",
+            "quantity": 150.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": "rinsed",
+            "size": null
+          },
+          {
+            "name": "crushed tomatoes",
+            "quantity": 300.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "water",
+            "quantity": 600.0,
+            "unit": "ml",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "onion",
+            "quantity": 1.0,
+            "unit": "count",
+            "optional": false,
+            "preparation": "diced",
+            "size": "medium"
+          },
+          {
+            "name": "olive oil",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "salt",
+            "quantity": 0.5,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Saute onion in oil for 5 min.",
+            "duration_mins": 5
+          },
+          {
+            "step_number": 2,
+            "instruction": "Add lentils, tomatoes, water and salt.",
+            "duration_mins": null
+          },
+          {
+            "step_number": 3,
+            "instruction": "Simmer for 20 min until lentils are soft.",
+            "duration_mins": 20
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Saucepan",
+            "size_relative": "large",
+            "size_abs": "3 L",
+            "material": "stainless steel"
+          }
+        ],
+        "allergens": [],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            18
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 20,
+      "recipe": {
+        "id": "R019",
+        "name": "Avocado Toast",
+        "cuisine": "American",
+        "servings": 2,
+        "prep_time_mins": 5,
+        "cook_time_mins": 5,
+        "difficulty": "beginner",
+        "dietary_classification": "vegan",
+        "ingredients": [
+          {
+            "name": "whole wheat bread",
+            "quantity": 2.0,
+            "unit": "slices",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "avocado",
+            "quantity": 1.0,
+            "unit": "count",
+            "optional": false,
+            "preparation": null,
+            "size": "medium"
+          },
+          {
+            "name": "lemon juice",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "salt",
+            "quantity": 0.25,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "chili flakes",
+            "quantity": 0.25,
+            "unit": "tsp",
+            "optional": true,
+            "preparation": null,
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Toast bread for 3 min.",
+            "duration_mins": 3
+          },
+          {
+            "step_number": 2,
+            "instruction": "Mash avocado with lemon juice and salt for 2 min.",
+            "duration_mins": 2
+          },
+          {
+            "step_number": 3,
+            "instruction": "Spread over toast and add chili flakes if desired.",
+            "duration_mins": null
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Toaster",
+            "size_relative": "standard",
+            "size_abs": null,
+            "material": null
+          },
+          {
+            "name": "Mixing bowl",
+            "size_relative": "small",
+            "size_abs": "1 L",
+            "material": "glass"
+          }
+        ],
+        "allergens": [
+          "Wheat"
+        ],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            19
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    },
+    {
+      "internal_id": 21,
+      "recipe": {
+        "id": "R020",
+        "name": "Apple Cinnamon Pancakes",
+        "cuisine": "American",
+        "servings": 2,
+        "prep_time_mins": 10,
+        "cook_time_mins": 15,
+        "difficulty": "beginner",
+        "dietary_classification": "eggetarian",
+        "ingredients": [
+          {
+            "name": "wheat flour",
+            "quantity": 120.0,
+            "unit": "g",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "egg",
+            "quantity": 1.0,
+            "unit": "count",
+            "optional": false,
+            "preparation": null,
+            "size": "large"
+          },
+          {
+            "name": "milk",
+            "quantity": 180.0,
+            "unit": "ml",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "apple",
+            "quantity": 1.0,
+            "unit": "count",
+            "optional": false,
+            "preparation": "grated",
+            "size": "medium"
+          },
+          {
+            "name": "baking powder",
+            "quantity": 1.0,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "cinnamon",
+            "quantity": 0.5,
+            "unit": "tsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          },
+          {
+            "name": "oil",
+            "quantity": 1.0,
+            "unit": "tbsp",
+            "optional": false,
+            "preparation": null,
+            "size": null
+          }
+        ],
+        "steps": [
+          {
+            "step_number": 1,
+            "instruction": "Whisk flour, baking powder and cinnamon.",
+            "duration_mins": null
+          },
+          {
+            "step_number": 2,
+            "instruction": "Mix in egg, milk and apple until combined.",
+            "duration_mins": null
+          },
+          {
+            "step_number": 3,
+            "instruction": "Heat oil and cook small pancakes in batches for about 2 min per side, 15 min total.",
+            "duration_mins": 15
+          }
+        ],
+        "equipment": [
+          {
+            "name": "Frying pan",
+            "size_relative": "medium",
+            "size_abs": "24 cm",
+            "material": "nonstick"
+          },
+          {
+            "name": "Mixing bowl",
+            "size_relative": "medium",
+            "size_abs": "2 L",
+            "material": "glass"
+          }
+        ],
+        "allergens": [
+          "Wheat",
+          "Egg",
+          "Milk"
+        ],
+        "source": {
+          "source_name": "Sample Cookbook.pdf",
+          "source_type": "pdf",
+          "source_url": null,
+          "page_number": [
+            20
+          ]
+        }
+      },
+      "allergen_absence_confirmed": false
+    }
+  ]
+}

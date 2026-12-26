@@ -6,6 +6,7 @@ import re
 import streamlit as st
 
 from app.kitchen import Kitchen
+from app.demo import cloud, configured
 from app.ui_metrics import summarize
 from app.recipe_images import illustration
 
@@ -54,9 +55,13 @@ def reset():
     kitchen = st.session_state.get("kitchen")
     if kitchen is not None:
         kitchen.search_service.close()
+    counts = kitchen.access.counts if kitchen and cloud() else None
     st.session_state.clear()
+    if counts:
+        st.session_state.kitchen = Kitchen()
+        st.session_state.kitchen.access.counts = counts
     #Synchronize the browser's retained controls with the new empty kitchen.
-    st.session_state.update(workspace="Discover", query="", ranking="Hybrid", cook_now=False)
+    st.session_state.update(workspace="Discover", query="", ranking="Structured" if cloud() else "Hybrid", cook_now=False)
 
 
 def act(k, action, *args):
@@ -257,10 +262,12 @@ def summary(k, snapshot):
 def discover(k, snapshot):
     summary(k, snapshot)
     with st.container(border=True):
-        query = st.text_input("What sounds good?", placeholder="A quick lunch, lemon, something crispy…",
-                              key="query", max_chars=2000, persist_state="session", icon=":material/search:")
+        query = ""
+        if not cloud():
+            query = st.text_input("What sounds good?", placeholder="A quick lunch, lemon, something crispy…",
+                                  key="query", max_chars=2000, persist_state="session", icon=":material/search:")
         mode, ready, go = st.columns([1.2,1,1], vertical_alignment="bottom")
-        ranking = mode.selectbox("Rank by", ["Hybrid", "Structured", "Semantic"], key="ranking",
+        ranking = mode.selectbox("Rank by", ["Structured"] if cloud() else ["Hybrid", "Structured", "Semantic"], key="ranking",
                                  persist_state="session")
         cook = ready.checkbox("Cook now", help="Only recipes with verified required quantities.",
                               key="cook_now", persist_state="session")
@@ -271,7 +278,8 @@ def discover(k, snapshot):
             pantry(k, snapshot)
         with st.popover("Restrictions", icon=":material/tune:"):
             preferences(k, snapshot, True)
-        st.caption("No Gemini requests · Text ranks preferences. Set hard limits in My Profile.")
+        st.caption("No Gemini requests · Ranked by pantry fit." if cloud() else
+                   "No Gemini requests · Text ranks preferences. Set hard limits in My Profile.")
     if k.page:
         st.caption(f"Requested {k.page.requested_mode}   /   Using {k.page.effective_mode}")
         if k.page.fallback_reason:
@@ -287,9 +295,29 @@ def discover(k, snapshot):
     cards(k)
 
 
+def authorized(k):
+    if k.access.allowed():
+        if cloud():
+            st.caption(f"Demo access · {10-k.access.counts['chat']} AI messages and "
+                       f"{3-k.access.counts['video']} video requests left in this session.")
+        return True
+    if not configured():
+        st.info("Gemini is disabled in this demo. Pantry and cookbook tools remain available.")
+        return False
+    with st.form("unlock", clear_on_submit=True):
+        code = st.text_input("Demo access code", type="password", max_chars=256)
+        if st.form_submit_button("Unlock Gemini"):
+            if k.access.unlock(code):
+                st.rerun()
+            st.error("Access denied.")
+    return False
+
+
 def conversation(k):
-    enabled = st.toggle("Use Gemini for new messages", key="use_gemini",
+    allowed = authorized(k)
+    enabled = st.toggle("Use Gemini for new messages", key="use_gemini", disabled=not allowed,
                         help="May incur charges. Sends requests and relevant kitchen data to Google.")
+    enabled = enabled and allowed
     if enabled:
         st.warning("Messages and relevant pantry, profile and recipe data may be sent to Gemini. Charges may apply.")
     else:
@@ -331,6 +359,7 @@ def experiment(k):
 
 
 VIDEO_ERRORS = {
+    "limit": "Demo access unavailable or request limit reached.",
     "disabled": "Video extraction is disabled. Check Gemini access and model configuration.",
     "non_recipe": "No recipe found in the clip.",
     "unsupported": "Unsupported video or multiple recipes. Try one clearly demonstrated dish.",
@@ -347,8 +376,8 @@ def videos(k, snapshot):
     st.subheader("YouTube Recipes", anchor=False)
     st.caption("Send a public video to Gemini for analysis. Only the first five minutes are requested. "
                "Steps or ingredients may be missing. Charges may apply.")
-    enabled = bool(config.GEMINI_API_KEY and config.GEMINI_MODEL == youtube.MODEL)
-    if not enabled:
+    enabled = authorized(k) and bool(config.GEMINI_API_KEY and config.GEMINI_MODEL == youtube.MODEL)
+    if not enabled and not cloud():
         st.info(VIDEO_ERRORS["disabled"])
     with st.form("video-" + k.ticket, enter_to_submit=False):
         raw = st.text_input("Public YouTube or Shorts URL", max_chars=1024, key="video_url",
@@ -362,7 +391,7 @@ def videos(k, snapshot):
             except ValueError:
                 k.notice = ("error", "Enter a valid HTTPS YouTube watch, Shorts or youtu.be link.")
                 return
-            k.video = youtube.extract(url)
+            k.video = youtube.extract(url, k.access)
             if k.video.attempted:
                 k.video_events.append((k.video.status, k.video.ms, k.video.usage))
 
@@ -431,6 +460,7 @@ def analytics(k):
     with st.container():
         data = summarize(k.events)
         st.subheader("Session analytics", anchor=False)
+        st.caption("Kitchen and AI Chef · Video requests are counted separately.")
         with st.grid(4, min_column_width=155):
             for label, field in (("Provider attempts", "attempts"), ("Native calls emitted", "native"),
                                  ("Tool dispatches", "dispatched"), ("Internal calls", "internal")):
@@ -471,7 +501,9 @@ def render():
     snapshot = k.session.snapshot()
     pending = k.session.pending_update()
     views = ["Discover", "My Pantry", "Assistant", "My Profile", "Analytics", "YouTube Recipes"]
-    if os.getenv("PANTRY_CHEF_DEMO") == "1":
+    if cloud():
+        st.caption("Portfolio demo · Structured pantry ranking only. Semantic and hybrid search require local mode.")
+    elif os.getenv("PANTRY_CHEF_DEMO") == "1":
         views.append("Substitution demo")
     st.session_state.setdefault("workspace", "Discover")
     active = st.segmented_control("Workspace", views, required=True,

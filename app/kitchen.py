@@ -10,13 +10,15 @@ from app.ui_services import ConversationPort, LocalSearch, VariationDemo
 
 from app.session import ChefSession, SessionError
 from app.tools import ToolDispatcher
-from scripts.migrate_json_to_mysql import DIGEST
+from app.demo import DIGEST, Access, cloud, snapshot
 
 
 class Kitchen:
     def __init__(self, tools=None):
         self.search_service = LocalSearch()
-        self.tools = tools or ToolDispatcher(ChefSession(DIGEST), retrieval_service=self.search_service.rank)
+        self.access = Access()
+        binding = {"repository_factory": snapshot} if cloud() else {}
+        self.tools = tools or ToolDispatcher(ChefSession(DIGEST), retrieval_service=self.search_service.rank, **binding)
         self.session = self.tools.session
         self.ticket = token_hex(12)
         self.messages = []
@@ -146,7 +148,10 @@ class Kitchen:
         self.messages.append(("user", text))
         if not self.session.context_snapshot().task.get("unresolved") and self.local_selection(text):
             return
-        port = model or ConversationPort(enabled)
+        if enabled and not self.access.submit("chat"):
+            self.notice = ("warning", "Gemini access unavailable or chat limit reached.")
+            return
+        port = model or ConversationPort(enabled, self.access)
         agent = ChefAgent(port, self.tools, strategy=ContextStrategy.SELECTIVE)
         self.search_service.mode = None
         self.search_service.fallback = None
