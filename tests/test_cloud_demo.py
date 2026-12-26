@@ -270,3 +270,87 @@ def test_temporary_recommendation_one_native_request(monkeypatch):
     assert k.detail.recipe.name == "Paneer Bhurji" and k.detail.unknown
     assert k.session.snapshot() == before and not k.session.pending_update()
     assert len(model.requests) == k.access.counts["chat"] == 1
+
+
+def test_conversation_panels_and_context():
+    app = start()
+    app.segmented_control[0].set_value("Assistant").run()
+    k = app.session_state["kitchen"]
+
+    def ask(prompt):
+        app.chat_input[0].set_value(prompt).run()
+        assert not app.exception
+        return [t.value for t in app.text]
+
+    ask("I have paneer, onion, tomato, rice and turmeric. What can I cook within 30 minutes?")
+    assert len(k.cards) == 3
+    before = len(k.events)
+    click(app, "View recipe")
+    first = k.detail.reference_id
+    assert app.session_state["open_recipe"] == ("chat-1", first)
+    click(app, "View recipe")
+    assert k.detail.reference_id != first
+    assert sum(b.label == "Hide recipe" for b in app.button) == 1
+    click(app, "Hide recipe")
+    assert app.session_state["open_recipe"] is None
+    assert len(k.events) == before
+    click(app, "View recipe")
+    assert "Pantry check" in ask("What ingredients am I missing for Paneer Bhurji?")
+    assert app.session_state["open_recipe"] is None
+    assert [x.label for x in app.expander].count("Previous recommendations (3 recipes)") == 1
+    assert not any(b.label == "View recipe" for b in app.button)
+    answer = ask("How do I prepare this?")
+    assert "Cooking instructions" in answer and any(x.startswith("1.  Heat oil") for x in answer)
+    assert not any("shortfalls below" in x for x in answer)
+    assert "Complete recipe" in ask("Show me the complete recipe")
+    assert "Required quantities for 4 servings" in ask("Can I make this for four people?")
+    assert not k.session.snapshot().profile.servings
+    app.segmented_control[0].set_value("Discover").run()
+    click(app, "Find recipes")
+    app.segmented_control[0].set_value("Assistant").run()
+    assert k.cards and sum(b.label == "View recipe" for b in app.button) == len(k.cards)
+    assert not demo._attempts
+
+
+def test_labels_and_comparisons():
+    from app.ui_format import count, human, label, preference
+    from app.ui_recipes import table_row
+    from app.schemas import UserProfile
+    assert human(["vegetarian", "vegan"]) == "Vegetarian, Vegan"
+    assert preference("max_cooking_time_mins", 30) == "Up to 30 min"
+    assert count(1, "video request") == "1 video request"
+    assert "_" not in label("deterministic_fallback")
+    recipe = youtube.Draft(title="Salad", cuisine=None, servings=2, prep_time_mins=10,
+                           cook_time_mins=0, difficulty=None, dietary_classification=None,
+                           allergens=[], equipment=[], steps=["Mix."], uncertainties=[],
+                           ingredients=[dict(name=n, quantity=q, unit=u) for n,q,u in [
+                               ("paneer",250,"g"), ("oil",15,"ml"), ("tomato",4,"count"),
+                               ("salt",None,"to taste"), ("onions",2,"medium sized")]])
+    profile = UserProfile(pantry=[dict(name=n, quantity=q, unit=u) for n,q,u in [
+        ("paneer",200,"g"), ("oil",30,"ml"), ("tomato",20,"g"), ("salt",5,"g")]])
+    lines, _ = recipe.compare("https://www.youtube.com/watch?v=abcdefghijk", profile)
+    assert {table_row(line)[-1] for line in lines} == {
+        "Available", "Missing", "Check quantity", "Incompatible units", "50 g short"}
+
+
+def test_video_session_accounting(monkeypatch):
+    from app.agent import TokenUsage
+    monkeypatch.setenv("PANTRY_RATE_DATE", "2026-01-01")
+    monkeypatch.setenv("PANTRY_INPUT_PER_MILLION", "0.75")
+    monkeypatch.setenv("PANTRY_GENERATED_PER_MILLION", "3.75")
+    app = start()
+    k = app.session_state["kitchen"]
+    k.video_events.append(("partial", 120, TokenUsage(623,39,None,803)))
+    app.segmented_control[0].set_value("Analytics").run()
+
+    def metrics():
+        assert not app.exception
+        return {m.label:m.value for m in app.metric}
+
+    assert metrics()["Combined estimate"] == "$0.00114225"
+    assert metrics()["Thinking tokens"] == "Unknown"
+    k.video_events.append(("timeout", 500, TokenUsage()))
+    app.run()
+    assert metrics()["Provider attempts"] == "2"
+    assert metrics()["Total tokens"] == "Unknown"
+    assert metrics()["Combined estimate"] == "Unavailable"
