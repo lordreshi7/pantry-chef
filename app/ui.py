@@ -330,7 +330,104 @@ def experiment(k):
         act(k, k.demo.decide, False)
 
 
+VIDEO_ERRORS = {
+    "disabled": "Video extraction is disabled. Check Gemini access and model configuration.",
+    "non_recipe": "No recipe found in the clip.",
+    "unsupported": "Unsupported video or multiple recipes. Try one clearly demonstrated dish.",
+    "unavailable": "Video unavailable or private, or access denied.",
+    "invalid": "Incomplete or invalid extraction. No draft was accepted.",
+    "timeout": "Video analysis timed out.",
+    "quota": "Gemini quota reached.",
+    "provider": "Gemini is unavailable. No draft was accepted.",
+}
+
+
+def videos(k, snapshot):
+    from app import config, youtube
+    st.subheader("YouTube Recipes", anchor=False)
+    st.caption("Send a public video to Gemini for analysis. Only the first five minutes are requested. "
+               "Steps or ingredients may be missing. Charges may apply.")
+    enabled = bool(config.GEMINI_API_KEY and config.GEMINI_MODEL == youtube.MODEL)
+    if not enabled:
+        st.info(VIDEO_ERRORS["disabled"])
+    with st.form("video-" + k.ticket, enter_to_submit=False):
+        raw = st.text_input("Public YouTube or Shorts URL", max_chars=1024, key="video_url",
+                            placeholder="https://www.youtube.com/watch?v=…")
+        submit = st.form_submit_button("Extract recipe", type="primary", disabled=not enabled)
+    if enabled and submit:
+        def analyze():
+            k.video = None
+            try:
+                url = youtube.canonical_url(raw)
+            except ValueError:
+                k.notice = ("error", "Enter a valid HTTPS YouTube watch, Shorts or youtu.be link.")
+                return
+            k.video = youtube.extract(url)
+            if k.video.attempted:
+                k.video_events.append((k.video.status, k.video.ms, k.video.usage))
+
+        with st.spinner("Analyzing the first five minutes…"):
+            k.submit(k.ticket, analyze)
+        st.rerun()
+    if k.video is None:
+        return
+    result = k.video
+    with st.container(horizontal=True):
+        st.link_button("Open original video", result.url)
+        if st.button("Clear recipe"):
+            k.video = None
+            st.rerun()
+    r = result.draft
+    if not r:
+        st.warning(VIDEO_ERRORS[result.status])
+        return
+    st.warning("AI-generated, unverified draft · " + ("Partial extraction" if result.status == "partial"
+               else "Extraction complete") + ". Verify every step and allergen against the source.")
+    profile = snapshot.profile
+    matches, checks = r.compare(result.url, profile)
+    with st.container(border=True):
+        st.text(r.title)
+        st.text("   ·   ".join(f"{key} {value if value is not None else 'unknown'}" for key, value in (
+            ("Cuisine", r.cuisine), ("Serves", r.servings), ("Prep (min)", r.prep_time_mins),
+            ("Cook (min)", r.cook_time_mins), ("Difficulty", r.difficulty))))
+        st.text("Equipment · " + (", ".join(r.equipment) or "Unknown"))
+        st.text("Reported diet · " + (r.dietary_classification or "Unknown"))
+        st.text("Reported allergens · " + (", ".join(r.allergens) or "Unknown"))
+        for note in r.uncertainties:
+            st.text("Uncertain · " + note)
+    if any(c.blocks for c in checks):
+        st.error("This draft does not meet or cannot verify your restrictions. Do not rely on it.")
+    for check in checks:
+        if check.status in ("conflict", "unknown"):
+            st.text(check.name.title() + " · " + check.reason)
+    st.subheader("Pantry comparison", anchor=False)
+    if profile.servings:
+        st.caption(f"Comparing for {profile.servings} servings." if r.servings else
+                   "Original yield unknown. Scaled quantities cannot be verified.")
+    st.text("   ·   ".join(f"{state.title()} {sum(m.status == state for m in matches)}"
+                            for state in ("available", "missing", "insufficient", "unknown")))
+    for m in matches:
+        with st.container(border=True):
+            st.text(f"{m.name} · {m.status.title()}")
+            st.text("Video · " + ", ".join(amount(i.quantity, i.unit) for i in m.requirements))
+            st.text(f"Need {amount(m.required, m.unit)}   /   Have {amount(m.available, m.unit)}")
+            st.text(m.explanation)
+    st.subheader("Preparation and cooking", anchor=False)
+    if not r.steps:
+        st.info("No reliable steps extracted.")
+    for n, step in enumerate(r.steps, 1):
+        st.text(f"{n}. {step}")
+
+
 def analytics(k):
+    if k.video_events:
+        from app.ui_metrics import reconcile
+        st.subheader("YouTube extraction", anchor=False)
+        st.caption(f"{len(k.video_events)} provider attempts · excluded from kitchen and chat totals below")
+        st.dataframe([{"Outcome":status, "Time (ms)":round(ms),
+                       **{key:str(v) if v is not None else "Missing"
+                          for key,v in reconcile(usage)["reported"].items()}}
+                      for status, ms, usage in k.video_events])
     with st.container():
         data = summarize(k.events)
         st.subheader("Session analytics", anchor=False)
@@ -373,7 +470,7 @@ def render():
     st.html(BANNER.replace("ARTWORK", b64encode(ART).decode("ascii")))
     snapshot = k.session.snapshot()
     pending = k.session.pending_update()
-    views = ["Discover", "My Pantry", "Assistant", "My Profile", "Analytics"]
+    views = ["Discover", "My Pantry", "Assistant", "My Profile", "Analytics", "YouTube Recipes"]
     if os.getenv("PANTRY_CHEF_DEMO") == "1":
         views.append("Substitution demo")
     st.session_state.setdefault("workspace", "Discover")
@@ -406,6 +503,8 @@ def render():
     elif active == "Assistant":
         st.subheader("AI Chef", anchor=False)
         conversation(k)
+    elif active == "YouTube Recipes":
+        videos(k, snapshot)
     elif active == "Analytics":
         analytics(k)
     elif active == "Substitution demo":

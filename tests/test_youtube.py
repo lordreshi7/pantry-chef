@@ -1,0 +1,97 @@
+import json
+from unittest.mock import Mock
+
+import httpx
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from app import youtube as yt
+from app.schemas import UserProfile
+
+ID = "aBCd-123_XY"
+URL = "https://www.youtube.com/watch?v=" + ID
+RECIPE = dict(title="Soup", cuisine=None, servings=2, prep_time_mins=None, cook_time_mins=15,
+              difficulty=None, dietary_classification="vegetarian", allergens=[], equipment=["Pot"],
+              ingredients=[dict(name="milk", quantity=.5, unit="l"), dict(name="salt", quantity=None, unit=None),
+                           dict(name="oil", quantity=1, unit="tbsp"), dict(name="rice", quantity=1, unit="kg")],
+              steps=["Stir."], uncertainties=[])
+
+
+@pytest.mark.parametrize("path", ["youtube.com/watch?v=", "www.youtube.com/watch?v=", "m.youtube.com/watch?v=",
+                                  "youtu.be/", "youtube.com/shorts/", "www.youtube.com/shorts/"])
+def test_url(path):
+    assert yt.canonical_url("https://" + path + ID + ("&" if "?" in path else "?") + "si=abc") == URL
+
+
+@pytest.mark.parametrize("url", ["http://youtu.be/"+ID, "https://youtu.be:8443/"+ID,
+                                 "https://x@youtu.be/"+ID, URL+"&v="+ID, URL+"x", URL[:-1], URL+"\n",
+                                 "https://youtu.be.evil/"+ID, "https://www.youtube.com/embed/"+ID,
+                                 "https://youtu.be/"+ID+"/", "https://youtube.com/watch?list="+ID])
+def test_invalid(url):
+    with pytest.raises(ValueError):
+        yt.canonical_url(url)
+
+
+@pytest.fixture
+def sdk(monkeypatch):
+    monkeypatch.setattr(yt.config, "GEMINI_API_KEY", "synthetic")
+    monkeypatch.setattr(yt.config, "GEMINI_MODEL", yt.MODEL)
+    send = Mock()
+
+    def respond(client, request, *args, **kwargs):
+        data = send(json.loads(request.content))
+        if isinstance(data, int):
+            return httpx.Response(data, request=request, json={"error":{"code":data, "message":"test"}})
+        return httpx.Response(200, request=request, json={"usageMetadata":{"promptTokenCount":123},
+            "candidates":[{"content":{"role":"model","parts":[{"text":json.dumps(data)}]}, "finishReason":"STOP"}]})
+    monkeypatch.setattr(httpx.Client, "send", respond)
+    send.return_value = dict(status="success", recipe=RECIPE)
+    return send
+
+
+def test_match(sdk):
+    result = yt.extract(URL)
+    assert result.status == "partial" and result.usage.thinking is None and result.usage.prompt == 123
+    assert sdk.call_count == 1
+    body = sdk.call_args.args[0]
+    part = body["contents"][0]["parts"][0]
+    assert part["fileData"]["file_uri"] == URL and part["videoMetadata"]["end_offset"] == "300s"
+    assert "tools" not in body and body["generationConfig"]["maxOutputTokens"] == 4096
+    profile = UserProfile(servings=4, allergies=["milk"], dietary_preference=["vegan"], pantry=[
+        dict(name="milk", quantity=600, unit="ml"), dict(name="rice", quantity=2000, unit="g"),
+        dict(name="salt", quantity=5, unit="g")])
+    lines, checks = result.draft.compare(URL, profile)
+    assert [x.status for x in lines] == ["insufficient","unknown","missing","available"]
+    assert lines[0].shortfall == 400
+    assert {c.name for c in checks if c.blocks} == {"diet","allergens"}
+    profile.servings = 2
+    profile.allergies = ["peanut"]
+    lines, checks = result.draft.compare(URL, profile)
+    assert lines[0].status == "available" and checks[0].blocks and checks[0].status == "unknown"
+
+
+@pytest.mark.parametrize("data,status", [(dict(status="non_recipe", recipe=None),"non_recipe"),
+    (dict(status="unsupported", recipe=None),"unsupported"), (dict(status="success", recipe=None),"invalid"),
+    (dict(status="success", recipe=dict(RECIPE, servings=-1)),"invalid"), (404,"unavailable"),
+    (429,"quota"), (503,"provider"), (httpx.ReadTimeout("test"),"timeout")])
+def test_outcomes(sdk, data, status):
+    if isinstance(data, Exception):
+        sdk.side_effect = data
+    else:
+        sdk.return_value = data
+    result = yt.extract(URL)
+    assert result.status == status and result.draft is None and sdk.call_count == 1
+
+
+def test_workspace(sdk):
+    app = AppTest.from_file("../streamlit_app.py", default_timeout=15).run()
+    app.segmented_control[0].set_value("YouTube Recipes").run()
+    app.text_input(key="video_url").set_value(URL)
+    next(b for b in app.button if b.label == "Extract recipe").click().run()
+    app.run()
+    k = app.session_state["kitchen"]
+    assert not app.exception and k.video.draft.title == "Soup" and sdk.call_count == 1
+    other = AppTest.from_file("../streamlit_app.py").run().session_state["kitchen"]
+    assert not other.video and not other.video_events
+    next(b for b in app.button if b.label == "Clear recipe").click().run()
+    assert not k.video and len(k.video_events) == 1 and sdk.call_count == 1

@@ -26,6 +26,8 @@ class Kitchen:
         self.notice = None
         self.events = []
         self.demo = None
+        self.video = None
+        self.video_events = []
         self.cook_now = False
 
     def dispatch(self, name, **args):
