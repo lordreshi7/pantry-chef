@@ -2,9 +2,11 @@
 
 **A pantry-aware recipe assistant with a bounded Gemini agent and deterministic tools.**
 
-[Deployment guide](DEPLOYMENT.md) · [Evaluation](EVALUATION.md) · [Retrieval experiments](evaluation/RETRIEVAL.md) · [Live demo](https://pantry-chef-ai.streamlit.app/)
+**[Try Pantry Chef live](https://pantry-chef-ai.streamlit.app/)** · [Setup](DEPLOYMENT.md) · [Evaluation](EVALUATION.md) · [Retrieval experiments](evaluation/RETRIEVAL.md)
 
-A recipe can match “quick dinner” and still need twice as much rice as you have. Pantry Chef separates relevance from feasibility. It ranks dishes, checks quantities against a confirmed pantry, and explains missing, insufficient and uncertain ingredients. Try adding an avocado and opening Avocado Toast.
+Explore the cookbook with synthetic pantry data. Gemini chat and video extraction require private demo access.
+
+A recipe can match “quick dinner” and still need twice as much rice as you have. Pantry Chef separates relevance from feasibility. It ranks dishes, checks quantities against a confirmed pantry, and explains missing, insufficient and uncertain ingredients. Try adding 200 g of paneer, then open Paneer Bhurji to see what else you need.
 
 ![Structured results in the portfolio demo with AI-generated recipe illustrations](docs/discover.png)
 
@@ -12,14 +14,19 @@ A recipe can match “quick dinner” and still need twice as much rice as you h
 
 - **Discover** ranks eligible dishes from 20 source-identified cookbook records. Seventeen have reviewed AI illustrations and three intentionally use a placeholder. Images never establish ingredients or safety.
 - **My Pantry and My Profile** handle stock, equipment, serving targets and restrictions. The same matcher aggregates compatible quantities, scales known yields and leaves unsupported conversions unknown. Recipe selection never consumes stock.
-- **AI Chef** uses one bounded agent. It can inspect a profile, propose an update, search and fetch canonical details. Users approve or reject changes in the app.
+- **AI Chef** uses one bounded agent. It can inspect a profile, propose an update, search and fetch canonical details. Users approve or reject changes in the app. Recipe toggles reuse validated results. Follow-ups can show just the method, shortfalls or scaled quantities.
 - **YouTube Recipes** sends a public YouTube or Shorts URL as [native Gemini video input](https://ai.google.dev/gemini-api/docs/video-understanding#youtube). One explicit request analyzes up to the first ten minutes. Pydantic validates a single unverified draft. Pantry comparisons refresh with confirmed profile changes. Drafts stay in the session.
-- **Analytics** distinguishes model-emitted calls, actual dispatches, internal actions, latency and available token counts. Video usage appears separately. Missing thinking counts remain unknown.
+- **Analytics** distinguishes model-emitted calls, actual dispatches, internal actions, latency and available token counts. Video usage appears separately. Combined cost estimates use total minus input for generated tokens, counting thinking once. Missing thinking counts remain unknown.
 
 <details>
-<summary>See the ingredient check for Avocado Toast</summary>
+<summary>Explore the interface · recipe details, AI Chef, YouTube and Analytics</summary>
 
-![Avocado and salt available, whole wheat bread and lemon juice missing](docs/detail.png)
+These local Chrome screenshots use the hosted configuration, sample pantry data and mocked Gemini transport. Video content, timings and estimates illustrate the interface.
+
+![Paneer Bhurji ingredients, instructions and pantry comparison](docs/detail.png)
+![Compact AI Chef recommendations with temporary ingredients](docs/chef.png)
+![Mock video draft with missing and insufficient ingredients](docs/youtube.png)
+![Session analytics with simulated chat and video usage](docs/analytics.png)
 
 </details>
 
@@ -59,7 +66,7 @@ flowchart TD
 
 | Check | Result | Scope |
 |---|---|---|
-| Offline regression | 747 passed, 0 failed, 3 expected opt-in skips | Includes mocked SDK requests and Streamlit workflows |
+| Offline regression | 750 passed, 0 failed, 3 expected opt-in skips | Includes mocked SDK requests and Streamlit workflows |
 | Local integration | All three retrieval modes verified | Read-only MySQL, disposable Chroma and cached MiniLM |
 | 4E live paired evaluation | 32/39 passed, 7 failures, 51 unstarted. Tool selection and argument accuracy each 86.59% | Synthetic retrieval, incomplete evaluation |
 | 4F corrected mock evaluation | 12/12 passed, both tool metrics 16/16 | Includes an exposed development regression |
@@ -67,7 +74,9 @@ flowchart TD
 | 5A application recovery | Two mocked rehearsals passed 4/4 each | Original live invocation inconclusive after an export defect. Usage unknown. Repeat deferred |
 | Portfolio demo and YouTube | Local Chrome startup and six workspaces verified. Native video payload and error handling tested with mocked transport | Manual hosted tests returned partial drafts for a Short and a standard video under the previous five-minute limit. The ten-minute request has only mock coverage |
 
-These synthetic results do not establish production accuracy or token savings. Read the [4E review](reports/4E-closure-review.md) and [4F review](reports/4F-final-review.md).
+**One hosted observation.** For the same ingredient-based recommendation prompt, an earlier run returned invalid JSON after 3 requests, 6,621 tokens and 14.413 seconds. After the routing correction, a run returned a recommendation in 1 request, 821 tokens and 2.154 seconds. These individual observations are not a controlled benchmark. The UI checks for this release used mocked transport.
+
+The incomplete reliability evaluation and synthetic tests do not establish production accuracy or token savings. Read the [4E review](reports/4E-closure-review.md) and [4F review](reports/4F-final-review.md).
 
 ## Run locally
 
@@ -90,8 +99,8 @@ python -B -m pytest -q -rs -p no:cacheprovider
 python -m streamlit run streamlit_app.py --server.address 127.0.0.1
 ```
 
-## Deploy and extend
+## Deployment
 
 On [Streamlit Community Cloud](https://share.streamlit.io), select `lordreshi7/pantry-chef`, branch `main`, entry point `streamlit_app.py`, Python 3.13. Set the cloud flag in [Secrets](DEPLOYMENT.md). Public pantry features work without a key. Hosted Gemini requires an access code and uses session and process limits.
 
-Next steps include independent video extraction checks, fresh held-out agent tasks, stronger abstention on weak matches and provider-side spending controls before wider access.
+Session data is temporary. Process limits can reset and cannot guarantee a spending cap. This small cookbook demonstration has no production reliability or allergen-safety guarantee.

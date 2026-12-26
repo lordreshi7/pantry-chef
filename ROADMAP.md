@@ -1,6 +1,6 @@
 # Pantry Chef roadmap
 
-Milestone 4 is closed for development progression. 5A is closed for development. 5B and 5C are implemented for portfolio review. Unrestricted production release remains unapproved.
+The planned portfolio MVP concludes with 5E. Unrestricted production release remains unapproved.
 
 ## 0 — Baseline and cleanup · complete
 
@@ -34,12 +34,16 @@ Frontend, static illustrations and local retrieval integration are complete. Two
 
 ## 5B — YouTube recipe drafts
 
-Native clipped video input, strict structured extraction, profile-aware comparisons and separate analytics are implemented. SDK transport was mocked. Live extraction remains unverified.
+Native clipped video input, strict structured extraction, profile-aware comparisons and separate analytics are implemented. Mocked SDK checks cover the ten-minute request. Individual hosted trials produced partial drafts for both video formats.
 
-## 5C — Portfolio demo prepared
+## 5C — Hosted portfolio demo
 
-Structured discovery uses a verified 20-record snapshot. Local cloud-mode Chrome checks passed. The offline suite passed 715 tests with three expected skips. Follow [deployment instructions](DEPLOYMENT.md) and verify the public URL before announcing availability.
+Structured discovery uses a verified 20-record snapshot. Local cloud-mode Chrome checks passed. The [hosted app](https://pantry-chef-ai.streamlit.app/) protects Gemini access separately.
 
-## 6 — Evaluation and release · pending
+## 5D and 5E — Hosted corrections and portfolio closure
+
+Conversational selection, temporary ingredients, video comparisons, session analytics and responsive workspace presentation are complete for portfolio use. See [verification scope](README.md#evidence).
+
+## Beyond the portfolio scope · production evaluation
 
 Retain both existing benchmarks. Add fresh labels for unsupported queries, preference tradeoffs and more varied inventories. Verify agent performance, clean setup, offline CI, Docker, README, ERD and secret exclusion. Publish measured limitations alongside results.

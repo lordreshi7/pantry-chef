@@ -1,5 +1,7 @@
 # Deploy Pantry Chef
 
+[Open the hosted demo](https://pantry-chef-ai.streamlit.app/) · Public cookbook access is available without Gemini. Protected requests require private demo access.
+
 ## Community Cloud
 
 1. Sign in at [share.streamlit.io](https://share.streamlit.io) using GitHub. Connect the GitHub account with access to `lordreshi7/pantry-chef` and authorize the repository when prompted.
@@ -25,7 +27,7 @@ See the official [deployment guide](https://docs.streamlit.io/deploy/streamlit-c
 
 These three PANTRY rate settings enable estimates for standard Gemini 3.8 Flash requests. [Google pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash) lists $0.75 per million input and $3.75 per million generated tokens through December 31, 2026. From January 1, 2027, verify the published $1.50 and $7.50 rates and update both values and the date together. Changes require a restart. The application does not refresh prices automatically. Omit all three settings to leave estimates unavailable.
 
-Analytics prices total minus input once, including thinking. Missing usage stays unknown. The estimate assumes standard uncached token prices and may differ from billed usage, including preview and free-tier video treatment. Video estimates are separate from chat.
+Analytics prices total minus input once, including thinking. Missing usage stays unknown. The estimate assumes standard uncached token prices and may differ from billed usage, including preview and free-tier video treatment. Analytics separates video and AI Chef usage and shows a combined estimate only when both can be priced. Expand the accounting sections for request details and rates.
 
 ## Verify without spending
 

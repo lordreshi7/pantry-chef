@@ -1,16 +1,16 @@
 # Pantry Chef engineering handover
 
-## Portfolio MVP · 5A closed for development
+## Portfolio MVP · 5E portfolio closure
 
-The Streamlit implementation is complete. Start with the [application guide](STREAMLIT.md). Structured, semantic and hybrid discovery passed local integration verification. The [checkpoint summary](reports/5A-checkpoint.md) records the original fallback defect, correction and cleanup limitations. The offline suite passed 715 tests with zero failures and three expected integration skips.
+The Streamlit implementation is complete. Start with the [application guide](STREAMLIT.md). Structured, semantic and hybrid discovery passed local integration verification. The [checkpoint summary](reports/5A-checkpoint.md) records the original fallback defect, correction and cleanup limitations. See the [current verification summary](README.md#evidence) for offline and hosted results.
 
 Keep the authoritative MySQL connection read-only during discovery. Each session lazily opens a disposable Chroma snapshot using a Path destination. Reset closes the client before releasing the snapshot. A disconnected tab can retain its session and abrupt process termination can leave temporary files. Preserve structured fallback, explicit profile confirmation and independent telemetry for provider-reported and derived values.
 
 The six workspaces share one Kitchen. Search settings survive profile review while confirmation expires the previous results. The pinned local manifest covers 17 recipe illustrations and intentional placeholder mappings for R005, R017 and R018. Follow the [asset review instructions](STREAMLIT.md#recipe-illustrations) when replacing images. The original live 5A execution remains inconclusive after a final export error. Its usage and charges are unknown. All 23 offline recovery checks passed and the repeat live test was deferred. Preserve the original local marker and report.
 
-**5B** uses a separate single-request Gemini video service. Drafts never enter the cookbook or chat context. Extraction and request limits have mocked coverage only.
+**5B** uses a separate single-request Gemini video service. Drafts never enter the cookbook or chat context. Individual hosted trials produced drafts for regular and short videos. Request limits have mocked coverage.
 
-**5C** uses [Community Cloud settings](DEPLOYMENT.md) and a structured-only repository. The snapshot was compared field for field with all 20 read-only MySQL projections. The exporter refuses to replace an existing file. For future refreshes use a separate clean export location, review the data and checksum before updating the pin in `app/demo.py`. Never put private recipes or user details in this file. The public app remains undeployed. Chrome verified cloud mode locally without credentials, a database connection or vector services.
+**5C** uses [Community Cloud settings](DEPLOYMENT.md) and a structured-only repository. The snapshot was compared field for field with all 20 read-only MySQL projections. The exporter refuses to replace an existing file. For future refreshes use a separate clean export location, review the data and checksum before updating the pin in `app/demo.py`. Never put private recipes or user details in this file. The [public portfolio app](https://pantry-chef-ai.streamlit.app/) requires private access for Gemini. Chrome verified cloud mode locally without credentials, a database connection or vector services.
 
 ## Milestone 4 closure
 
