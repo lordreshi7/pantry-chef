@@ -66,9 +66,13 @@ $env:RUN_LOCAL_MODEL = '0'
 
 The [5A checkpoint](reports/5A-checkpoint.md) covers desktop testing with a synthetic pantry, the local MySQL cookbook and cached embeddings. Reset the session before stopping the server to release the disposable index. A disconnected tab may retain its resources until the session expires. Abrupt termination or open Windows file handles can leave temporary files. Local Chrome checks covered the six-workspace portfolio demo with synthetic inputs. Live 5A application acceptance remains inconclusive and the repeat test was deferred.
 
+## Recommendation completion
+
+For a single authorized native search, AI Chef ranks the returned page and resolves its canonical details inside the remaining tool budget. It checks the requested dish and restrictions before rendering. A successful search needs no additional model request for formatting. Current-result follow-ups use authorized references locally. Temporary ingredient names supply no quantities and never change the confirmed pantry. Analytics distinguishes the native search from internal detail lookups.
+
 ## YouTube Recipes
 
-Paste a single public HTTPS watch, Shorts or youtu.be URL and click **Extract recipe**. This submits one clipped Gemini request, even when the AI Chef toggle is off. Use only public material you are authorized to analyze. The first five minutes can be incomplete. A validated draft remains in the current session and changes to the confirmed pantry or profile refresh its comparison. Check uncertain amounts and all dietary claims against the source. Clear the recipe to discard the draft. Analytics retains separate video counters until reset.
+Paste a single public HTTPS watch, Shorts or youtu.be URL and click **Extract recipe**. This submits one clipped Gemini request, even when the AI Chef toggle is off. Use only public material you are authorized to analyze. The first ten minutes can be incomplete. Verify uncertain steps and review the original extracted ingredients. Whole numbers without units count only for explicitly supported individual foods. Garlic needs an unambiguous unit. A validated draft remains in the current session and changes to the confirmed pantry or profile refresh its comparison. Check uncertain amounts and all dietary claims against the source. Clear the recipe to discard the draft. Analytics retains separate video counters until reset.
 
 ## Portfolio mode
 

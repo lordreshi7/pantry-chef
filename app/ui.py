@@ -383,7 +383,7 @@ VIDEO_ERRORS = {
     "non_recipe": "No recipe found in the clip.",
     "unsupported": "Gemini could not analyze this video format or content.",
     "multiple_recipes": "Several recipes were detected without a single main dish.",
-    "insufficient": "The first five minutes did not identify a dish and its ingredients.",
+    "insufficient": "The first ten minutes did not identify a dish and its ingredients.",
     "request_rejected": "Gemini rejected the video request (400). Check input and model compatibility.",
     "access_denied": "Gemini denied access to the request or video (403).",
     "no_response": "Gemini returned no usable completed response.",
@@ -399,7 +399,7 @@ VIDEO_ERRORS = {
 def videos(k, snapshot):
     from app import config, youtube
     st.subheader("YouTube Recipes", anchor=False)
-    st.caption("Send a public video to Gemini for analysis. Only the first five minutes are requested. "
+    st.caption("Send a public video to Gemini for analysis. Only the first ten minutes are requested. "
                "Steps or ingredients may be missing. Charges may apply.")
     enabled = authorized(k) and bool(config.GEMINI_API_KEY and config.GEMINI_MODEL == youtube.MODEL)
     if not enabled and not cloud():
@@ -420,7 +420,7 @@ def videos(k, snapshot):
             if k.video.attempted:
                 k.video_events.append((k.video.status, k.video.ms, k.video.usage))
 
-        with st.spinner("Analyzing the first five minutes…"):
+        with st.spinner("Analyzing the first ten minutes…"):
             k.submit(k.ticket, analyze)
         st.rerun()
     if k.video is None:
@@ -460,10 +460,18 @@ def videos(k, snapshot):
                    "Original yield unknown. Scaled quantities cannot be verified.")
     st.text("   ·   ".join(f"{state.title()} {sum(m.status == state for m in matches)}"
                             for state in ("available", "missing", "insufficient", "unknown")))
+    unknown = sum(m.required_unknown for m in matches)
+    if unknown:
+        st.caption(f"Required amount unknown for {unknown} groups, including "
+                   f"{sum(m.absent and m.required_unknown for m in matches)} absent from the pantry.")
+    with st.expander("Original extracted ingredients"):
+        for line in r.ingredients:
+            st.text(f"{line.name} · {amount(line.quantity, line.unit)}")
     for m in matches:
         with st.container(border=True):
             st.text(f"{m.name} · {m.status.title()}")
-            st.text("Video · " + ", ".join(amount(i.quantity, i.unit) for i in m.requirements))
+            st.text("Comparison · " + ", ".join(f"{amount(i.quantity, i.unit)} {i.size or ''}".strip()
+                                                  for i in m.requirements))
             st.text(f"Need {amount(m.required, m.unit)}   /   Have {amount(m.available, m.unit)}")
             st.text(m.explanation)
     st.subheader("Preparation and cooking", anchor=False)

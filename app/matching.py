@@ -44,6 +44,14 @@ class IngredientMatch(PantryBaseModel):
     coverage: float = Field(ge=0, le=1)
     explanation: str
 
+    @property
+    def absent(self) -> bool:
+        return not self.pantry
+
+    @property
+    def required_unknown(self) -> bool:
+        return self.required is None
+
 
 class RecipeMatch(PantryBaseModel):
     internal_id: int

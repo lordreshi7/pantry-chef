@@ -13,7 +13,7 @@ A recipe can match “quick dinner” and still need twice as much rice as you h
 - **Discover** ranks eligible dishes from 20 source-identified cookbook records. Seventeen have reviewed AI illustrations and three intentionally use a placeholder. Images never establish ingredients or safety.
 - **My Pantry and My Profile** handle stock, equipment, serving targets and restrictions. The same matcher aggregates compatible quantities, scales known yields and leaves unsupported conversions unknown. Recipe selection never consumes stock.
 - **AI Chef** uses one bounded agent. It can inspect a profile, propose an update, search and fetch canonical details. Users approve or reject changes in the app.
-- **YouTube Recipes** sends a public YouTube or Shorts URL as [native Gemini video input](https://ai.google.dev/gemini-api/docs/video-understanding#youtube). One explicit request analyzes up to the first five minutes. Pydantic validates a single unverified draft. Pantry comparisons refresh with confirmed profile changes. Drafts stay in the session.
+- **YouTube Recipes** sends a public YouTube or Shorts URL as [native Gemini video input](https://ai.google.dev/gemini-api/docs/video-understanding#youtube). One explicit request analyzes up to the first ten minutes. Pydantic validates a single unverified draft. Pantry comparisons refresh with confirmed profile changes. Drafts stay in the session.
 - **Analytics** distinguishes model-emitted calls, actual dispatches, internal actions, latency and available token counts. Video usage appears separately. Missing thinking counts remain unknown.
 
 <details>
@@ -59,13 +59,13 @@ flowchart TD
 
 | Check | Result | Scope |
 |---|---|---|
-| Offline regression | 727 passed, 0 failed, 3 expected opt-in skips | Includes mocked SDK requests and Streamlit workflows |
+| Offline regression | 747 passed, 0 failed, 3 expected opt-in skips | Includes mocked SDK requests and Streamlit workflows |
 | Local integration | All three retrieval modes verified | Read-only MySQL, disposable Chroma and cached MiniLM |
 | 4E live paired evaluation | 32/39 passed, 7 failures, 51 unstarted. Tool selection and argument accuracy each 86.59% | Synthetic retrieval, incomplete evaluation |
 | 4F corrected mock evaluation | 12/12 passed, both tool metrics 16/16 | Includes an exposed development regression |
 | 4F live validation | Two passes, one interruption, nine unstarted | Stopped on missing thinking metadata |
 | 5A application recovery | Two mocked rehearsals passed 4/4 each | Original live invocation inconclusive after an export defect. Usage unknown. Repeat deferred |
-| Portfolio demo and YouTube | Local Chrome startup and six workspaces verified. Native video payload and error handling tested with mocked transport | Hosted demo deployed. Live extraction success unverified |
+| Portfolio demo and YouTube | Local Chrome startup and six workspaces verified. Native video payload and error handling tested with mocked transport | Manual hosted tests returned partial drafts for a Short and a standard video under the previous five-minute limit. The ten-minute request has only mock coverage |
 
 These synthetic results do not establish production accuracy or token savings. Read the [4E review](reports/4E-closure-review.md) and [4F review](reports/4F-final-review.md).
 

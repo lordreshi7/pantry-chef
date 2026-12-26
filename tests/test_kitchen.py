@@ -75,17 +75,17 @@ def test_app_proposal_and_reset():
 
 
 def test_conversation_no_duplicate_and_local_selection():
-    from test_agent import SEARCH, calls, Script, choose
+    from test_agent import SEARCH, calls, Script
     k = Kitchen(make_tools()[0])
-    model = Script(calls(SEARCH), choose)
+    model = Script(calls(SEARCH))
     old = k.ticket
     for _ in range(2):
         k.submit(old, k.ask, "rice", True, model)
-    assert len(model.requests) == 2 and len(k.messages) == 2
+    assert len(model.requests) == 1 and len(k.messages) == 2
     k.ask("What am I missing?", model=model)
-    assert k.detail.external_id == "R001" and len(model.requests) == 2
+    assert k.detail.external_id == "R001" and len(model.requests) == 1
     k.ask("Show the first recipe", model=model)
-    assert len(model.requests) == 2
+    assert len(model.requests) == 1
 
 
 def test_no_provider_and_pending_agent():

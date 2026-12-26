@@ -44,8 +44,7 @@ class ScriptedTransport(httpx.AsyncBaseTransport):
         require(g["maxOutputTokens"] == 1024 and g["temperature"] == 0 and g["candidateCount"] == 1
                 and g["thinkingConfig"]["thinking_level"] == "LOW" and _correlated(body["contents"]))
         names = [f["name"] for tool in body.get("tools", []) for f in tool["functionDeclarations"]]
-        expected = ("search_recipes", "get_recipe_details", "get_recipe_details",
-                    "propose_profile_update", "propose_profile_update")
+        expected = ("search_recipes", "propose_profile_update", "propose_profile_update")
         require(self.sent < len(expected) and names == [expected[self.sent]])
 
         async def send():
@@ -54,14 +53,6 @@ class ScriptedTransport(httpx.AsyncBaseTransport):
             self.sent += 1
             if self.sent == 1:
                 part = dict(functionCall=dict(name="search_recipes", args=dict(mode="hybrid", query="avocado toast")))
-            elif self.sent <= 3:
-                data = body["contents"][-1]["parts"][0]["functionResponse"]["response"]["data"]
-                if self.sent == 2:
-                    hit = data["candidates"][0]
-                    args = {k: hit[k] for k in ("reference_id", "internal_id")}
-                    part = dict(functionCall=dict(name="get_recipe_details", args=args))
-                else:
-                    part = dict(text=json.dumps(dict(intent="select", reference_ids=[data["reference_id"]])))
             else:
                 part = dict(functionCall=dict(name="propose_profile_update", args=dict(changes=dict(servings=4))))
             #Synthetic counters include one absent thinking field. Generated tokens are billed once.
@@ -153,12 +144,12 @@ def rehearse(root):
                 canonical = repo.get_stored_by_source(DIGEST, "R019")
                 require(old and old.recipe == canonical.recipe and old.internal_id == canonical.internal_id
                         and old.fully_feasible and kitchen.search_service.mode == "hybrid"
-                        and session.snapshot() == baseline and wire.sent == 3)
+                        and session.snapshot() == baseline and wire.sent == 1)
             journal.outcome(True)
 
             journal.begin("B")
             ask("Show details for R019")
-            require(old == kitchen.detail and wire.sent == 3 and session.snapshot() == baseline)
+            require(old == kitchen.detail and wire.sent == 1 and session.snapshot() == baseline)
             journal.outcome(True)
             journal.capture("chef", lambda: capture(app, "chef"))
 
@@ -175,7 +166,7 @@ def rehearse(root):
                 click(decision)
                 require(not session.pending_update())
                 if decision == "Reject changes":
-                    require(session.snapshot() == baseline and not app.toggle[0].value)
+                    require(session.snapshot() == baseline and app.toggle[0].value)
             require(session.snapshot().profile == expected and not kitchen.cards and not kitchen.detail)
             from app.session import SessionError
             try:
@@ -204,9 +195,9 @@ def rehearse(root):
             app.run()
             audit = summarize(kitchen.events)
             partial = recover(journal.path)
-            require(not app.exception and len(kitchen.events) == count and wire.sent == audit["attempts"] == 5
-                    and audit["dispatched"] == len(partial["dispatches"]) and audit["native"] == 4
-                    and audit["internal"] == audit["dispatched"] - 4 and audit["totals"]["thinking"] is None
+            require(not app.exception and len(kitchen.events) == count and wire.sent == audit["attempts"] == 3
+                    and audit["dispatched"] == len(partial["dispatches"]) and audit["native"] == 3
+                    and audit["internal"] == audit["dispatched"] - 3 and audit["totals"]["thinking"] is None
                     and audit["rows"][2]["residual"] == 10 and session.snapshot().profile == expected)
             journal.outcome(True)
             journal.capture("analytics", lambda: capture(app, "analytics"))

@@ -213,7 +213,7 @@ class Kitchen:
             self.reply("Chat limit reached." if self.access.allowed() else "Unlock Gemini to use this feature.")
             return
         port = model or ConversationPort(enabled, self.access)
-        agent = ChefAgent(port, self.tools, strategy=ContextStrategy.SELECTIVE)
+        agent = ChefAgent(port, self.tools, strategy=ContextStrategy.SELECTIVE, host_ranked=True)
         self.search_service.mode = None
         self.search_service.fallback = None
 

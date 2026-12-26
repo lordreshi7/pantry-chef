@@ -245,3 +245,28 @@ def test_cost_803(monkeypatch):
         assert row["generated"] == 180
         assert estimate_cost([row],rates()) == pytest.approx(.00114225)
     assert estimate_cost([reconcile(TokenUsage())],rates()) is None
+
+def test_temporary_recommendation_one_native_request(monkeypatch):
+    from app.agent import ModelReply, TokenUsage
+    from app.ui_metrics import summarize
+    from test_agent import Script, SEARCH
+
+    monkeypatch.setenv("DEMO_ACCESS_CODE", "test-pass")
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "synthetic")
+    k = Kitchen()
+    assert k.access.unlock("test-pass")
+    before = k.session.snapshot()
+    model = Script(ModelReply(calls=(SEARCH,), usage=TokenUsage(642,34,114,790)))
+    k.ask("I have paneer, onion, tomato, rice and turmeric. What can I cook within 30 minutes?",
+          enabled=True, model=model)
+    assert len(model.requests) == 1 and model.requests[0][0].allowed_tools == ("search_recipes",)
+    assert k.cards and k.search_service.mode == "structured"
+    assert all(d.recipe.prep_time_mins + d.recipe.cook_time_mins <= 30 for d,_ in k.cards)
+    audit = summarize(k.events)
+    assert audit["attempts"] == audit["native"] == 1
+    assert audit["internal"] == len(k.cards) and audit["dispatched"] == len(k.cards)+1
+    assert audit["totals"] == dict(prompt=642,output=34,thinking=114,total=790)
+    k.ask("What ingredients am I missing for Paneer Bhurji?", enabled=True, model=model)
+    assert k.detail.recipe.name == "Paneer Bhurji" and k.detail.unknown
+    assert k.session.snapshot() == before and not k.session.pending_update()
+    assert len(model.requests) == k.access.counts["chat"] == 1

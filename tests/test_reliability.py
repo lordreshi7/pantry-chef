@@ -267,3 +267,36 @@ def test_holdout_is_sealed_without_running_cases():
     raw = (Path(__file__).resolve().parents[1] / "evaluation/reliability_holdout.json").read_bytes()
     assert sha256(raw.replace(b"\\r\\n", b"\\n")).hexdigest() == (
         "3325cf16cc8bdfb76df8745ac59f021b29c7ad62f110a1874a2669de1bd46550")
+
+@pytest.mark.parametrize("reply,reason", [
+    (ModelReply(text="{",finish_reason="STOP"), "invalid_json"),
+    (ModelReply(text="",finish_reason="STOP"), "empty_response"),
+    (ModelReply(candidate_count=0), "empty_response"),
+    (ModelReply(text="{",finish_reason="MAX_TOKENS"), "provider_limit"),
+    (ModelReply(text='{"intent":"invent"}'), "invalid_selection"),
+])
+def test_verified_detail_survives_format_failure(reply, reason, monkeypatch):
+    from dataclasses import replace
+    from app.agent import TokenUsage
+    from app.ui_metrics import summarize
+
+    def details(request):
+        row = request.history[-1].responses[0]["data"]["candidates"][0]
+        return ModelReply(calls=(call("get_recipe_details", reference_id=row["reference_id"],
+                                      internal_id=row["internal_id"]),), usage=TokenUsage(1767,50,155,1972))
+
+    model = Script(ModelReply(calls=(SEARCH,),usage=TokenUsage(642,34,114,790)), details,
+                   replace(reply,usage=TokenUsage(2840,40,979,3859)))
+    tools, repo = make_tools()
+    result = run(model, "recommend rice", tools)
+    assert result.recipes[0].recipe.name == "Rice" and result.warnings
+    assert result.metrics.termination_reason == reason and repo.get_stored_by_source.call_count == 1
+    assert result.metrics.retries == 0 and result.metrics.model_requests == 3
+    monkeypatch.setenv("PANTRY_RATE_DATE","2026-12-26")
+    monkeypatch.setenv("PANTRY_INPUT_PER_MILLION","0.75")
+    monkeypatch.setenv("PANTRY_GENERATED_PER_MILLION","3.75")
+    audit = summarize([dict(metrics=result.metrics, attempts=3, ms=1)])
+    assert audit["totals"] == dict(prompt=5249,output=124,thinking=1248,total=6621)
+    assert audit["estimate"] == pytest.approx((5249*.75+1372*3.75)/1e6)
+    assert audit["native"] == audit["dispatched"] == 2 and audit["internal"] == 0
+    assert run(Script(), "show details", tools).recipes[0].recipe.name == "Rice"

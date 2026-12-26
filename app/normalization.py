@@ -11,6 +11,8 @@ from app.schemas import PantryItem
 #========================
 
 ALIASES = {
+    "bay leaves": "bay leaf", "cardamom pods": "cardamom pod",
+    "green chillies": "green chilli", "green chili": "green chilli", "green chilies": "green chilli",
     "onions": "onion", "tomatoes": "tomato", "cucumbers": "cucumber",
     "eggs": "egg", "bananas": "banana", "apples": "apple", "avocados": "avocado",
     "carrots": "carrot", "bell peppers": "bell pepper", "capsicum": "bell pepper",

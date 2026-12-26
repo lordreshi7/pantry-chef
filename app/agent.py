@@ -294,12 +294,14 @@ class ChefAgent:
     def __init__(self, model: ModelPort, dispatcher: ToolDispatcher,
                  limits: AgentLimits = AgentLimits(), *,
                  strategy: ContextStrategy = ContextStrategy.SELECTIVE,
-                 budget: ContextBudget = ContextBudget(), historical_protocol: bool = False) -> None:
+                 budget: ContextBudget = ContextBudget(), historical_protocol: bool = False,
+                 host_ranked: bool = False) -> None:
         #The sealed offline 4E transport replays the original protocol and scores.
         self._replay = historical_protocol or (
             type(model).__module__ == "evaluation.agent_transport"
             and type(model).__name__ == "EvaluationPort" and not model.fence.live
         )
+        self.host_ranked = host_ranked and not self._replay
         self.model = model
         self.dispatcher = dispatcher
         self.limits = limits
@@ -452,6 +454,21 @@ class ChefAgent:
                 _record_usage(metrics, usage)
         raise _Stop("request_limit")
 
+    async def _ranked(self, turn: _Turn) -> AgentResult:
+        """Resolve only the authorized page, in repository ranking order."""
+        keys = [item.reference_id for item in turn.page.candidates]
+        return await self._finish(turn, Selection(intent="select" if keys else "no_match", reference_ids=keys))
+
+    async def _format_failure(self, turn: _Turn, reason: str) -> AgentResult:
+        #A model-selected turn can salvage previously verified details, never partial text.
+        if self._replay or turn.intent.action != "search" or not turn.page or not turn.details:
+            raise _Stop(reason)
+        keys = [item.reference_id for item in turn.page.candidates if item.reference_id in turn.details]
+        answer = await self._finish(turn, Selection(intent="select", reference_ids=keys))
+        answer.warnings.append("Model formatting failed. Showing only verified recipe evidence.")
+        turn.metrics.termination_reason = reason
+        return answer
+
     async def _fallback(self, turn: _Turn) -> AgentResult:
         """Only execute a validated read. Never replay a proposal or infer a missing edit."""
         if turn.intent.action == "profile":
@@ -462,14 +479,12 @@ class ChefAgent:
             if turn.intent.action == "search":
                 if turn.page is None:
                     await self._execute(turn, ModelToolCall(None, "search_recipes", {"mode": "structured"}))
-                keys = [item.reference_id for item in turn.page.candidates]
+                answer = await self._ranked(turn)
             else:
                 item = turn.tools.session._task["selected"]
                 if not turn.details:
                     await self._execute(turn, ModelToolCall(None, "get_recipe_details", item))
-                keys = list(turn.details)
-            selection = Selection(intent="select" if keys else "no_match", reference_ids=keys)
-            answer = await self._finish(turn, selection)
+                answer = await self._finish(turn, Selection(intent="select", reference_ids=list(turn.details)))
             if answer.status == "success":
                 answer.status = "fallback"
         else:
@@ -729,25 +744,27 @@ class ChefAgent:
                 if reply.blocked:
                     raise _Stop("provider_block")
                 if reply.finish_reason == "MAX_TOKENS":
-                    raise _Stop("provider_limit")
+                    if reply.calls:
+                        raise _Stop("provider_limit")
+                    return await self._format_failure(turn, "provider_limit")
                 if reply.candidate_count == 0 or (
                     reply.candidate_count == 1 and reply.part_count == 0
                     and reply.finish_reason in (None, "INVALID", "STOP")
                 ):
-                    raise _Stop("empty_response")
+                    return await self._format_failure(turn, "empty_response")
             if (reply.finish_reason not in (None, "STOP") or type(reply.calls) is not tuple
                     or (reply.text is not None and type(reply.text) is not str)):
                 raise _Stop("malformed_reply")
             if not reply.calls:
                 if not self._replay and not (reply.text or "").strip():
-                    raise _Stop("empty_response")
+                    return await self._format_failure(turn, "empty_response")
                 try:
                     selection = Selection.model_validate_json(reply.text or "")
                 except ValidationError as exc:
                     if self._replay:
                         raise _Stop("malformed_reply") from None
                     syntax = exc.errors(include_input=False)[0]["type"] == "json_invalid"
-                    raise _Stop("invalid_json" if syntax else "invalid_selection") from None
+                    return await self._format_failure(turn, "invalid_json" if syntax else "invalid_selection")
                 if (len(set(selection.reference_ids)) != len(selection.reference_ids)
                         or (selection.intent != "select" and selection.reference_ids)):
                     raise _Stop("invalid_reference")
@@ -762,8 +779,8 @@ class ChefAgent:
                     raise _Stop("invalid_reference")
                 response = await self._execute(turn, call)
                 if (not self._replay and isinstance(response.data, SearchRecipesResult)
-                        and not response.data.candidates and len(reply.calls) == 1):
-                    return await self._finish(turn, Selection(intent="no_match"))
+                        and len(reply.calls) == 1 and (self.host_ranked or not response.data.candidates)):
+                    return await self._ranked(turn)
                 if isinstance(response.data, SubstitutionResult):
                     data = response.data
                     projection = await self._project(turn, response)

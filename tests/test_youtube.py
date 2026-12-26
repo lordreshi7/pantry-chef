@@ -55,7 +55,7 @@ def test_match(sdk):
     assert sdk.call_count == 1
     body = sdk.call_args.args[0]
     part = body["contents"][0]["parts"][0]
-    assert part["fileData"]["file_uri"] == URL and part["videoMetadata"]["end_offset"] == "300s"
+    assert part["fileData"]["file_uri"] == URL and part["videoMetadata"]["end_offset"] == "600s"
     assert "tools" not in body and body["generationConfig"]["maxOutputTokens"] == 4096
     profile = UserProfile(servings=4, allergies=["milk"], dietary_preference=["vegan"], pantry=[
         dict(name="milk", quantity=600, unit="ml"), dict(name="rice", quantity=2000, unit="g"),
@@ -106,7 +106,7 @@ def test_hosted_video_payload(sdk, link, video):
     body = sdk.call_args.args[0]
     part = body["contents"][0]["parts"][0]
     assert part["fileData"]["file_uri"] == "https://www.youtube.com/watch?v="+video
-    assert part["videoMetadata"] == {"start_offset":"0s", "end_offset":"300s"}
+    assert part["videoMetadata"] == {"start_offset":"0s", "end_offset":"600s"}
     schema = body["generationConfig"]["responseJsonSchema"]
     assert "maxItems" not in json.dumps(schema) and "title" in schema["$defs"]["Draft"]["properties"]
 
@@ -118,3 +118,35 @@ def test_hosted_video_payload(sdk, link, video):
 def test_distinct_errors(sdk, data, status):
     sdk.return_value = data
     assert yt.extract(URL).status == status and sdk.call_count == 1
+
+@pytest.mark.parametrize("name,unit,key,size", [
+    ("Tomatoes",None,"tomato",None), ("Cardamom pods",None,"cardamom pod",None),
+    ("Bay leaf",None,"bay leaf",None), ("Green chilli",None,"green chilli",None),
+    ("Onions (medium sized)",None,"onion","medium sized"),
+    ("Onions","medium sized","onion","medium sized"), ("medium onions",None,"onion","medium"),
+])
+def test_countable_video_items(name,unit,key,size):
+    draft = yt.Draft(**dict(RECIPE, ingredients=[dict(name=name,quantity=3,unit=unit)]))
+    before = draft.model_dump()
+    profile = UserProfile(servings=4, pantry=[dict(name=key,quantity=5,unit="count")])
+    lines, _ = draft.compare(URL,profile)
+    line = lines[0]
+    assert line.required == 6 and line.unit == "count" and line.shortfall == 1
+    assert line.status == "insufficient" and line.requirements[0].size == size
+    assert draft.model_dump() == before
+
+
+@pytest.mark.parametrize("name,quantity,unit", [
+    ("garlic",8,None), ("garlic",8,"count"), ("onions",None,None),
+    ("tomato",4,"cm"), ("tomato",.5,None), ("rice",3,None)])
+def test_unknown_quantity_and_absence_are_independent(name,quantity,unit):
+    draft = yt.Draft(**dict(RECIPE,ingredients=[dict(name=name,quantity=quantity,unit=unit)]))
+    lines,_ = draft.compare(URL,UserProfile())
+    assert lines[0].absent and lines[0].required_unknown and lines[0].shortfall is None
+    lines,_ = draft.compare(URL,UserProfile(pantry=[dict(name=name, quantity=10, unit="count")]))
+    assert not lines[0].absent and lines[0].required_unknown and lines[0].status == "unknown"
+
+
+def test_explicit_cloves_keep_their_own_unit():
+    line = yt.Line(name="garlic cloves",quantity=8,unit=None)
+    assert line.ingredient().unit == "clove" and line.unit is None
