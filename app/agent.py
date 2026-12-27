@@ -280,6 +280,7 @@ class _Turn:
     deadline: float
     metrics: TurnMetrics
     intent: Intent = Intent("clarify")
+    omitted_ingredients: bool = False
     optional_history: str = ""
     history: list[Exchange] = field(default_factory=list)
     seen: set[str] = field(default_factory=set)
@@ -354,7 +355,7 @@ class ChefAgent:
                 "provider_limit": "Generation reached its token limit.",
                 "invalid_json": "The model response was not valid JSON.",
                 "invalid_selection": "The model response did not match the selection format.",
-                "unverified_ingredient": "I couldn’t verify those ingredients. Which foods do you have on hand?",
+                "unverified_ingredient": "Which specific food should I use? For example, ‘I have tomatoes’.",
             }.get(reason, "Unable to verify a response.")
             result = AgentResult(status="failed", explanation=message)
         if not self._replay and not metrics.model_requests:
@@ -540,7 +541,8 @@ class ChefAgent:
             arguments = call.arguments
             if isinstance(args, MealSearch):
                 try:
-                    accept_mentions(turn.message, task, args.temporary_ingredients)
+                    turn.omitted_ingredients = accept_mentions(
+                        turn.message, task, args.temporary_ingredients, turn.tools.session.snapshot().profile)
                 except ValueError:
                     raise _Stop("unverified_ingredient") from None
                 if args.prefer_quick:
@@ -610,6 +612,8 @@ class ChefAgent:
                 continue
             verified.append(data)
         warnings = []
+        if turn.omitted_ingredients:
+            warnings.append("I left out ingredients I couldn’t verify.")
         if task.get("unverified_groups"):
             warnings.append("I didn't assume any specific ingredients from "
                             + ", ".join(task["unverified_groups"]) + ". Which ones do you have?")

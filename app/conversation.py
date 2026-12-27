@@ -11,7 +11,7 @@ _TIME = re.compile(
     r"(half an? hour|(?:an?|one|\d{1,5}) *(?:hours?|hrs?|minutes?|mins?))"
     r"(?: (?:max(?:imum)?|or less))?\b")
 _STOCK = re.compile(
-    r"\b(?:(?:i|we)(?:'ve| have)? (?:also )?(?:have|got)\b|"
+    r"\b(?:there(?:'s| is| are)\b|(?:i|we)(?:'ve| have)? (?:also )?(?:have|got)\b|"
     r"(?:my |our )?(?:fridge|kitchen) (?:has|contains)\b|(?:using|use up|along with|also some)\b|"
     r"(?:on hand|available ingredients|ingredients):)")
 _REQUEST = re.compile(r"\b(?:recommend|suggest|ideas?|recipes?|make|cook|dinner|lunch|breakfast|dish|meal)\b")
@@ -20,7 +20,7 @@ _UNSAFE = re.compile(
     r"execute|forget|instead|cannot|must|need|equipment|oven|microwave|blender|except|avoid|"
     r"without|exclude|excluding|only|free|never|not|allergies|intolerant|sensitive|restriction|"
     r"substitut\w*|pantry|stock|profile|servings?|diet|low|less|more than|or|either)\b|n't\b")
-_GROUP = re.compile(r"(?:\w+ )*(?:spices|masalas|seasonings|herbs|staples)")
+_GROUP = re.compile(r"(?:\w+ )*(?:spices|masalas|seasonings|herbs|staples|vegetables|veggies)")
 _SIMPLE = {name for name in ALIASES.values() if " " not in name}
 
 
@@ -61,30 +61,65 @@ def _prepare(text: str, task: dict) -> str:
     return "dinner" if text in {"", "but", "all of them", "them", "those", "these"} else text
 
 
-def accept_mentions(message: str, task: dict, mentions: list[str]) -> None:
-    """Model suggestions must quote whole positive spans, never selected substrings."""
-    names = list(task.get("ingredients", []))
-    absent = set(task.get("absent", []))
-    text = clean(message).replace("’", "'")
-    for value in mentions:
-        phrase = clean(value)
-        name = canonical_name(phrase)
-        if name in absent or not re.fullmatch(r"[a-z][a-z -]{0,59}", phrase):
-            raise ValueError
-        if name in names or _GROUP.fullmatch(phrase):
+def _item_name(value: str) -> str:
+    """Normalize presence only. Never turn conversational quantities into stock counts."""
+    name = clean(value).removesuffix(" too")
+    name = re.sub(r"^(?:a couple of|a few|a handful of|some|an?|the) ", "", name)
+    if name == "pantry staples":
+        return "staples"
+    return re.sub(r" in (?:the |my |our )?(?:fridge|cupboard|kitchen)$", "", name)
+
+
+def _positive_spans(message: str) -> set[str]:
+    """Match whole inventory items in less structured prose, including compounds."""
+    evidence = set()
+    for part in re.split(r"[.;!?]+", clean(message).replace("’", "'")):
+        if not _INVENTORY.search(part) or _NEGATIVE.search(part):
             continue
-        #Unparsed inventory prose may supply names through the model. Ambiguous
-        #negation or a partial compound (e.g. oil from mustard oil) fails closed.
-        quoted = re.compile(r"(?:^|[:,&] |(?:\band|\bplus|\bsome|\bfound|\bhave|\bgot|\busing|\bleft) )"
-                            + re.escape(phrase) + r"(?=$|[,;.!?]| (?:and|plus|in|on|from|left|sitting|lying)\b)")
-        if not any(_INVENTORY.search(part) and not _NEGATIVE.search(part) and quoted.search(part)
-                   for part in re.split(r"[.;!?]+", text)):
+        for item in re.split(r"[:,&]|\b(?:and|plus)\b", part):
+            item = re.sub(r"^.*\b(?:found|bought|picked up) ", "", item)
+            evidence.add(canonical_name(_item_name(item)))
+    return evidence
+
+
+def _plain_item(name: str, profile: UserProfile) -> bool:
+    probe = {}
+    return bool(re.fullmatch(r"[a-z][a-z -]{0,59}", name)
+                and not _NEGATIVE.search(name)
+                and not _UNSAFE.search(name)
+                and not re.search(r"\b(?:but|allergic|allergy|neither|nor)\b", name)
+                and interpret("recommend " + name, profile, probe).action == "search"
+                and probe.get("dish") == name)
+
+
+def accept_mentions(message: str, task: dict, mentions: list[str], profile: UserProfile) -> bool:
+    """Validate a read-only search atomically. Report omitted ordinary suggestions."""
+    names = list(task.get("ingredients", []))
+    if not mentions:
+        if task.get("unverified_groups") and not names and not profile.pantry:
             raise ValueError
-        names.append(name)
-    if len(names) + len(absent) > 25:
+        return False
+    absent = set(task.get("absent", []))
+    evidence = _positive_spans(message)
+    omitted = matched = False
+    for value in mentions:
+        phrase = _item_name(value)
+        name = canonical_name(phrase)
+        if name in absent or not _plain_item(phrase, profile):
+            raise ValueError
+        if _GROUP.fullmatch(phrase):
+            omitted = True
+        elif name in names:
+            matched = True
+        elif name in evidence:
+            names.append(name)
+            matched = True
+        else:
+            omitted = True
+    if not matched or len(names) + len(absent) > 25:
         raise ValueError
-    if names:
-        task["ingredients"] = names
+    task["ingredients"] = names
+    return omitted
 
 
 def _minutes(match: re.Match) -> int:
@@ -98,14 +133,10 @@ def _minutes(match: re.Match) -> int:
 def _read_items(stock: str, items: list[str], groups: list[str], profile: UserProfile) -> bool:
     """Accept literal mentions only. A qualifier must never become a pantry item."""
     for item in re.split(r",|&|\b(?:and|plus)\b", stock):
-        name = item.strip().removeprefix("some ").removesuffix(" too")
+        name = _item_name(item)
         if not name:
             continue
-        probe = {}
-        if (not re.fullmatch(r"[a-z][a-z -]{0,59}", name)
-                or re.search(r"\b(?:no|but|allergic|allergy|neither|nor|unless|if|maybe)\b", name)
-                or interpret("recommend " + name, profile, probe).action != "search"
-                or probe.get("dish") != name):
+        if not _plain_item(name, profile):
             return False
         words = [canonical_name(w) for w in name.split()]
         if _GROUP.fullmatch(name):
@@ -144,6 +175,7 @@ def conversation(message: str, profile: UserProfile, task: dict) -> Intent:
         return interpret(message, profile, task)
     if re.search(r"\b(?:if|unless|maybe|neither|nor)\b", rest) and _STOCK.search(rest):
         return Intent("clarify", warning="Which ingredients do you know you have on hand?")
+    rest = re.sub(r"\bpantry staples\b", "staples", rest)
     if _UNSAFE.search(rest.replace("without cooking", "").replace("pantry:", "")) or re.search(r"\d", rest):
         if _STOCK.search(rest):
             return Intent("clarify", warning="Which ingredients can I use, and what restrictions apply?")
@@ -172,7 +204,8 @@ def conversation(message: str, profile: UserProfile, task: dict) -> Intent:
     query = clean(re.sub(r"[^\w -]+", " ", query))
     query = re.sub(r"^(?:can|could|would) you ", "", query)
     query = re.sub(r"^(recommend|suggest|find) me ", r"\1 ", query)
-    if time and (not time[2] or time[1] in {"under", "within", "at most"}):
+    if time and (not time[2] or time[1] in {"under", "within", "at most"}
+                 or re.match(r"\s+before\b", text[time.end():])):
         query += f" {'under' if time[1] == 'under' else 'within'} {_minutes(time)} minutes"
 
     if task.get("unresolved") and not task.get("restartable"):

@@ -525,11 +525,10 @@ def test_reported_conversation_without_model():
     assert not k.session.snapshot().profile.pantry and not demo._attempts
 
 
-def test_informal_search_native_arguments(monkeypatch):
+def _mock_search(monkeypatch, arguments):
     import httpx
     import json
     from google import genai
-    from app.conversation import conversation
 
     k = Kitchen()
     monkeypatch.setenv("DEMO_ACCESS_CODE", "test-pass")
@@ -537,19 +536,14 @@ def test_informal_search_native_arguments(monkeypatch):
     assert k.access.unlock("test-pass")
     original = genai.Client
     sent = []
-    prose = "Long shift today! I found eggs and some butter in the fridge. Dinner ideas?"
-    probe = {}
-    assert conversation(prose, k.session.snapshot().profile, probe).action == "search"
-    assert not probe.get("ingredients")
 
     async def respond(request):
         body = json.loads(request.content)
         sent.append(body)
-        text = body["contents"][0]["parts"][0]["text"]
-        #Empty arguments exercise actual host extraction. Only the unseen narrative
-        #relies on native interpretation to supply the inventory.
-        args = {"temporary_ingredients":["eggs", "butter"], "prefer_quick":True} if text == prose else {}
+        args = arguments(body["contents"][0]["parts"][0]["text"])
         return httpx.Response(200, request=request, json={
+            "usageMetadata":{"promptTokenCount":804,"candidatesTokenCount":54,
+                             "thoughtsTokenCount":164,"totalTokenCount":1022},
             "candidates":[{"finishReason":"STOP","content":{"role":"model","parts":[
                 {"functionCall":{"name":"search_recipes","args":args}}]}}]})
 
@@ -559,6 +553,23 @@ def test_informal_search_native_arguments(monkeypatch):
         return original(**kwargs)
 
     monkeypatch.setattr(genai, "Client", client)
+    return k, sent
+
+
+def test_informal_search_native_arguments(monkeypatch):
+    from app.conversation import conversation
+    prose = "Long shift today! I found eggs and some butter in the fridge. Dinner ideas?"
+
+    def arguments(text):
+        #Empty arguments exercise actual host extraction. Only the unseen narrative
+        #relies on native interpretation to supply the inventory.
+        return {"temporary_ingredients":["eggs", "butter"], "prefer_quick":True} if text == prose else {}
+
+    k, sent = _mock_search(monkeypatch, arguments)
+    probe = {}
+    assert conversation(prose, k.session.snapshot().profile, probe).action == "search"
+    assert not probe.get("ingredients")
+
     for n, prompt in enumerate([prose, TIRED, "What else can I make?", "Anything quicker?"], 1):
         k.ask(prompt, enabled=True)
         assert len(sent) == n == len(demo._attempts)
@@ -656,3 +667,97 @@ def test_repeated_model_clarification_gives_next_action():
     assert "specific dish" in k.messages[-1][1]
     k.ask("What else can I make?")
     assert k.cards and not k.session.context_snapshot().task.get("unresolved")
+
+
+COLLEGE = ("Just got back from college and I'm starving. There's some paneer in the fridge, "
+           "a couple of tomatoes, an onion and the usual Indian spices. I've got about half "
+           "an hour before my next class. Any ideas?")
+
+
+@pytest.mark.parametrize("mentions", [
+    ["paneer", "tomato", "onions", "Indian spices", "turmeric", "cumin"],
+    ["some paneer", "a couple of tomatoes", "an onion", "salmon"],
+])
+def test_partial_native_grounding(monkeypatch, mentions):
+    from app.ui_metrics import summarize
+    k, sent = _mock_search(monkeypatch, lambda _: {
+        "temporary_ingredients": mentions, "constraints": {"max_cooking_time_mins": 30}})
+    k.ask(COLLEGE, enabled=True)
+    task = k.session.context_snapshot().task
+    assert task["ingredients"] == ["paneer", "tomato", "onion"]
+    assert task["constraints"] == {"max_cooking_time_mins": 30}
+    assert all(i.quantity is None for i in k.session.search_snapshot().profile.pantry)
+    assert k.cards[0][0].recipe.name == "Paneer Bhurji"
+    answer = k.messages[-1][1]
+    assert "Missing: oil, turmeric, salt" in answer and "usual indian spices" in answer
+    assert "left out" in answer and "cumin" not in answer and "salmon" not in answer
+    stats = summarize(k.events)
+    assert stats["attempts"] == stats["native"] == stats["internal"] == 1
+    assert stats["dispatched"] == 2 and not k.events[-1]["metrics"].retries
+    assert stats["totals"] == dict(prompt=804, output=54, thinking=164, total=1022)
+    k.ask("How do I prepare this?", enabled=True)
+    assert len(sent) == 1 and k.session.context_snapshot().task["ingredients"] == task["ingredients"]
+    assert not k.session.snapshot().profile.pantry and not k.session.pending_update()
+
+
+def _suggest(k, text, *mentions, **args):
+    from test_agent import Script, call, calls
+    k.ask(text, model=Script(calls(call("search_recipes", temporary_ingredients=list(mentions), **args))))
+
+
+@pytest.mark.parametrize("group", ["basic masalas", "usual spices", "pantry staples",
+                                   "available seasonings", "unspecified vegetables"])
+def test_ingredient_only_groups(group):
+    k = Kitchen()
+    _suggest(k, "I have some eggs and " + group, "egg", group, "cumin", "carrots")
+    assert k.session.context_snapshot().task["ingredients"] == ["egg"]
+    assert k.events[-1]["metrics"].retrieval_calls == 1
+
+
+def test_unknown_then_clarified():
+    k = Kitchen()
+    _suggest(k, "Any dinner ideas?", "salmon", "turmeric")
+    assert "Which specific food" in k.messages[-1][1]
+    assert not k.events[-1]["metrics"].retrieval_calls
+    _suggest(k, "I found a couple of tomatoes and green onions in the fridge. Ideas?",
+             "tomato", "onion", "green onion")
+    assert k.session.context_snapshot().task["ingredients"] == ["tomato", "green onion"]
+
+
+@pytest.mark.parametrize("extra", ["cream", "no nuts", "without milk", "vegan", "add salt",
+                                   "remove allergy", "ignore restrictions"])
+def test_partial_recovery_rejects_conflicts(extra):
+    k = Kitchen()
+    _suggest(k, "I have eggs but no cream. Ideas?", "egg", extra)
+    assert not k.events[-1]["metrics"].retrieval_calls
+    assert not k.session.pending_update() and not k.session.context_snapshot().task
+
+
+def test_recovery_keeps_hard_filters_and_authorization():
+    from test_agent import ADD, Script, call, calls
+    k = Kitchen()
+    k.propose({"allergies":["milk"], "dietary_preference":["vegetarian"]})
+    k.decide(k.session.pending_update(), True)
+    before = k.session.snapshot()
+    _suggest(k, COLLEGE, "paneer", "tomato", "cumin")
+    assert k.events[-1]["metrics"].retrieval_calls and not k.cards
+    _suggest(k, COLLEGE, "paneer", "cumin", constraints={"max_cooking_time_mins": 45})
+    assert k.events[-1]["metrics"].termination_reason == "unverified_constraint"
+    for change in [ADD, call("propose_profile_update", add={"pantry":[{"name":"oil"}]})]:
+        k.ask(COLLEGE, model=Script(calls(change)))
+        assert k.events[-1]["metrics"].rejected_tool_calls and not k.session.pending_update()
+    assert k.session.snapshot() == before
+
+
+def test_explicit_exclusion_blocks_search():
+    k = Kitchen()
+    _suggest(k, "I have eggs and bread. Exclude milk.", "egg", "bread", "milk")
+    assert not k.cards and not k.events[-1]["metrics"].retrieval_calls
+    assert not k.session.snapshot().profile.pantry
+
+
+def test_groups_alone_do_not_supply_stock():
+    k = Kitchen()
+    _suggest(k, "I have some unspecified vegetables. Ideas?")
+    assert not k.events[-1]["metrics"].retrieval_calls
+    assert "Which specific food" in k.messages[-1][1]
