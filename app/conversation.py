@@ -24,6 +24,69 @@ _GROUP = re.compile(r"(?:\w+ )*(?:spices|masalas|seasonings|herbs|staples)")
 _SIMPLE = {name for name in ALIASES.values() if " " not in name}
 
 
+_RESET = re.compile(r"^(?:never\s*mind|start (?:over|fresh)|new (?:meal|request)|cancel that|scratch that)\b[.,!; ]*")
+_ONLY = re.compile(
+    r"\b(?:use |using |with )?(?:only|just) (?:what|(?:the )?(?:ingredients|items|things))"
+    r"(?: that)? (?:i|we)(?:'ve| have)? (?:mentioned|listed|have|got|named|provided)\b")
+_QUICK = re.compile(r"\b(?:quick(?:er|ly)?|fast(?:er)?|speedy|short on time|in a hurry)\b")
+_INVENTORY = re.compile(
+    r"\b(?:have|got|left|leftovers?|available|fridge|pantry|cupboard|kitchen|counter|"
+    r"hand|stocked|found|lying|using|ingredients|bought|picked up|use up|sitting)\b")
+_NEGATIVE = re.compile(r"\b(?:no|never|not|out of|without|except|missing|lack|avoid|unless|if|maybe)\b|n't\b")
+
+
+def _prepare(text: str, task: dict) -> str:
+    """Apply explicit conversational transitions to the turn draft only."""
+    if _RESET.match(text):
+        task.clear()
+        text = _RESET.sub("", text) or "dinner"
+    if re.search(r"\bno restrictions\b", text):
+        #A preference answer is never permission to remove an allergy or diet.
+        task["preference_answered"] = True
+        text = re.sub(r"\bno restrictions(?: for now)?\b", "", text)
+        if task.get("restartable"):
+            task.pop("unresolved", None)
+            task.pop("restartable", None)
+    if _ONLY.search(text):
+        task["only_listed"] = True
+        text = _ONLY.sub("", text)
+    #Time and effort preferences are not negated inventory declarations.
+    text = re.sub(r"\b(?:don't|do not|can't|cannot) (?:want to )?(?:take|spend|waste) "
+                  r"(?:too )?(?:much|a lot of|long) (?:time|effort)\b", "prefer quick", text)
+    if _QUICK.search(text):
+        task["prefer_quick"] = True
+    text = re.sub(r"\b(?:all of )?(?:them|those|these) with\b", "along with", text)
+    text = re.sub(r"\b(?:lying|sitting|hanging) around\b|\bon hand(?!:)\b", "", text)
+    text = clean(text).strip(" .,;?!")
+    return "dinner" if text in {"", "but", "all of them", "them", "those", "these"} else text
+
+
+def accept_mentions(message: str, task: dict, mentions: list[str]) -> None:
+    """Model suggestions must quote whole positive spans, never selected substrings."""
+    names = list(task.get("ingredients", []))
+    absent = set(task.get("absent", []))
+    text = clean(message).replace("’", "'")
+    for value in mentions:
+        phrase = clean(value)
+        name = canonical_name(phrase)
+        if name in absent or not re.fullmatch(r"[a-z][a-z -]{0,59}", phrase):
+            raise ValueError
+        if name in names or _GROUP.fullmatch(phrase):
+            continue
+        #Unparsed inventory prose may supply names through the model. Ambiguous
+        #negation or a partial compound (e.g. oil from mustard oil) fails closed.
+        quoted = re.compile(r"(?:^|[:,&] |(?:\band|\bplus|\bsome|\bfound|\bhave|\bgot|\busing|\bleft) )"
+                            + re.escape(phrase) + r"(?=$|[,;.!?]| (?:and|plus|in|on|from|left|sitting|lying)\b)")
+        if not any(_INVENTORY.search(part) and not _NEGATIVE.search(part) and quoted.search(part)
+                   for part in re.split(r"[.;!?]+", text)):
+            raise ValueError
+        names.append(name)
+    if len(names) + len(absent) > 25:
+        raise ValueError
+    if names:
+        task["ingredients"] = names
+
+
 def _minutes(match: re.Match) -> int:
     value = match[3]
     if value.startswith("half"):
@@ -62,22 +125,26 @@ def conversation(message: str, profile: UserProfile, task: dict) -> Intent:
     if text in {"start over", "start fresh", "clear temporary filters", "clear temporary ingredients"}:
         return interpret("new task dinner", profile, task)
 
+    text = _prepare(text, task)
     times = list(_TIME.finditer(text))
     if len(times) > 1 or (times and not 0 < _minutes(times[0]) <= 99999):
         return Intent("clarify", warning="How many minutes do you have for preparation and cooking?")
     time = times[0] if times else None
     rest = _TIME.sub(" ", text)
     rest = re.sub(r"\b(?:actually|please)\b[, ]*", " ", rest)
+    rest = re.sub(r"\b(?:looking for|would like|need) (?=(?:an? |some )?(?:quick|easy|something|meal|dinner|recipe|ideas?))",
+                  "suggest ", rest)
     rest = re.sub(r"\b(?:also )?(?:i|we) (?:also )?have\b", "i have", rest)
     if not _STOCK.search(rest) and _REQUEST.search(rest) and "come up with" not in rest:
         rest = re.sub(r"\bwith (?!(?:a |an )?\w+ allergy\b)", "using ", rest)
-    if not (_STOCK.search(rest) or time or _REQUEST.search(rest)):
+    if not (_STOCK.search(rest) or time or _REQUEST.search(rest) or _QUICK.search(rest)
+            or _INVENTORY.search(rest)):
         return interpret(message, profile, task)
     if not _STOCK.search(rest) and not time and re.match(r"^show .*recipe for ", text):
         return interpret(message, profile, task)
     if re.search(r"\b(?:if|unless|maybe|neither|nor)\b", rest) and _STOCK.search(rest):
         return Intent("clarify", warning="Which ingredients do you know you have on hand?")
-    if _UNSAFE.search(rest.replace("without cooking", "")) or re.search(r"\d", rest):
+    if _UNSAFE.search(rest.replace("without cooking", "").replace("pantry:", "")) or re.search(r"\d", rest):
         if _STOCK.search(rest):
             return Intent("clarify", warning="Which ingredients can I use, and what restrictions apply?")
         return interpret(message, profile, task)
@@ -99,13 +166,18 @@ def conversation(message: str, profile: UserProfile, task: dict) -> Intent:
     #The host extracts filters. Open-ended meal wording belongs to the provider's
     #search query rather than the exact-name check used for explicit dish requests.
     query = clean(" ".join(request)).strip(" ,")
-    query = re.sub(r"\bfor (?=dinner|lunch|breakfast|supper|tonight|today|a meal)", "", query)
-    query = clean(re.sub(r"[,']+", " ", query))
+    query = re.sub(r"\bfor (?=(?:[a-z]+ ){0,4}(?:dinner|lunch|breakfast|supper|tonight|today|meal)\b)", "", query)
+    #The provider sees the original phrasing. Preserve the words for restriction
+    #checks, but do not ask the command parser to understand narrative punctuation.
+    query = clean(re.sub(r"[^\w -]+", " ", query))
     query = re.sub(r"^(?:can|could|would) you ", "", query)
     query = re.sub(r"^(recommend|suggest|find) me ", r"\1 ", query)
     if time and (not time[2] or time[1] in {"under", "within", "at most"}):
         query += f" {'under' if time[1] == 'under' else 'within'} {_minutes(time)} minutes"
 
+    if task.get("unresolved") and not task.get("restartable"):
+        return Intent("clarify", warning="I still can't verify the earlier restriction. "
+                      "Set it in My Profile or start fresh with a different meal.")
     if task.get("unresolved") and task.get("restartable"):
         task.pop("unresolved")
         task.pop("restartable")
@@ -113,8 +185,9 @@ def conversation(message: str, profile: UserProfile, task: dict) -> Intent:
     if intent.action != "search":
         return Intent("clarify", warning="What restrictions or ingredients should I use for this meal?")
     dish = task.get("dish", "")
-    if re.search(r"\b(?:i|we|what|could|would|can|how|ideas?|something|anything|else|quick|tonight|"
-                 r"breakfast|dinner|lunch|supper|meal|dish|recipes?|make|cook|suggest|recommend)\b", dish):
+    if _QUICK.search(dish) or _INVENTORY.search(dish) or re.search(
+            r"\b(?:i|we|what|could|would|can|how|ideas?|something|anything|else|quick|tonight|"
+            r"breakfast|dinner|lunch|supper|meal|dish|recipes?|make|cook|suggest|recommend)\b", dish):
         task.pop("dish")
 
     #Keep distinct phrases intact and never infer quantities or individual spices.

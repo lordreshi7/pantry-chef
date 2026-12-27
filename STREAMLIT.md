@@ -70,7 +70,11 @@ The [5A checkpoint](reports/5A-checkpoint.md) covers desktop testing with a synt
 
 For a single authorized native search, AI Chef ranks the returned page and resolves its canonical details inside the remaining tool budget. It checks the requested dish and restrictions before rendering. A successful search needs no additional model request for formatting. Current-result follow-ups use authorized references locally. Temporary ingredient names supply no quantities and never change the confirmed pantry.
 
-You can list ingredients before or after a meal request. The app extracts explicit stock and limits, then sends the original message to Gemini when enabled. Gemini can request a search or ask for clarification. Its query cannot add ingredients or relax restrictions. Broad groups such as “basic spices” supply no specific items. Follow-ups retain the temporary list and filters. Say “start fresh” to clear them. Select a recipe before asking about a different serving count.
+You can list ingredients before or after a meal request. The app extracts explicit stock and limits, then sends the original message to Gemini when enabled. Gemini can ask for clarification or supply literal ingredient mentions and meal preferences through the same search call. The host checks the mentions against the message and existing task, validates restrictions and discards the interpretation fields before dispatch. Free-text search queries cannot add stock. Broad groups such as “basic spices” supply no specific items. Follow-ups retain the temporary list and filters. Say “start fresh” to clear them. Select a recipe before asking about a different serving count.
+
+“Never mind” followed by a new request starts a fresh meal. “No restrictions” answers a preference question without removing confirmed restrictions. “Use only what I mentioned” excludes other stock, missing ingredients and known shortfalls. Unknown amounts still need checking.
+
+AI Chef filters the returned page before requesting canonical details. It uses required ingredient overlap, cookbook frequency, title words and the first required ingredient as a proxy for the base. A speed preference favors shorter recipes within the surviving page. These heuristics can miss relevant dishes, especially outside the retrieved page. Discover and the 60/40 local hybrid score are unchanged.
 
 Analytics distinguishes the native search from internal detail lookups.
 

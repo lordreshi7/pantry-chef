@@ -7,7 +7,9 @@ from types import SimpleNamespace
 import httpx
 from google.genai import _common, errors, models, types
 
-from app.agent import SUBSTITUTION_SCHEMAS, TOOL_SCHEMAS, ModelError, ModelReply, ModelRequest, ModelToolCall, TokenUsage
+from app.agent import (
+    SUBSTITUTION_SCHEMAS, TOOL_SCHEMAS, MealSearch, ModelError, ModelReply, ModelRequest, ModelToolCall, TokenUsage,
+)
 
 
 _DESCRIPTIONS = {
@@ -20,8 +22,9 @@ _DESCRIPTIONS = {
 }
 
 
-def _declaration(name: str) -> types.FunctionDeclaration:
-    schema = SUBSTITUTION_SCHEMAS[name].model_json_schema(mode="validation")
+def _declaration(name: str, meal_search: bool = False) -> types.FunctionDeclaration:
+    contract = MealSearch if meal_search and name == "search_recipes" else SUBSTITUTION_SCHEMAS[name]
+    schema = contract.model_json_schema(mode="validation")
     return types.FunctionDeclaration(
         name=name, description=_DESCRIPTIONS[name], parameters_json_schema=schema,
     )
@@ -95,7 +98,7 @@ class GeminiAdapter:
             registry = SUBSTITUTION_SCHEMAS if request.substitutions else TOOL_SCHEMAS
             if any(n not in registry for n in request.allowed_tools):
                 raise ModelError()
-            tools = (types.Tool(function_declarations=[_declaration(n) for n in request.allowed_tools])
+            tools = (types.Tool(function_declarations=[_declaration(n, request.meal_search) for n in request.allowed_tools])
                      if request.allowed_tools else None)
         caps = [n for n in (self._max_output_tokens, request.max_output_tokens) if n is not None]
         scoped = request.allowed_tools is not None

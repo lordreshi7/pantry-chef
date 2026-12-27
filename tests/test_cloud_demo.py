@@ -282,7 +282,8 @@ def test_conversation_panels_and_context():
         assert not app.exception
         return [t.value for t in app.text]
 
-    ask("I have paneer, onion, tomato, rice and turmeric. What can I cook within 30 minutes?")
+    #Give each panel independent ingredient support. A weak page is no longer padded.
+    ask("I have paneer, onion, tomato, eggs, butter, milk, banana and rolled oats. What can I cook within 30 minutes?")
     assert len(k.cards) == 3
     before = len(k.events)
     click(app, "View recipe")
@@ -497,3 +498,161 @@ def test_natural_search_restrictions():
     k.decide(k.session.pending_update(), True)
     k.ask(HOSTED_REQUESTS[0])
     assert not k.cards and k.session.snapshot().profile.allergies == ["milk"]
+
+
+TIRED = ("Nevermind. I'm a little tired today and don't want to spend too much time cooking. "
+         "I've got eggs, bread, butter and some onions lying around. What would you suggest for a quick dinner?")
+
+
+def test_reported_conversation_without_model():
+    k = Kitchen()
+    k.ask(HOSTED_REQUESTS[0])
+    assert [d.recipe.name for d,_ in k.cards] == ["Paneer Bhurji"]
+    assert "On hand: paneer, onion, tomato" in k.messages[-1][1]
+    k.ask(TIRED)
+    task = k.session.context_snapshot().task
+    assert task["ingredients"] == ["egg", "bread", "butter", "onion"]
+    assert task["prefer_quick"] and not task["constraints"]
+    assert [d.recipe.name for d,_ in k.cards] == ["Spinach Omelette"]
+    k.ask("All of them with basic masalas. No restrictions for now")
+    assert k.cards and "basic masalas" in k.messages[-1][1]
+    k.ask("No restrictions. But only the ingredients I have mentioned.")
+    assert not k.cards and "only those ingredients" in k.messages[-1][1]
+    k.ask("No restrictions")
+    current = k.session.context_snapshot().task
+    assert current["ingredients"] == task["ingredients"] and current["only_listed"]
+    assert not current.get("unresolved") and not k.cards
+    assert not k.session.snapshot().profile.pantry and not demo._attempts
+
+
+def test_informal_search_native_arguments(monkeypatch):
+    import httpx
+    import json
+    from google import genai
+    from app.conversation import conversation
+
+    k = Kitchen()
+    monkeypatch.setenv("DEMO_ACCESS_CODE", "test-pass")
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "synthetic")
+    assert k.access.unlock("test-pass")
+    original = genai.Client
+    sent = []
+    prose = "Long shift today! I found eggs and some butter in the fridge. Dinner ideas?"
+    probe = {}
+    assert conversation(prose, k.session.snapshot().profile, probe).action == "search"
+    assert not probe.get("ingredients")
+
+    async def respond(request):
+        body = json.loads(request.content)
+        sent.append(body)
+        text = body["contents"][0]["parts"][0]["text"]
+        #Empty arguments exercise actual host extraction. Only the unseen narrative
+        #relies on native interpretation to supply the inventory.
+        args = {"temporary_ingredients":["eggs", "butter"], "prefer_quick":True} if text == prose else {}
+        return httpx.Response(200, request=request, json={
+            "candidates":[{"finishReason":"STOP","content":{"role":"model","parts":[
+                {"functionCall":{"name":"search_recipes","args":args}}]}}]})
+
+    def client(**kwargs):
+        kwargs["http_options"].httpx_async_client = httpx.AsyncClient(
+            transport=httpx.MockTransport(respond), trust_env=False)
+        return original(**kwargs)
+
+    monkeypatch.setattr(genai, "Client", client)
+    for n, prompt in enumerate([prose, TIRED, "What else can I make?", "Anything quicker?"], 1):
+        k.ask(prompt, enabled=True)
+        assert len(sent) == n == len(demo._attempts)
+        body = sent[-1]
+        assert body["contents"][0]["parts"][0]["text"] == prompt
+        declarations = body["tools"][0]["functionDeclarations"]
+        assert [f["name"] for f in declarations] == ["search_recipes"]
+        schema = next(v for v in declarations[0].values() if isinstance(v, dict) and "properties" in v)
+        assert "temporary_ingredients" in schema["properties"]
+        assert k.cards[0][0].recipe.name == "Spinach Omelette"
+        assert k.events[-1]["metrics"].retries == 0
+        assert k.session.context_snapshot().task["prefer_quick"]
+    k.ask("Use only what I mentioned.", enabled=True)
+    assert len(sent) == 5 and not k.cards
+    assert not k.session.pending_update() and not k.session.snapshot().profile.pantry
+
+
+@pytest.mark.parametrize("args", [
+    {"temporary_ingredients":"eggs"}, {"temporary_ingredients":["eggs"]*26},
+    {"temporary_ingredients":["oil"]}, {"temporary_ingredients":["cream"]},
+    {"temporary_ingredients":["cumin"]}, {"temporary_ingredients":["salmon"]},
+    {"temporary_ingredients":[{"name":"onion","quantity":2}]}, {"only_listed":"yes"},
+    {"changes":{"allergies":[]}},
+])
+def test_meal_arguments_fail_closed(args):
+    from test_agent import Script, call, calls
+    k = Kitchen()
+    k.ask("I have mustard oil, eggs and basic spices but no cream. Ideas?",
+          model=Script(calls(call("search_recipes", **args))))
+    metrics = k.events[-1]["metrics"]
+    assert metrics.rejected_tool_calls == 1 and not metrics.retrieval_calls
+    assert not k.session.pending_update() and not k.session.context_snapshot().task
+
+
+def test_no_restrictions_preserves_confirmed_profile():
+    from test_agent import Script, ModelReply
+    k = Kitchen()
+    k.propose({"allergies":["milk"], "dietary_preference":["vegetarian"]})
+    k.decide(k.session.pending_update(), True)
+    before = k.session.snapshot()
+    k.ask(TIRED, model=Script(ModelReply(text='{"intent":"clarify"}')))
+    assert k.session.context_snapshot().task["unresolved"]
+    k.ask("No restrictions")
+    task = k.session.context_snapshot().task
+    assert not task.get("unresolved") and "egg" in task["ingredients"]
+    assert not k.cards and k.session.snapshot() == before and not k.session.pending_update()
+
+
+def test_only_listed_quantities():
+    k = Kitchen()
+    k.stock(None, dict(name="salt",quantity=5,unit="tsp"))
+    k.decide(k.session.pending_update(), True)
+    k.ask("I've got eggs, spinach, butter and cheddar. Any ideas?")
+    k.ask("Use only what I mentioned.")
+    assert not k.cards
+    k.ask("I also have salt.")
+    assert k.cards and all(not d.missing and not d.insufficient for d,_ in k.cards)
+    assert k.cards[0][0].unknown and not k.cards[0][0].fully_feasible
+    assert "Check quantities" in k.messages[-1][1]
+
+
+@pytest.mark.parametrize("stock", ["milk", "salt and water", "oil", "salt"])
+def test_staples_alone_do_not_fill_a_page(stock):
+    k = Kitchen()
+    k.ask("I have "+stock+". Dinner ideas?")
+    assert not k.cards and "loose ingredient matches" in k.messages[-1][1]
+
+
+def test_one_ingredient_recipe_is_not_penalized():
+    from test_agent import make_tools
+    k = Kitchen(make_tools()[0])
+    k.ask("Dinner ideas?")
+    assert len(k.cards) == 1 and len(k.cards[0][0].requirements) == 1
+
+
+def test_time_refinement_and_reset():
+    k = Kitchen()
+    k.ask("I have paneer, onion, tomato, eggs and butter. Dinner within 45 minutes?")
+    assert k.cards[0][0].recipe.name == "Paneer Bhurji"
+    k.ask("Anything quicker?")
+    assert k.cards[0][0].recipe.name == "Spinach Omelette"
+    k.ask("Scratch that. I've got tomatoes and paneer. What can I make?")
+    task = k.session.context_snapshot().task
+    assert task["ingredients"] == ["tomato","paneer"]
+    assert not task.get("prefer_quick") and not task["constraints"]
+
+
+def test_repeated_model_clarification_gives_next_action():
+    from test_agent import Script, ModelReply
+    k = Kitchen()
+    question = ModelReply(text='{"intent":"clarify"}')
+    k.ask(TIRED, model=Script(question))
+    assert "dietary restrictions" in k.messages[-1][1]
+    k.ask("No restrictions", model=Script(question))
+    assert "specific dish" in k.messages[-1][1]
+    k.ask("What else can I make?")
+    assert k.cards and not k.session.context_snapshot().task.get("unresolved")

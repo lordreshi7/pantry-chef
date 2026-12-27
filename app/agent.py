@@ -14,7 +14,7 @@ from pydantic import Field, ValidationError
 from app.context import (
     ContextBudget, ContextBuilder, ContextOverflow, ContextStrategy, estimate_tokens, serialized_size,
 )
-from app.conversation import conversation
+from app.conversation import accept_mentions, conversation
 from app.prompts import (
     Intent, conversational_ambiguity, detail_intent, dish_name, interpret, no_cooking, stage_prompt, substitution_intent,
 )
@@ -25,6 +25,13 @@ from app.tools import (
     GetProfileArgs, GetRecipeDetailsArgs, ProposeProfileUpdateArgs, SearchRecipesArgs,
     RecipeDetailsResult, RecipeSummary, SearchRecipesResult, ToolDispatcher, ToolResponse,
 )
+
+
+class MealSearch(SearchRecipesArgs):
+    """Native AI Chef inputs. The dispatcher receives only ordinary search fields."""
+    temporary_ingredients: list[str] = Field(default_factory=list, max_length=25)
+    prefer_quick: bool = False
+    only_listed: bool = False
 
 
 TOOL_SCHEMAS = {
@@ -83,6 +90,7 @@ class ModelRequest:
     max_output_tokens: int | None = None
     substitutions: bool = False
     allowed_tools: tuple[str, ...] | None = None
+    meal_search: bool = False
 
 
 def _neutral_size(request: ModelRequest) -> int:
@@ -317,7 +325,8 @@ class ChefAgent:
             if type(message) is not str or not message.strip() or len(message) > self.context.budget.max_user_chars:
                 raise _Stop("invalid_message")
             with session.agent_turn() as draft:
-                turn = _Turn(message, self.dispatcher.for_session(draft), deadline, metrics)
+                tools = self.dispatcher.for_session(draft, meal_search=self.host_ranked)
+                turn = _Turn(message, tools, deadline, metrics)
                 turn.optional_history = self.context.optional_history(prior_messages)
                 async with asyncio.timeout(turn.remaining()):
                     answer = await self._loop(turn)
@@ -345,6 +354,7 @@ class ChefAgent:
                 "provider_limit": "Generation reached its token limit.",
                 "invalid_json": "The model response was not valid JSON.",
                 "invalid_selection": "The model response did not match the selection format.",
+                "unverified_ingredient": "I couldn’t verify those ingredients. Which foods do you have on hand?",
             }.get(reason, "Unable to verify a response.")
             result = AgentResult(status="failed", explanation=message)
         if not self._replay and not metrics.model_requests:
@@ -401,16 +411,19 @@ class ChefAgent:
         if names is not None:
             instructions = stage_prompt(instructions, names, turn.intent.action)
             if self.host_ranked and names == ("search_recipes",):
-                instructions = ("Interpret the user's meal request. Use query for food preferences, never "
-                                "invent pantry items or filters. If a restriction is unclear, return clarify. "
-                                + instructions)
+                instructions = ("Interpret the original message and task context. Use query for meal preferences. "
+                                "In temporary_ingredients quote whole foods the user says they have, preserving "
+                                "modifiers. Omit negatives, guesses, groups and quantities. Use prefer_quick "
+                                "for speed, only_listed for exclusive stock. Never invent filters. "
+                                "If a restriction is unclear return clarify. " + instructions)
         elif turn.tools.offline_substitutions:
             instructions = instructions.replace("four declared tools", "six declared tools", 1)
             instructions += ("\nFor substitutions use find_substitutions for the selected reference, "
                              "then validate_substitution with one eligible plan's exact rule_ids. "
                              "If none is eligible return no_match. Never invent or confirm rules.")
         request = ModelRequest(instructions, turn.message, tuple(turn.history),
-                               self.context.budget.max_output_tokens, turn.tools.offline_substitutions, names)
+                               self.context.budget.max_output_tokens, turn.tools.offline_substitutions, names,
+                               meal_search=self.host_ranked and names == ("search_recipes",))
         metrics = turn.metrics
         retry = False
         while metrics.model_requests < self.limits.max_model_requests:
@@ -524,6 +537,17 @@ class ChefAgent:
         if call.name == "search_recipes":
             if turn.intent.action != "search":
                 raise _Stop("unexpected_search")
+            arguments = call.arguments
+            if isinstance(args, MealSearch):
+                try:
+                    accept_mentions(turn.message, task, args.temporary_ingredients)
+                except ValueError:
+                    raise _Stop("unverified_ingredient") from None
+                if args.prefer_quick:
+                    task["prefer_quick"] = True
+                if args.only_listed:
+                    task["only_listed"] = True
+                arguments = args.model_dump(include=set(SearchRecipesArgs.model_fields), exclude_unset=True)
             values = task["constraints"]
             if args.constraints:
                 extra = args.constraints.model_dump(exclude_unset=True)
@@ -531,7 +555,7 @@ class ChefAgent:
                     if value != values.get(key):
                         raise _Stop("unverified_constraint")
             return ModelToolCall(call.call_id, call.name, {
-                **call.arguments, "constraints": values, "cook_now": task.get("cook_now", False),
+                **arguments, "constraints": values, "cook_now": task.get("cook_now", False),
             })
         if call.name == "get_recipe_details":
             if turn.intent.action == "details":
@@ -548,6 +572,13 @@ class ChefAgent:
         if selection.intent in {"clarify", "unsupported"}:
             task["unresolved"] = True
             task["restartable"] = True
+            if self.host_ranked and selection.intent == "clarify" and task.get("ingredients"):
+                if task.get("preference_answered"):
+                    return AgentResult(status="clarification_required", explanation=(
+                        "I couldn't interpret this meal request. Name a specific dish or start fresh "
+                        "with different ingredients."))
+                return AgentResult(status="clarification_required",
+                                   explanation="I have your ingredient list. Do you have any dietary restrictions?")
             return _clarify(selection.intent)
         if selection.intent == "profile" and turn.profile and turn.intent.action == "profile":
             return AgentResult(status="success", explanation="Confirmed profile.", profile=turn.profile)
@@ -633,7 +664,8 @@ class ChefAgent:
             metrics.rejected_tool_calls += 1
             raise _Stop("invalid_call")
         try:
-            args = schemas[call.name].model_validate(call.arguments, strict=True)
+            schema = MealSearch if self.host_ranked and call.name == "search_recipes" else schemas[call.name]
+            args = schema.model_validate(call.arguments, strict=True)
         except (ValueError, TypeError, OverflowError):
             metrics.rejected_tool_calls += 1
             raise _Stop("invalid_arguments") from None

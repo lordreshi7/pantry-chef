@@ -89,8 +89,11 @@ def availability(d):
 def recommendation(detail):
     """Describe only the first verified match and its assessed requirements."""
     parts = [f"{detail.recipe.name} · {timing(detail.recipe)}."]
+    present = [x.name for x in detail.requirements if x.status != "missing"]
     if detail.fully_feasible:
         parts.append("You have enough of the required ingredients.")
+    elif present:
+        parts.append("On hand: " + ", ".join(present) + ".")
     for lines, prefix in ((detail.missing, "Missing"), (detail.insufficient, "Short on"),
                           (detail.unknown, "Check quantities or units for")):
         if lines:

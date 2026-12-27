@@ -191,6 +191,48 @@ def _evidence(match: RecipeMatch, source: str, key: str) -> MatchEvidence:
     )
 
 
+def _meal_candidates(candidates: list[RecipeSummary], matches: dict[int, RecipeMatch],
+                     task: dict, rows: list[StoredRecipe]) -> list[RecipeSummary]:
+    """Filter the verified AI Chef page only. Keep retrieval order for ties."""
+    from collections import Counter
+    from statistics import median
+    from app.normalization import canonical_name
+
+    frequency = Counter(name for row in rows for name in {
+        canonical_name(i.name) for i in row.recipe.ingredients if not i.optional})
+    title_words = {canonical_name(w) for row in rows for w in row.recipe.name.split()}
+    ranked = []
+    for item in candidates:
+        match = matches[item.internal_id]
+        lines = match.ingredients
+        present = {line.name for line in lines if line.pantry}
+        if task.get("only_listed") and (item.missing or item.insufficient):
+            continue
+        recipe = match.stored.recipe
+        #A lone overlap needs stronger evidence than a supporting ingredient.
+        #The first required line is a proxy for the base in this cookbook.
+        title = {canonical_name(w) for w in recipe.name.lower().split()}
+        base = lines[0].name in present
+        named = bool(present & title)
+        if not task.get("dish") and len(lines) > 2 and item.missing:
+            typical = median(frequency[line.name] for line in lines)
+            if not (present & title_words) and all(frequency[name] > typical for name in present):
+                continue
+            if len(present) == 1 and not (base or named):
+                continue
+        minutes = 0
+        if task.get("prefer_quick"):
+            prep, cook = recipe.prep_time_mins, recipe.cook_time_mins
+            minutes = prep + cook if prep is not None and cook is not None else float("inf")
+        ranked.append((item, present, minutes))
+
+    #A weaker alternative supported only by a subset adds no new pantry evidence.
+    return [item for item, support, _ in sorted(ranked, key=lambda r: (not r[0].fully_feasible, r[2]))
+            if not item.missing or task.get("dish") or not any(
+                support < other and len(item.missing) >= len(candidate.missing)
+                for candidate, other, _ in ranked)]
+
+
 def _empty(rows: list[StoredRecipe], profile: UserProfile) -> tuple[str, str]:
     if not rows:
         return "empty_source", "No records in this source."
@@ -252,6 +294,7 @@ class ToolDispatcher:
         if offline_substitutions and repository_factory is readonly_repository:
             raise ValueError("Experimental rules require an offline repository")
         self.offline_substitutions = offline_substitutions
+        self._meal_search = False
         self._session = session
         self._repository = repository_factory
         self._retrieve = retrieval_service
@@ -272,9 +315,11 @@ class ToolDispatcher:
     def session(self) -> ChefSession:
         return self._session
 
-    def for_session(self, session: ChefSession) -> "ToolDispatcher":
-        return ToolDispatcher(session, self._repository, self._retrieve,
-                              offline_substitutions=self.offline_substitutions)
+    def for_session(self, session: ChefSession, *, meal_search: bool = False) -> "ToolDispatcher":
+        dispatcher = ToolDispatcher(session, self._repository, self._retrieve,
+                                    offline_substitutions=self.offline_substitutions)
+        dispatcher._meal_search = meal_search
+        return dispatcher
 
     def dispatch(self, tool_name: str, arguments: dict[str, object]) -> ToolResponse:
         if type(tool_name) is not str or tool_name not in self._registry:
@@ -334,6 +379,7 @@ class ToolDispatcher:
             raise SessionError("INVALID_TOOL_OUTPUT")
         eligible = {m.internal_id: m for m in recommend(rows, profile)}
         candidates = []
+        verified = {}
         for hit in result.hits:
             if not isinstance(hit, Hit) or not isinstance(hit.match, RecipeMatch):
                 raise SessionError("INVALID_TOOL_OUTPUT")
@@ -342,6 +388,7 @@ class ToolDispatcher:
                     or (result.mode == "structured") != (hit.semantic is None)
                     or (hit.semantic is None) != (hit.hybrid is None)):
                 raise SessionError("INVALID_TOOL_OUTPUT")
+            verified[match.internal_id] = match
             evidence = _evidence(match, source, token_hex(16))
             scores = ScoreComponents(
                 ingredient_availability=match.ingredient_availability,
@@ -356,8 +403,18 @@ class ToolDispatcher:
             candidates.append(RecipeSummary(
                 **evidence.model_dump(), name=match.stored.recipe.name, scores=scores,
             ))
+        filtered = False
+        if candidates and self._meal_search:
+            task = self._session.context_snapshot().task
+            candidates = _meal_candidates(candidates, verified, task, rows)
+            filtered = not candidates
         if candidates:
             outcome, message = "candidates", "Ranked candidates may not match the request."
+        elif filtered:
+            outcome = "no_eligible_results"
+            message = ("I couldn't verify a recipe using only those ingredients. Do you have anything else?"
+                       if task.get("only_listed") else
+                       "I found only loose ingredient matches. What else do you have on hand?")
         else:
             outcome, message = _empty(rows, profile)
         page = SearchRecipesResult(

@@ -269,7 +269,7 @@ class ChefSession:
             proposal = self._checked(proposal_id, expected_revision)
             self._profile = validated_profile(proposal.proposed_profile)
             self._revision += 1
-            for key in ("ingredients", "absent", "unverified_groups"):
+            for key in ("ingredients", "absent", "unverified_groups", "only_listed"):
                 self._task.pop(key, None)
             self._pending = None
             self._expire()
@@ -321,8 +321,10 @@ class ChefSession:
         with self._lock:
             snapshot = self.snapshot()
             if self._task.get("ingredients") or self._task.get("absent"):
+                listed = set(self._task.get("ingredients", []))
                 stock = [i for i in snapshot.profile.pantry or []
-                         if canonical_name(i.name) not in self._task.get("absent", [])]
+                         if canonical_name(i.name) not in self._task.get("absent", [])
+                         and (not self._task.get("only_listed") or canonical_name(i.name) in listed)]
                 known = {canonical_name(item.name) for item in stock}
                 for name in self._task.get("ingredients", []):
                     key = canonical_name(name)

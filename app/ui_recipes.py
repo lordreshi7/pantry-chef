@@ -162,7 +162,7 @@ def action(k, d, scope, opened, *, stretch=False):
               on_click=toggle, args=(k,d.reference_id,scope))
 
 
-def compact_row(k, d, scope, opened=False, historical=False):
+def compact_row(k, d, scope, opened=False, historical=False, alternative=False):
     data, specific = illustration(k.session.source_identity,d.external_id)
     image = ""
     if data:
@@ -170,7 +170,8 @@ def compact_row(k, d, scope, opened=False, historical=False):
         alt = "AI illustration" if specific else "Placeholder"
         image = f'<img alt="{alt}" src="data:image/webp;base64,{src}">'
     r = d.recipe
-    meta = join(r.id, timing(r), human(r.dietary_classification) if r.dietary_classification else None)
+    meta = join("Alternative" if alternative else None, r.id, timing(r),
+                human(r.dietary_classification) if r.dietary_classification else None)
     with st.container(horizontal=True, vertical_alignment="center", gap="small",
                       key=f"option-{scope}-{d.reference_id}" if not historical else None):
         with st.container():
@@ -211,11 +212,11 @@ def cards(k, scope="discover"):
                     action(k,d,scope,active,stretch=True)
     else:
         with st.container(gap="xsmall"):
-            for d, _ in k.cards:
+            for index, (d, _) in enumerate(k.cards):
                 active = opened == (scope, d.reference_id)
                 if active:
                     selected = d
-                compact_row(k,d,scope,active)
+                compact_row(k, d, scope, active, alternative=index > 0)
     st.caption("AI illustrations for presentation only. Check ingredients and allergens in the recipe.")
     if selected:
         details(k,selected,"detail-"+scope)
