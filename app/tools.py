@@ -201,11 +201,14 @@ def _meal_candidates(candidates: list[RecipeSummary], matches: dict[int, RecipeM
     frequency = Counter(name for row in rows for name in {
         canonical_name(i.name) for i in row.recipe.ingredients if not i.optional})
     title_words = {canonical_name(w) for row in rows for w in row.recipe.name.split()}
+    focus = set(task.get("focus", []))
     ranked = []
     for item in candidates:
         match = matches[item.internal_id]
         lines = match.ingredients
         present = {line.name for line in lines if line.pantry}
+        if focus and not present.intersection(focus):
+            continue
         if task.get("only_listed") and (item.missing or item.insufficient):
             continue
         recipe = match.stored.recipe
@@ -225,6 +228,10 @@ def _meal_candidates(candidates: list[RecipeSummary], matches: dict[int, RecipeM
             prep, cook = recipe.prep_time_mins, recipe.cook_time_mins
             minutes = prep + cook if prep is not None and cook is not None else float("inf")
         ranked.append((item, present, minutes))
+
+    if focus and ranked:
+        best = max(len(support & focus) for _, support, _ in ranked)
+        ranked = [entry for entry in ranked if len(entry[1] & focus) == best]
 
     #A weaker alternative supported only by a subset adds no new pantry evidence.
     return [item for item, support, _ in sorted(ranked, key=lambda r: (not r[0].fully_feasible, r[2]))
@@ -355,11 +362,14 @@ class ToolDispatcher:
         sequence, snapshot = self._session._begin_search()
         profile = args.constraints.narrow(snapshot.profile) if args.constraints else snapshot.profile
         source = self._session.source_identity
+        task = self._session.context_snapshot().task if self._meal_search else {}
+        #Consider the bounded cookbook before applying the requested page size.
+        limit = 20 if task.get("focus") else args.top_k
         with _read(self._repository) as repo:
             try:
                 result = self._retrieve(
                     repo, source, profile.model_copy(deep=True), args.query,
-                    mode=args.mode, k=args.top_k, cook_now=args.cook_now,
+                    mode=args.mode, k=limit, cook_now=args.cook_now,
                 )
             except SQLAlchemyError:
                 raise SessionError("REPOSITORY_UNAVAILABLE") from None
@@ -375,7 +385,7 @@ class ToolDispatcher:
                 raise SessionError("INVALID_TOOL_OUTPUT")
             fallback = "empty_query" if not args.query.strip() else "semantic_unavailable"
         expected = "structured" if fallback else args.mode
-        if result.mode != expected or len(result.hits) > args.top_k:
+        if result.mode != expected or len(result.hits) > limit:
             raise SessionError("INVALID_TOOL_OUTPUT")
         eligible = {m.internal_id: m for m in recommend(rows, profile)}
         candidates = []
@@ -405,8 +415,7 @@ class ToolDispatcher:
             ))
         filtered = False
         if candidates and self._meal_search:
-            task = self._session.context_snapshot().task
-            candidates = _meal_candidates(candidates, verified, task, rows)
+            candidates = _meal_candidates(candidates, verified, task, rows)[:args.top_k]
             filtered = not candidates
         if candidates:
             outcome, message = "candidates", "Ranked candidates may not match the request."
@@ -414,6 +423,8 @@ class ToolDispatcher:
             outcome = "no_eligible_results"
             message = ("I couldn't verify a recipe using only those ingredients. Do you have anything else?"
                        if task.get("only_listed") else
+                       "I couldn't verify a suitable recipe with the requested ingredients."
+                       if task.get("focus") else
                        "I found only loose ingredient matches. What else do you have on hand?")
         else:
             outcome, message = _empty(rows, profile)

@@ -761,3 +761,93 @@ def test_groups_alone_do_not_supply_stock():
     _suggest(k, "I have some unspecified vegetables. Ideas?")
     assert not k.events[-1]["metrics"].retrieval_calls
     assert "Which specific food" in k.messages[-1][1]
+
+
+ALTERNATIVE = "Hmm. Can we do anything with eggs, bread, butter also? I have all household masalas like red chilli powder, haldi, jeera, etc"
+MEAL_STOCK = ["paneer", "tomato", "onion", "egg", "bread", "butter",
+              "red chilli powder", "turmeric", "cumin"]
+
+
+@pytest.mark.parametrize("proposed", [
+    [],
+    ["eggs", "etc", "butter", "haldi", "jeera", "salmon",
+     "all household masalas like red chilli powder"],
+    ["bread", "egg", "red chilli powder", "turmeric", "cumin", "and so on"],
+])
+def test_native_alternative_context(monkeypatch, proposed):
+    from app.ui_metrics import summarize
+
+    def arguments(text):
+        foods = ["paneer", "tomatoes", "onions"] if text == COLLEGE else proposed
+        return {"mode": "structured", "top_k": 1, "temporary_ingredients": foods}
+
+    k, sent = _mock_search(monkeypatch, arguments)
+    before = k.session.snapshot()
+    k.ask(COLLEGE, enabled=True)
+    assert k.cards[0][0].recipe.name == "Paneer Bhurji"
+    k.ask("How do I prepare this?", enabled=True)
+    assert len(sent) == 1 and k.detail.recipe.name == "Paneer Bhurji"
+    k.ask(ALTERNATIVE, enabled=True)
+    task = k.session.context_snapshot().task
+    assert task["ingredients"] == MEAL_STOCK and task["focus"] == ["egg", "bread", "butter"]
+    assert [i.name for i in k.session.search_snapshot().profile.pantry] == MEAL_STOCK
+    assert task["constraints"] == {"max_cooking_time_mins": 30}
+    assert [d.recipe.name for d, _ in k.cards] == ["Spinach Omelette"]
+    assert "On hand: egg, butter" in k.messages[-1][1]
+    assert "Missing: spinach, cheddar, salt" in k.messages[-1][1]
+    stats = summarize(k.events)
+    assert stats["attempts"] == stats["native"] == len(sent) == 2
+    assert k.session.snapshot() == before and not k.session.pending_update()
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("Any ideas with eggs and bread as well? I have butter too.", ["egg", "bread", "butter"]),
+    ("What can I make with daikon, eggs and green onions? I have spices such as haldi and jeera.",
+     ["daikon", "egg", "green onion", "turmeric", "cumin"]),
+    ("I have bread, seasonings including red chilli powder, cumin seeds and so on. "
+     "Can we do something with eggs also?", ["bread", "red chilli powder", "cumin seeds", "egg"]),
+    ("I have mustard oil, basic spices, etc. What can I make with green onions?",
+     ["mustard oil", "green onion"]),
+])
+def test_multiple_ingredient_clauses(text, expected):
+    k = Kitchen()
+    k.ask(text)
+    assert k.session.context_snapshot().task["ingredients"] == expected
+    assert not k.session.snapshot().profile.pantry
+
+
+def test_focus_addition_replacement_and_absence():
+    k = Kitchen()
+    k.ask(COLLEGE)
+    k.ask("I also have daikon but no butter.")
+    assert k.session.context_snapshot().task["ingredients"] == ["paneer", "tomato", "onion", "daikon"]
+    k.ask("Any ideas with daikon?")
+    assert not k.cards and "requested ingredients" in k.messages[-1][1]
+    k.ask("Replace my temporary ingredients with eggs and bread")
+    task = k.session.context_snapshot().task
+    assert task["ingredients"] == ["egg", "bread"] and task["absent"] == ["butter"]
+    assert task["constraints"] == {"max_cooking_time_mins": 30}
+    assert not k.session.snapshot().profile.pantry
+    _suggest(k, "Any ideas with eggs?", "egg", "butter")
+    assert not k.events[-1]["metrics"].retrieval_calls
+    k.propose({"servings": 3})
+    k.decide(k.session.pending_update(), True)
+    assert "focus" not in k.session.context_snapshot().task
+
+
+def test_requested_ingredients_cannot_override_profile():
+    k = Kitchen()
+    k.propose({"allergies": ["egg"], "dietary_preference": ["vegetarian"]})
+    k.decide(k.session.pending_update(), True)
+    before = k.session.snapshot()
+    _suggest(k, "Any ideas with eggs? I have paneer and tomatoes.", "eggs", "paneer")
+    assert not k.cards and k.session.snapshot() == before and not k.session.pending_update()
+
+
+def test_request_does_not_reintroduce_missing_stock():
+    k = Kitchen()
+    k.ask("I have eggs but no butter.")
+    k.ask("What can we make with butter?")
+    assert not k.events[-1]["metrics"].retrieval_calls
+    assert k.session.context_snapshot().task["absent"] == ["butter"]
+    assert "butter" not in [i.name for i in k.session.search_snapshot().profile.pantry]

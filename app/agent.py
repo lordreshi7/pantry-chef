@@ -413,7 +413,7 @@ class ChefAgent:
             instructions = stage_prompt(instructions, names, turn.intent.action)
             if self.host_ranked and names == ("search_recipes",):
                 instructions = ("Interpret the original message and task context. Use query for meal preferences. "
-                                "In temporary_ingredients quote whole foods the user says they have, preserving "
+                                "In temporary_ingredients quote foods the user has or asks to use, preserving "
                                 "modifiers. Omit negatives, guesses, groups and quantities. Use prefer_quick "
                                 "for speed, only_listed for exclusive stock. Never invent filters. "
                                 "If a restriction is unclear return clarify. " + instructions)

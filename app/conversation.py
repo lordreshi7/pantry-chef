@@ -21,6 +21,9 @@ _UNSAFE = re.compile(
     r"without|exclude|excluding|only|free|never|not|allergies|intolerant|sensitive|restriction|"
     r"substitut\w*|pantry|stock|profile|servings?|diet|low|less|more than|or|either)\b|n't\b")
 _GROUP = re.compile(r"(?:\w+ )*(?:spices|masalas|seasonings|herbs|staples|vegetables|veggies)")
+_EXAMPLES = re.compile(r"\b(?:like|such as|including)\b")
+_FILLER = re.compile(r"(?:etcetera|etc|so on|so forth|the usual|stuff|things|also|too|more)")
+_REPLACE = re.compile(r"^replace (?:my |the )?temporary (?:ingredients|list) with ")
 _SIMPLE = {name for name in ALIASES.values() if " " not in name}
 
 
@@ -63,11 +66,19 @@ def _prepare(text: str, task: dict) -> str:
 
 def _item_name(value: str) -> str:
     """Normalize presence only. Never turn conversational quantities into stock counts."""
-    name = clean(value).removesuffix(" too")
+    name = re.sub(r" (?:also|too|as well|and so on|etc\.?)$", "", clean(value))
+    name = name.removeprefix("also ")
     name = re.sub(r"^(?:a couple of|a few|a handful of|some|an?|the) ", "", name)
     if name == "pantry staples":
         return "staples"
-    return re.sub(r" in (?:the |my |our )?(?:fridge|cupboard|kitchen)$", "", name)
+    name = re.sub(r" in (?:the |my |our )?(?:fridge|cupboard|kitchen)$", "", name)
+    return {"haldi": "turmeric", "jeera": "cumin"}.get(name, name)
+
+
+def _fragment(name: str) -> bool:
+    return bool(_EXAMPLES.search(name)
+                or re.search(r"\b(?:i|we|you|can|could|would|want|have|got|somehow|anything|something|"
+                             r"there|these|those|etc|whatever|and|please|maybe)\b", name))
 
 
 def _positive_spans(message: str) -> set[str]:
@@ -105,9 +116,12 @@ def accept_mentions(message: str, task: dict, mentions: list[str], profile: User
     for value in mentions:
         phrase = _item_name(value)
         name = canonical_name(phrase)
+        if _FILLER.fullmatch(phrase.rstrip(".")):
+            omitted = True
+            continue
         if name in absent or not _plain_item(phrase, profile):
             raise ValueError
-        if _GROUP.fullmatch(phrase):
+        if _GROUP.fullmatch(phrase) or _fragment(phrase):
             omitted = True
         elif name in names:
             matched = True
@@ -134,10 +148,20 @@ def _read_items(stock: str, items: list[str], groups: list[str], profile: UserPr
     """Accept literal mentions only. A qualifier must never become a pantry item."""
     for item in re.split(r",|&|\b(?:and|plus)\b", stock):
         name = _item_name(item)
-        if not name:
+        if not name or _FILLER.fullmatch(name):
             continue
+        #A broad category is not stock. Only its explicit examples can be stock.
+        example = _EXAMPLES.split(name, maxsplit=1)
+        if len(example) == 2 and _GROUP.fullmatch(example[0].strip()):
+            group = example[0].strip()
+            if not _plain_item(group, profile):
+                return False
+            groups.append(group)
+            name = _item_name(example[1])
         if not _plain_item(name, profile):
             return False
+        if _FILLER.fullmatch(name) or _fragment(name):
+            continue
         words = [canonical_name(w) for w in name.split()]
         if _GROUP.fullmatch(name):
             groups.append(name)
@@ -156,7 +180,8 @@ def conversation(message: str, profile: UserProfile, task: dict) -> Intent:
     if text in {"start over", "start fresh", "clear temporary filters", "clear temporary ingredients"}:
         return interpret("new task dinner", profile, task)
 
-    text = _prepare(text, task)
+    replace = bool(_REPLACE.match(text))
+    text = _prepare(_REPLACE.sub("using ", text), task)
     times = list(_TIME.finditer(text))
     if len(times) > 1 or (times and not 0 < _minutes(times[0]) <= 99999):
         return Intent("clarify", warning="How many minutes do you have for preparation and cooking?")
@@ -166,8 +191,13 @@ def conversation(message: str, profile: UserProfile, task: dict) -> Intent:
     rest = re.sub(r"\b(?:looking for|would like|need) (?=(?:an? |some )?(?:quick|easy|something|meal|dinner|recipe|ideas?))",
                   "suggest ", rest)
     rest = re.sub(r"\b(?:also )?(?:i|we) (?:also )?have\b", "i have", rest)
-    if not _STOCK.search(rest) and _REQUEST.search(rest) and "come up with" not in rest:
-        rest = re.sub(r"\bwith (?!(?:a |an )?\w+ allergy\b)", "using ", rest)
+    #Recognize ingredient requests per clause, independent of stock elsewhere.
+    clauses = re.split(r"([.?!;]+)", rest)
+    for i, clause in enumerate(clauses):
+        if (_REQUEST.search(clause) or re.search(r"\b(?:anything|something|alternatives?|what|how)\b", clause)):
+            clauses[i] = re.sub(r"(?<!along )(?<!come up )\bwith (?!(?:a |an )?\w+ allergy\b)",
+                                "using ", clause)
+    rest = "".join(clauses)
     if not (_STOCK.search(rest) or time or _REQUEST.search(rest) or _QUICK.search(rest)
             or _INVENTORY.search(rest)):
         return interpret(message, profile, task)
@@ -183,17 +213,26 @@ def conversation(message: str, profile: UserProfile, task: dict) -> Intent:
     rest = re.sub(r"\bi(?:'m| am) allergic to\b", "allergic to", rest)
     rest = re.sub(r"\b(?:i have|with) (?:an? )?(\w+ allergy)\b", r"\1", rest)
 
-    names, groups, absent, request = [], [], [], []
+    names, groups, absent, request, focus = [], [], [], [], []
+    declared = set()
     for clause in re.split(r"[.?!;]+|(?=\b(?:what|can you|could you|recommend|suggest|allergic to)\b)", rest):
-        parts = _STOCK.split(clause)
-        request.append(parts[0])
-        for part in parts[1:]:
+        markers = list(_STOCK.finditer(clause))
+        request.append(clause[:markers[0].start()] if markers else clause)
+        for index, marker in enumerate(markers):
+            end = markers[index + 1].start() if index + 1 < len(markers) else len(clause)
+            part = clause[marker.end():end]
+            start = len(names)
             if not part.strip(" ,"):
                 continue
             positive, _, negative = part.partition(" but no ")
             if not (_read_items(positive, names, groups, profile)
                     and _read_items(negative, absent, groups, profile)):
                 return Intent("clarify", warning="Which ingredients can I use, and are there any restrictions?")
+
+            if marker[0] in {"using", "use up"}:
+                focus.extend(names[start:])
+            else:
+                declared.update(names[start:])
 
     #The host extracts filters. Open-ended meal wording belongs to the provider's
     #search query rather than the exact-name check used for explicit dish requests.
@@ -224,12 +263,22 @@ def conversation(message: str, profile: UserProfile, task: dict) -> Intent:
         task.pop("dish")
 
     #Keep distinct phrases intact and never infer quantities or individual spices.
+    if replace:
+        if not names:
+            return Intent("clarify", warning="Which specific foods should replace the temporary list?")
+        task.pop("ingredients", None)
+        task.pop("unverified_groups", None)
     if names or absent or groups:
-        removed = (set(task.get("absent", [])) - set(names)) | set(absent)
+        removed = (set(task.get("absent", [])) - declared) | set(absent)
+        if removed.intersection(focus):
+            return Intent("clarify", warning="Do you now have the requested ingredients you said were missing?")
         items = list(dict.fromkeys([*task.get("ingredients", []), *names]))
         if len(items) + len(removed) + len(groups) > 25:
             return Intent("clarify", warning="Which ingredients would you most like to use?")
         task["ingredients"] = [n for n in items if n not in removed]
+        task.pop("focus", None)
+        if focus:
+            task["focus"] = list(dict.fromkeys(focus))
         if removed:
             task["absent"] = sorted(removed)
         else:

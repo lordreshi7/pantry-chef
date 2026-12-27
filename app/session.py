@@ -269,7 +269,7 @@ class ChefSession:
             proposal = self._checked(proposal_id, expected_revision)
             self._profile = validated_profile(proposal.proposed_profile)
             self._revision += 1
-            for key in ("ingredients", "absent", "unverified_groups", "only_listed"):
+            for key in ("ingredients", "absent", "unverified_groups", "only_listed", "focus"):
                 self._task.pop(key, None)
             self._pending = None
             self._expire()

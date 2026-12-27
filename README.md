@@ -66,7 +66,7 @@ flowchart TD
 
 | Check | Result | Scope |
 |---|---|---|
-| Offline regression | 804 passed, 0 failed, 3 expected opt-in skips | Includes mocked SDK requests and Streamlit workflows |
+| Offline regression | 814 passed, 0 failed, 3 expected opt-in skips | Includes mocked SDK requests and Streamlit workflows |
 | Local integration | All three retrieval modes verified | Read-only MySQL, disposable Chroma and cached MiniLM |
 | 4E live paired evaluation | 32/39 passed, 7 failures, 51 unstarted. Tool selection and argument accuracy each 86.59% | Synthetic retrieval, incomplete evaluation |
 | 4F corrected mock evaluation | 12/12 passed, both tool metrics 16/16 | Includes an exposed development regression |
