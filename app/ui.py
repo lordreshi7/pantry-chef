@@ -277,17 +277,15 @@ def conversation(k):
             same_results = [d.reference_id for d, _ in past] == current_refs
             represented |= same_results
             current = i == len(k.messages)-1 and same_results
-            is_selection = chosen and not text.startswith("Verified against your current kitchen.")
+            is_selection = chosen is not None
             if is_selection:
                 kind = response_kind(prompt)
                 intro = text if kind == "servings" else {
                     "missing":"Pantry check", "method":"Cooking instructions", "recipe":"Complete recipe"
                 }[kind]
             else:
-                intro = "One recipe for your kitchen." if len(past) == 1 else f"{len(past)} recipes for your kitchen."
+                intro = response_text(text)
                 extra = response_text(text.partition("\n")[2])
-                if extra:
-                    intro += " " + extra
             if current:
                 st.text(intro)
                 if is_selection:
@@ -572,7 +570,7 @@ def render():
                 if task.get(key):
                     st.badge("Temporary · " + label(key), color="orange")
         if filters or task.get("no_cook") or task.get("cook_now"):
-            st.caption("Say “new task dinner” in AI Chef to clear temporary filters.")
+            st.caption("Say “start fresh” in AI Chef to clear temporary filters and ingredients.")
     if k.notice:
         getattr(st, k.notice[0])(k.notice[1])
     if pending:

@@ -14,6 +14,7 @@ from pydantic import Field, ValidationError
 from app.context import (
     ContextBudget, ContextBuilder, ContextOverflow, ContextStrategy, estimate_tokens, serialized_size,
 )
+from app.conversation import conversation
 from app.prompts import (
     Intent, conversational_ambiguity, detail_intent, dish_name, interpret, no_cooking, stage_prompt, substitution_intent,
 )
@@ -193,9 +194,7 @@ def _clarify(action: str) -> AgentResult:
     return AgentResult(
         status="unsupported" if action == "unsupported" else "clarification_required",
         explanation=("That operation is unsupported." if action == "unsupported" else
-                     "Restate the complete request, e.g. 'clarification: vegan dinner'. "
-                     "Use 'new task dinner' to reset temporary filters. "
-                     "For stock, specify add or set a total."),
+                     "Which ingredients or dietary restrictions should I use for this meal?"),
     )
 
 
@@ -401,6 +400,10 @@ class ChefAgent:
             names = ()
         if names is not None:
             instructions = stage_prompt(instructions, names, turn.intent.action)
+            if self.host_ranked and names == ("search_recipes",):
+                instructions = ("Interpret the user's meal request. Use query for food preferences, never "
+                                "invent pantry items or filters. If a restriction is unclear, return clarify. "
+                                + instructions)
         elif turn.tools.offline_substitutions:
             instructions = instructions.replace("four declared tools", "six declared tools", 1)
             instructions += ("\nFor substitutions use find_substitutions for the selected reference, "
@@ -576,6 +579,9 @@ class ChefAgent:
                 continue
             verified.append(data)
         warnings = []
+        if task.get("unverified_groups"):
+            warnings.append("I didn't assume any specific ingredients from "
+                            + ", ".join(task["unverified_groups"]) + ". Which ones do you have?")
         if task.get("constraints") or task.get("no_cook") or task.get("cook_now"):
             warnings.append("Temporary task filters apply. Your confirmed profile is unchanged.")
         if turn.page and turn.page.fallback_reason:
@@ -588,6 +594,8 @@ class ChefAgent:
             message = "No verified match among the candidates checked."
             if turn.page and not turn.page.candidates:
                 message = turn.page.explanation
+                if self.host_ranked and turn.page.outcome == "empty_pantry":
+                    message = "What ingredients do you have? List them here or add them through My Pantry."
             return AgentResult(status="no_match", explanation=message, warnings=warnings)
         if len(verified) == 1:
             task["selected"] = {"reference_id": verified[0].reference_id,
@@ -707,7 +715,8 @@ class ChefAgent:
         intent = None
         if not self._replay and not task.get("unresolved"):
             intent = substitution_intent(turn.message, task) or detail_intent(turn.message, task)
-        turn.intent = intent or interpret(turn.message, session.snapshot().profile, task)
+        parse = conversation if self.host_ranked else interpret
+        turn.intent = intent or parse(turn.message, session.snapshot().profile, task)
         if turn.intent.action == "invalid_reference":
             raise _Stop("INVALID_REFERENCE")
         if turn.intent.action == "ambiguous":
@@ -720,6 +729,8 @@ class ChefAgent:
             benign = conversational_ambiguity(turn.message)
             session._task["restartable"] = benign and session._task.get("restartable", True)
             session._task["unresolved"] = True
+            if turn.intent.warning:
+                return AgentResult(status="clarification_required", explanation=turn.intent.warning)
             return _clarify(turn.intent.action)
         if turn.intent.action == "search":
             task.pop("selected", None)

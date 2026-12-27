@@ -86,12 +86,24 @@ def availability(d):
         (d.missing,"missing"), (d.insufficient,"short"), (d.unknown,"to check")) if lines)) or "Check pantry"
 
 
+def recommendation(detail):
+    """Describe only the first verified match and its assessed requirements."""
+    parts = [f"{detail.recipe.name} · {timing(detail.recipe)}."]
+    if detail.fully_feasible:
+        parts.append("You have enough of the required ingredients.")
+    for lines, prefix in ((detail.missing, "Missing"), (detail.insufficient, "Short on"),
+                          (detail.unknown, "Check quantities or units for")):
+        if lines:
+            parts.append(prefix + ": " + ", ".join(x.name for x in lines) + ".")
+    return " ".join(parts)
+
+
 def response_kind(prompt):
     #Presentation only. The session has already authorized the selection.
     text = " ".join(prompt.casefold().split())
     if "missing" in text or "do i need" in text:
         return "missing"
-    if re.search(r"^can i (make|cook) (this|it|that) for ", text):
+    if re.search(r"^(?:can i (make|cook) (this|it|that)|do i have enough) for ", text):
         return "servings"
     if "complete recipe" in text or "recipe for " in text:
         return "recipe"

@@ -110,12 +110,6 @@ class Kitchen:
             raise SessionError("INVALID_REFERENCE")
         try:
             self.detail = self.lookup(key, internal_id)
-            if self.messages and self.messages[-1][0] == "assistant":
-                for i in reversed(self.history):
-                    past, _ = self.history[i]
-                    if any(d.reference_id == key for d, _ in past):
-                        self.history[i] = (past, self.detail)
-                        break
         except SessionError:
             self.clear_results()
             raise
@@ -123,9 +117,9 @@ class Kitchen:
     def start_demo(self):
         self.demo = VariationDemo()
 
-    def reply(self, answer, *, recipes=False):
-        if recipes and self.cards:
-            self.history[len(self.messages)] = (tuple(self.cards), self.detail)
+    def reply(self, answer, *, recipes=False, selection=False):
+        if (recipes or selection) and self.cards:
+            self.history[len(self.messages)] = (tuple(self.cards), self.detail if selection else None)
         self.messages.append(("assistant", answer))
 
     def preview(self, servings):
@@ -151,7 +145,7 @@ class Kitchen:
             return False
         text = " ".join(text.casefold().split()).strip(" .?!")
         servings = None
-        portion = re.fullmatch(r"can i (?:make|cook) (?:this|it|that) for "
+        portion = re.fullmatch(r"(?:can i (?:make|cook) (?:this|it|that)|do i have enough) for "
                                r"([1-9]\d{0,2}|one|two|three|four|five|six|seven|eight|nine|ten)"
                                r"(?: people| servings?)?", text)
         named = re.fullmatch(r"(?:what (?:ingredients )?am i missing for |what do i need for |"
@@ -194,8 +188,8 @@ class Kitchen:
         elif intent.action == "invalid_reference":
             answer = "That reference is outside your current results."
         else:
-            answer = "Choose a recipe by its ID or position first."
-        self.reply(answer, recipes=intent.action == "details")
+            answer = "Which recipe would you like to prepare? Choose its name or position."
+        self.reply(answer, selection=intent.action == "details")
         return True
 
     def ask(self, text, enabled=False, model=None):
@@ -241,7 +235,8 @@ class Kitchen:
             self.cards = [(d, None) for d in result.recipes]
             if len(self.cards) == 1:
                 self.detail = self.cards[0][0]
-            answer = "Verified against your current kitchen. See recipe details below."
+            from app.ui_format import recommendation
+            answer = recommendation(self.cards[0][0])
         elif result.profile:
             p = result.profile.profile
             answer = "\n".join([

@@ -68,7 +68,11 @@ The [5A checkpoint](reports/5A-checkpoint.md) covers desktop testing with a synt
 
 ## Recommendation completion
 
-For a single authorized native search, AI Chef ranks the returned page and resolves its canonical details inside the remaining tool budget. It checks the requested dish and restrictions before rendering. A successful search needs no additional model request for formatting. Current-result follow-ups use authorized references locally. Temporary ingredient names supply no quantities and never change the confirmed pantry. Analytics distinguishes the native search from internal detail lookups.
+For a single authorized native search, AI Chef ranks the returned page and resolves its canonical details inside the remaining tool budget. It checks the requested dish and restrictions before rendering. A successful search needs no additional model request for formatting. Current-result follow-ups use authorized references locally. Temporary ingredient names supply no quantities and never change the confirmed pantry.
+
+You can list ingredients before or after a meal request. The app extracts explicit stock and limits, then sends the original message to Gemini when enabled. Gemini can request a search or ask for clarification. Its query cannot add ingredients or relax restrictions. Broad groups such as “basic spices” supply no specific items. Follow-ups retain the temporary list and filters. Say “start fresh” to clear them. Select a recipe before asking about a different serving count.
+
+Analytics distinguishes the native search from internal detail lookups.
 
 ## YouTube Recipes
 
